@@ -4,6 +4,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
 {
     public DbSet<Administrator> Administrators { get; private set; }
     public DbSet<Customer> Customers { get; private set; }
+    public DbSet<Offer> Offers { get; private set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
