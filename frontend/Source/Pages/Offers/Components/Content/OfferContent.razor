@@ -1,0 +1,30 @@
+@switch (State)
+{
+    case { HasError: true }:
+        <FluentMessageBar Intent="MessageBarIntent.Error">
+            Não foi possível carregar as ofertas, se o problema persistir, contate o suporte técnico.
+        </FluentMessageBar>
+        break;
+
+    case { CurrentData: { } offers }:
+        <OffersTable Offers="offers.Items" OnUpdate="OnUpdate" OnToggleActivation="OnToggleActivation" OnDelete="OnDelete" />
+        break;
+
+    default:
+        <OffersSkeleton />
+        break;
+}
+
+@code {
+    [Parameter]
+    public QueryState<Pagination<OfferScheme>> State { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<OfferScheme> OnUpdate { get; set; }
+
+    [Parameter]
+    public EventCallback<OfferScheme> OnToggleActivation { get; set; }
+
+    [Parameter]
+    public EventCallback<OfferScheme> OnDelete { get; set; }
+}

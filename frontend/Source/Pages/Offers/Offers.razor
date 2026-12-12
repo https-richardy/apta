@@ -1,0 +1,137 @@
+@page "/offers"
+
+@attribute [Authorize]
+@implements IDisposable
+
+@inject OffersService OffersService
+@inject IDialogService DialogService
+
+<PageTitle>Catálogo de Ofertas | Apta™</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" Style="width: 100%;">
+    <div style="width: 1100px; max-width: 95%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
+            <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Top" Width="100%">
+                <Presentation Title="Ofertas" Description="Gerencie aqui o catálogo de ofertas das administradoras representadas pelo escritório: tabelas, taxas, regras de lance e comissões." />
+                <FluentSpacer />
+                <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="OpenSheetAsync">Adicionar</FluentButton>
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Bottom">
+                <div>
+                    <label style="font-size: 0.85rem; font-weight: 600;">Tipo de bem</label>
+                    <FluentTextInput Value="@_assetType" ValueChanged="@(value => _assetType = value ?? string.Empty)" Placeholder="imóvel" Style="width: 220px;" />
+                </div>
+                <label style="font-size: 0.85rem;">
+                    <input type="checkbox" @bind="_onlyActive" /> Somente ativas
+                </label>
+                <FluentButton Appearance="ButtonAppearance.Default" OnClick="ApplyFilters">Filtrar</FluentButton>
+            </FluentStack>
+            <OfferContent State="OffersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnToggleActivation="ToggleActivationAsync" OnDelete="DeleteAsync" />
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    private static readonly Icon AddIcon = new Size20.Add();
+
+    private string _assetType = string.Empty;
+    private bool _onlyActive;
+    private IDisposable? _subscription;
+
+    public void Dispose() => _subscription?.Dispose();
+    protected override void OnInitialized()
+    {
+        _subscription = OffersService.Query.State
+            .Subscribe(_ => InvokeAsync(StateHasChanged));
+
+        OffersService.Query
+            .SetArgs(new OfferFiltersParameters());
+    }
+
+    private void ApplyFilters()
+    {
+        OffersService.Query.SetArgs(new OfferFiltersParameters
+        {
+            AssetType = string.IsNullOrWhiteSpace(_assetType) ? null : _assetType.Trim(),
+            IsActive = _onlyActive ? true : null
+        });
+    }
+
+    private async Task OpenSheetAsync()
+    {
+        var result = await DialogService.ShowDrawerAsync<OfferCreationSheet>(options =>
+        {
+            options.Data = new OfferCreationScheme();
+            options.Alignment = DialogAlignment.End;
+            options.Width = "480px";
+        });
+
+        if (result.Cancelled || result.GetValue<OfferCreationScheme>() is not { } model)
+        {
+            return;
+        }
+
+        OffersService.CreateMutation.Execute(model);
+    }
+
+    private async Task OpenUpdateSheetAsync(OfferScheme offer)
+    {
+        var scheme = new UpdateOfferScheme
+        {
+            Id = offer.Id,
+            AdministratorId = offer.AdministratorId,
+            AssetType = offer.AssetType,
+            BiddingRules = offer.BiddingRules,
+            TermInMonths = offer.TermInMonths,
+            MinimumCreditAmount = offer.MinimumCreditAmount,
+            MaximumCreditAmount = offer.MaximumCreditAmount,
+            AdministrationFeeRate = offer.AdministrationFeeRate,
+            AdvanceAdministrationFeeRate = offer.AdvanceAdministrationFeeRate,
+            ReserveFundRate = offer.ReserveFundRate,
+            InsuranceRate = offer.InsuranceRate,
+            CommissionRate = offer.CommissionRate
+        };
+
+        var result = await DialogService.ShowDrawerAsync<OfferUpdateSheet>(options =>
+        {
+            options.Data = scheme;
+            options.Alignment = DialogAlignment.End;
+            options.Width = "480px";
+        });
+
+        if (result.Cancelled || result.GetValue<UpdateOfferScheme>() is not { } model)
+        {
+            return;
+        }
+
+        OffersService.UpdateMutation.Execute(model);
+    }
+
+    private Task ToggleActivationAsync(OfferScheme offer)
+    {
+        OffersService.ActivationMutation.Execute(new OfferActivationScheme
+        {
+            Id = offer.Id,
+            IsActive = !offer.IsActive
+        });
+
+        return Task.CompletedTask;
+    }
+
+    private async Task DeleteAsync(OfferScheme offer)
+    {
+        var confirmation = await DialogService.ShowConfirmationAsync(
+            message: $"Tem certeza de que deseja excluir a oferta de {offer.AssetType}? Esta ação não poderá ser desfeita.",
+            title: "Excluir oferta",
+            primaryButton: "Excluir",
+            secondaryButton: "Cancelar"
+        );
+
+        if (confirmation.Cancelled)
+        {
+            return;
+        }
+
+        OffersService.DeletionMutation.Execute(new OfferDeletionScheme { Id = offer.Id });
+    }
+}
