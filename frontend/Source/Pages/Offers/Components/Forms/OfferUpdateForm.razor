@@ -1,0 +1,95 @@
+@inject IAdministratorsClient AdministratorsClient
+
+<EditForm Model="Model" OnValidSubmit="OnValidSubmit">
+    <FluentValidationValidator />
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Administradora</label>
+            <select @bind="Model.AdministratorId" style="width: 100%; padding: 6px;">
+                <option value="">Selecione a administradora</option>
+                @foreach (var administrator in _administrators)
+                {
+                    <option value="@administrator.Id">@administrator.Name</option>
+                }
+            </select>
+            <ValidationMessage For="@(() => Model.AdministratorId)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Tipo de bem</label>
+            <FluentTextInput Value="@Model.AssetType" ValueChanged="@(value => Model.AssetType = value ?? string.Empty)" Style="width: 100%;" />
+            <ValidationMessage For="@(() => Model.AssetType)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Prazo (meses)</label>
+            <InputNumber @bind-Value="Model.TermInMonths" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.TermInMonths)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Carta mínima (R$)</label>
+            <InputNumber @bind-Value="Model.MinimumCreditAmount" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.MinimumCreditAmount)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Carta máxima (R$)</label>
+            <InputNumber @bind-Value="Model.MaximumCreditAmount" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.MaximumCreditAmount)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Taxa de administração (%)</label>
+            <InputNumber @bind-Value="Model.AdministrationFeeRate" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.AdministrationFeeRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Taxa de administração antecipada (%)</label>
+            <InputNumber @bind-Value="Model.AdvanceAdministrationFeeRate" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.AdvanceAdministrationFeeRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Fundo de reserva (%)</label>
+            <InputNumber @bind-Value="Model.ReserveFundRate" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.ReserveFundRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Seguro prestamista (%)</label>
+            <InputNumber @bind-Value="Model.InsuranceRate" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.InsuranceRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Comissão (%)</label>
+            <InputNumber @bind-Value="Model.CommissionRate" style="width: 100%; padding: 6px;" />
+            <ValidationMessage For="@(() => Model.CommissionRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+        <div style="width: 100%;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Regras de lance</label>
+            <FluentTextInput Value="@Model.BiddingRules" ValueChanged="@(value => Model.BiddingRules = value ?? string.Empty)" Style="width: 100%;" />
+            <ValidationMessage For="@(() => Model.BiddingRules)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+        </div>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Salvar alterações</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Default" OnClick="OnCancel">Cancelar</FluentButton>
+        </FluentStack>
+    </FluentStack>
+</EditForm>
+
+@code {
+    private IReadOnlyCollection<AdministratorScheme> _administrators = [];
+
+    [Parameter]
+    public UpdateOfferScheme Model { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnValidSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await AdministratorsClient.GetAdministratorsAsync(new AdministratorFiltersParameters { Page = 1, PageSize = 100 });
+        if (result.IsSuccess && result.Data is not null)
+        {
+            _administrators = result.Data.Items;
+        }
+    }
+}

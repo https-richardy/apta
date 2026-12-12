@@ -11,8 +11,10 @@ global using Apta.Application.Mapping;
 global using Apta.Application.Handlers.Administrators;
 global using Apta.Application.Transport.Administrators;
 global using Apta.Application.Transport.Customers;
+global using Apta.Application.Transport.Offers;
 global using Apta.Application.Validators.Administrators;
 global using Apta.Application.Validators.Customers;
+global using Apta.Application.Validators.Offers;
 
 global using Apta.Infrastructure.Services;
 global using Apta.Infrastructure.Workers;
