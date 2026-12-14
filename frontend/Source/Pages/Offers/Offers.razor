@@ -9,33 +9,22 @@
 <PageTitle>Catálogo de Ofertas | Apta™</PageTitle>
 
 <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" Style="width: 100%;">
-    <div style="width: 1100px; max-width: 95%;">
+    <FluentStack Orientation="Orientation.Vertical" Style="width: 1100px; max-width: 95%;">
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Top" Width="100%">
                 <Presentation Title="Ofertas" Description="Gerencie aqui o catálogo de ofertas das administradoras representadas pelo escritório: tabelas, taxas, regras de lance e comissões." />
                 <FluentSpacer />
                 <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="OpenSheetAsync">Adicionar</FluentButton>
             </FluentStack>
-            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Bottom">
-                <div>
-                    <label style="font-size: 0.85rem; font-weight: 600;">Tipo de bem</label>
-                    <FluentTextInput Value="@_assetType" ValueChanged="@(value => _assetType = value ?? string.Empty)" Placeholder="imóvel" Style="width: 220px;" />
-                </div>
-                <label style="font-size: 0.85rem;">
-                    <input type="checkbox" @bind="_onlyActive" /> Somente ativas
-                </label>
-                <FluentButton Appearance="ButtonAppearance.Default" OnClick="ApplyFilters">Filtrar</FluentButton>
-            </FluentStack>
             <OfferContent State="OffersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnToggleActivation="ToggleActivationAsync" OnDelete="DeleteAsync" />
         </FluentStack>
-    </div>
+    </FluentStack>
 </FluentStack>
 
 @code {
     private static readonly Icon AddIcon = new Size20.Add();
 
-    private string _assetType = string.Empty;
-    private bool _onlyActive;
+    private OfferFiltersParameters _filters = new();
     private IDisposable? _subscription;
 
     public void Dispose() => _subscription?.Dispose();
@@ -45,16 +34,7 @@
             .Subscribe(_ => InvokeAsync(StateHasChanged));
 
         OffersService.Query
-            .SetArgs(new OfferFiltersParameters());
-    }
-
-    private void ApplyFilters()
-    {
-        OffersService.Query.SetArgs(new OfferFiltersParameters
-        {
-            AssetType = string.IsNullOrWhiteSpace(_assetType) ? null : _assetType.Trim(),
-            IsActive = _onlyActive ? true : null
-        });
+            .SetArgs(_filters);
     }
 
     private async Task OpenSheetAsync()

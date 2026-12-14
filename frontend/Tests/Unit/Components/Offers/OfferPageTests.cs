@@ -44,9 +44,11 @@ public sealed class OfferPageTests : BunitContext
         /* act: render the page */
         var component = Render<Pages.Offers.Offers>();
 
-        /* assert: once the query settles, every offer is displayed */
+        /* assert: once the query settles, every offer is displayed, without filter fields */
         component.WaitForAssertion(() =>
             Assert.All(offers, offer => Assert.Contains(offer.AssetType, component.Markup)));
+        Assert.DoesNotContain("Somente ativas", component.Markup);
+        Assert.DoesNotContain("Filtrar", component.Markup);
     }
 
     [Fact(DisplayName = "[component] - when the add action is clicked, the creation drawer is opened")]
