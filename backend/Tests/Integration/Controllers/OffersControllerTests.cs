@@ -18,6 +18,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         /* arrange: persist the administrator the offer belongs to */
         var httpClient = factory.HttpClient;
         var administrator = _fixture.Build<Administrator>()
+            .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(entity => entity.Code, "58113812")
             .With(entity => entity.CreatedAt, DateTime.UtcNow)
             .With(entity => entity.UpdatedAt, DateTime.UtcNow)
@@ -96,6 +97,6 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         Assert.False(string.IsNullOrWhiteSpace(content));
     }
 
-    public ValueTask InitializeAsync() => factory.InitializeAsync();
-    public ValueTask DisposeAsync() => factory.DisposeAsync();
+    public async ValueTask DisposeAsync() => await ValueTask.FromResult(ValueTask.CompletedTask);
+    public async ValueTask InitializeAsync() => await factory.CleanDatabaseAsync();
 }

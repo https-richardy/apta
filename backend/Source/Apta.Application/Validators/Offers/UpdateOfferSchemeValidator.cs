@@ -16,11 +16,9 @@ public sealed class UpdateOfferSchemeValidator : AbstractValidator<UpdateOfferSc
             .MaximumLength(100)
             .WithMessage("asset type must be at most 100 characters long.");
 
-        RuleFor(offer => offer.BiddingRules)
-            .NotEmpty()
-            .WithMessage("bidding rules are required.")
+        RuleFor(offer => offer.BiddingRulesDescription)
             .MaximumLength(500)
-            .WithMessage("bidding rules must be at most 500 characters long.");
+            .WithMessage("bidding rules description must be at most 500 characters long.");
 
         RuleFor(offer => offer.TermInMonths)
             .GreaterThan(0)

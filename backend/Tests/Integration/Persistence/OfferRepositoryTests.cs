@@ -59,6 +59,6 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
         Assert.Equal(covering.Id, result.First().Id);
     }
 
-    public ValueTask InitializeAsync() => postgres.InitializeAsync();
-    public ValueTask DisposeAsync() => postgres.DisposeAsync();
+    public async ValueTask DisposeAsync() => await ValueTask.FromResult(ValueTask.CompletedTask);
+    public async ValueTask InitializeAsync() => await postgres.CleanDatabaseAsync();
 }
