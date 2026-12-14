@@ -46,12 +46,14 @@
             <div style="flex: 1; min-width: 0;">
                 <label style="font-size: 0.85rem; font-weight: 600;">Carta mínima (R$)</label>
                 <InputNumber @bind-Value="Model.MinimumCreditAmount" style="width: 100%; padding: 6px;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Menor valor de carta coberto pela oferta.</FluentLabel>
                 <ValidationMessage For="@(() => Model.MinimumCreditAmount)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </div>
 
             <div style="flex: 1; min-width: 0;">
                 <label style="font-size: 0.85rem; font-weight: 600;">Carta máxima (R$)</label>
                 <InputNumber @bind-Value="Model.MaximumCreditAmount" style="width: 100%; padding: 6px;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Maior valor de carta coberto pela oferta.</FluentLabel>
                 <ValidationMessage For="@(() => Model.MaximumCreditAmount)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </div>
         </FluentStack>
@@ -60,6 +62,7 @@
             <div style="flex: 1; min-width: 0;">
                 <label style="font-size: 0.85rem; font-weight: 600;">Taxa de administração (%)</label>
                 <InputNumber @bind-Value="Model.AdministrationFeeRate" style="width: 100%; padding: 6px;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Taxa de administração sobre o valor da carta.</FluentLabel>
                 <ValidationMessage For="@(() => Model.AdministrationFeeRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </div>
 
@@ -75,21 +78,23 @@
             <div style="flex: 1; min-width: 0;">
                 <label style="font-size: 0.85rem; font-weight: 600;">Fundo de reserva (%)</label>
                 <InputNumber @bind-Value="Model.ReserveFundRate" style="width: 100%; padding: 6px;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Fundo de reserva sobre o valor da carta.</FluentLabel>
                 <ValidationMessage For="@(() => Model.ReserveFundRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </div>
 
             <div style="flex: 1; min-width: 0;">
                 <label style="font-size: 0.85rem; font-weight: 600;">Seguro prestamista (%)</label>
                 <InputNumber @bind-Value="Model.InsuranceRate" style="width: 100%; padding: 6px;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Seguro prestamista sobre o valor da carta.</FluentLabel>
                 <ValidationMessage For="@(() => Model.InsuranceRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </div>
         </FluentStack>
 
         <div style="width: 100%;">
-            <label style="font-size: 0.85rem; font-weight: 600;">Descrição das regras de lance</label>
-            <FluentTextInput Value="@Model.BiddingRulesDescription" ValueChanged="@(value => Model.BiddingRulesDescription = value)" Placeholder="lance livre, fixo e embutido aceitos" Style="width: 100%;" />
-            <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Opcional. Condições de lance definidas pela administradora para esta tabela.</FluentLabel>
-            <ValidationMessage For="@(() => Model.BiddingRulesDescription)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+            <label style="font-size: 0.85rem; font-weight: 600;">Descrição</label>
+            <FluentTextInput Value="@Model.Description" ValueChanged="@(value => Model.Description = value)" Placeholder="lance livre, fixo e embutido aceitos" Style="width: 100%;" />
+            <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Opcional. Descrição livre das regras e condições de lance da tabela, ex.: lance livre, fixo e embutido aceitos.</FluentLabel>
+            <ValidationMessage For="@(() => Model.Description)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
         </div>
 
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">

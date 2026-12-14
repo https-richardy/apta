@@ -14,9 +14,9 @@ public sealed class OfferCreationValidator : AbstractValidator<OfferCreationSche
             .MaximumLength(100)
             .WithMessage("O tipo de bem deve ter no máximo 100 caracteres.");
 
-        RuleFor(offer => offer.BiddingRulesDescription)
+        RuleFor(offer => offer.Description)
             .MaximumLength(500)
-            .WithMessage("A descrição das regras de lance deve ter no máximo 500 caracteres.");
+            .WithMessage("A descrição deve ter no máximo 500 caracteres.");
 
         RuleFor(offer => offer.TermInMonths)
             .GreaterThan(0)
