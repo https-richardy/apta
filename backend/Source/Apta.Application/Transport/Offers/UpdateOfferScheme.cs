@@ -12,7 +12,7 @@ public sealed record UpdateOfferScheme : IDispatchable<Result<OfferScheme>>
     public string AssetType { get; init; } = default!;
 
     [Description("optional free-text description of the bidding conditions defined by the administrator for this table, for example, 'free, fixed and embedded bids are accepted'")]
-    public string? BiddingRulesDescription { get; init; }
+    public string? Description { get; init; }
 
     [Description("the group term in months, for example, 80")]
     public int TermInMonths { get; init; }
