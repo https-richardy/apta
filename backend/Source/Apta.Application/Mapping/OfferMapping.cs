@@ -9,8 +9,8 @@ public sealed class OfferMapping : Profile
                 options => options.MapFrom(source => source.AdministratorId))
             .ForMember(destination => destination.AssetType,
                 options => options.MapFrom(source => source.AssetType))
-            .ForMember(destination => destination.BiddingRules,
-                options => options.MapFrom(source => source.BiddingRules))
+            .ForMember(destination => destination.BiddingRulesDescription,
+                options => options.MapFrom(source => source.BiddingRulesDescription))
             .ForMember(destination => destination.TermInMonths,
                 options => options.MapFrom(source => source.TermInMonths))
             .ForMember(destination => destination.MinimumCreditAmount,
@@ -43,8 +43,8 @@ public sealed class OfferMapping : Profile
                 options => options.MapFrom(source => source.AdministratorId))
             .ForMember(destination => destination.AssetType,
                 options => options.MapFrom(source => source.AssetType))
-            .ForMember(destination => destination.BiddingRules,
-                options => options.MapFrom(source => source.BiddingRules))
+            .ForMember(destination => destination.BiddingRulesDescription,
+                options => options.MapFrom(source => source.BiddingRulesDescription))
             .ForMember(destination => destination.TermInMonths,
                 options => options.MapFrom(source => source.TermInMonths))
             .ForMember(destination => destination.MinimumCreditAmount,
@@ -79,8 +79,8 @@ public sealed class OfferMapping : Profile
                 options => options.MapFrom(source => source.AdministratorId))
             .ForMember(destination => destination.AssetType,
                 options => options.MapFrom(source => source.AssetType))
-            .ForMember(destination => destination.BiddingRules,
-                options => options.MapFrom(source => source.BiddingRules))
+            .ForMember(destination => destination.BiddingRulesDescription,
+                options => options.MapFrom(source => source.BiddingRulesDescription))
             .ForMember(destination => destination.TermInMonths,
                 options => options.MapFrom(source => source.TermInMonths))
             .ForMember(destination => destination.MinimumCreditAmount,

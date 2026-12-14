@@ -17,8 +17,7 @@ public sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.Property(offer => offer.BiddingRules)
-            .IsRequired()
+        builder.Property(offer => offer.BiddingRulesDescription)
             .HasMaxLength(500);
 
         builder.Property(offer => offer.TermInMonths)
