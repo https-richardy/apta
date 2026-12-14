@@ -5,7 +5,7 @@ public sealed record OfferScheme
     public string Id { get; init; } = default!;
     public string AdministratorId { get; init; } = default!;
     public string AssetType { get; init; } = default!;
-    public string? BiddingRulesDescription { get; init; }
+    public string? Description { get; init; }
 
     public int TermInMonths { get; init; }
 
