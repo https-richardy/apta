@@ -131,8 +131,7 @@ namespace Apta.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<string>("BiddingRules")
-                        .IsRequired()
+                    b.Property<string>("BiddingRulesDescription")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 

@@ -8,8 +8,8 @@ public sealed record OfferCreationScheme : IDispatchable<Result<OfferScheme>>
     [Description("the type of asset the consortium group is intended for, for example, 'real estate' or 'vehicle'")]
     public string AssetType { get; init; } = default!;
 
-    [Description("the bidding rules defined by the administrator, for example, 'free, fixed and embedded bids are accepted'")]
-    public string BiddingRules { get; init; } = default!;
+    [Description("optional free-text description of the bidding conditions defined by the administrator for this table, for example, 'free, fixed and embedded bids are accepted'")]
+    public string? BiddingRulesDescription { get; init; }
 
     [Description("the group term in months, for example, 80")]
     public int TermInMonths { get; init; }

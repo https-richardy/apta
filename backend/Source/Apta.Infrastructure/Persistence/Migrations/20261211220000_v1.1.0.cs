@@ -18,7 +18,7 @@ namespace Apta.Infrastructure.Persistence.Migrations
                     Id = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     AdministratorId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     AssetType = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    BiddingRules = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    BiddingRulesDescription = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     TermInMonths = table.Column<int>(type: "integer", nullable: false),
                     MinimumCreditAmount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     MaximumCreditAmount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
