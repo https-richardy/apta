@@ -19,6 +19,7 @@ public sealed class CustomerPageTests : BunitContext
 
         Services.AddSingleton(_client.Object);
         Services.AddScoped<CustomersService>();
+        Services.AddSingleton(new Mock<IMapper>().Object);
     }
 
     [Fact(DisplayName = "[component] - when rendered, the loaded customers are shown through the content")]
