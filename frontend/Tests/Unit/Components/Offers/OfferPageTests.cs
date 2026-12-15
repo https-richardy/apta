@@ -22,6 +22,7 @@ public sealed class OfferPageTests : BunitContext
         Services.AddSingleton(_administratorsClient.Object);
         Services.AddScoped<OffersService>();
         Services.AddScoped<AdministratorsService>();
+        Services.AddSingleton(new Mock<IMapper>().Object);
     }
 
     [Fact(DisplayName = "[component] - when rendered, the loaded offers are shown through the content")]

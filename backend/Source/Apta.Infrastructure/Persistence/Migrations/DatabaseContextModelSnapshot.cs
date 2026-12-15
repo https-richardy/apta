@@ -130,8 +130,10 @@ namespace Apta.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("Description")
+                        .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("");
 
                     b.Property<decimal>("CommissionRate")
                         .HasPrecision(9, 4)

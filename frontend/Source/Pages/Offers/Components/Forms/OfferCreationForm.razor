@@ -118,10 +118,8 @@
 
     protected override void OnInitialized()
     {
-        _subscription = AdministratorsService.Query.State
-            .Subscribe(_ => InvokeAsync(StateHasChanged));
+        _subscription = AdministratorsService.Query.State.Subscribe(_ => InvokeAsync(StateHasChanged));
 
-        AdministratorsService.Query
-            .SetArgs(_filters);
+        AdministratorsService.Query.SetArgs(_filters);
     }
 }

@@ -5,6 +5,7 @@
 
 @inject CustomersService CustomersService
 @inject IDialogService DialogService
+@inject IMapper Mapper
 
 <PageTitle>Base de Clientes | Apta™</PageTitle>
 
@@ -62,13 +63,7 @@
 
     private async Task OpenUpdateSheetAsync(CustomerScheme customer)
     {
-        var scheme = new UpdateCustomerScheme
-        {
-            Id = customer.Id,
-            Name = customer.Name,
-            Phone = customer.Phone,
-            Document = customer.Document
-        };
+        var scheme = Mapper.Map<UpdateCustomerScheme>(customer);
 
         var result = await DialogService.ShowDrawerAsync<CustomerUpdateSheet>(options =>
         {
