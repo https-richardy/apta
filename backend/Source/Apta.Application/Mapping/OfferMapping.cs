@@ -10,7 +10,7 @@ public sealed class OfferMapping : Profile
             .ForMember(destination => destination.AssetType,
                 options => options.MapFrom(source => source.AssetType))
             .ForMember(destination => destination.Description,
-                options => options.MapFrom(source => source.Description))
+                options => options.MapFrom(source => source.Description ?? string.Empty))
             .ForMember(destination => destination.TermInMonths,
                 options => options.MapFrom(source => source.TermInMonths))
             .ForMember(destination => destination.MinimumCreditAmount,
@@ -44,7 +44,7 @@ public sealed class OfferMapping : Profile
             .ForMember(destination => destination.AssetType,
                 options => options.MapFrom(source => source.AssetType))
             .ForMember(destination => destination.Description,
-                options => options.MapFrom(source => source.Description))
+                options => options.MapFrom(source => source.Description ?? string.Empty))
             .ForMember(destination => destination.TermInMonths,
                 options => options.MapFrom(source => source.TermInMonths))
             .ForMember(destination => destination.MinimumCreditAmount,
@@ -80,7 +80,7 @@ public sealed class OfferMapping : Profile
             .ForMember(destination => destination.AssetType,
                 options => options.MapFrom(source => source.AssetType))
             .ForMember(destination => destination.Description,
-                options => options.MapFrom(source => source.Description))
+                options => options.MapFrom(source => source.Description ?? string.Empty))
             .ForMember(destination => destination.TermInMonths,
                 options => options.MapFrom(source => source.TermInMonths))
             .ForMember(destination => destination.MinimumCreditAmount,

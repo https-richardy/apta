@@ -19,6 +19,7 @@ public sealed class AdministratorPageTests : BunitContext
 
         Services.AddSingleton(_client.Object);
         Services.AddScoped<AdministratorsService>();
+        Services.AddSingleton(new Mock<IMapper>().Object);
     }
 
     [Fact(DisplayName = "[component] - when rendered, the loaded administrators are shown through the content")]

@@ -5,6 +5,7 @@
 
 @inject OffersService OffersService
 @inject IDialogService DialogService
+@inject IMapper Mapper
 
 <PageTitle>Catálogo de Ofertas | Apta™</PageTitle>
 
@@ -56,21 +57,7 @@
 
     private async Task OpenUpdateSheetAsync(OfferScheme offer)
     {
-        var scheme = new UpdateOfferScheme
-        {
-            Id = offer.Id,
-            AdministratorId = offer.AdministratorId,
-            AssetType = offer.AssetType,
-            Description = offer.Description,
-            TermInMonths = offer.TermInMonths,
-            MinimumCreditAmount = offer.MinimumCreditAmount,
-            MaximumCreditAmount = offer.MaximumCreditAmount,
-            AdministrationFeeRate = offer.AdministrationFeeRate,
-            AdvanceAdministrationFeeRate = offer.AdvanceAdministrationFeeRate,
-            ReserveFundRate = offer.ReserveFundRate,
-            InsuranceRate = offer.InsuranceRate,
-            CommissionRate = offer.CommissionRate
-        };
+        var scheme = Mapper.Map<UpdateOfferScheme>(offer);
 
         var result = await DialogService.ShowDrawerAsync<OfferUpdateSheet>(options =>
         {
