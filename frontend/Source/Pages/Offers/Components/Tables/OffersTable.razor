@@ -2,18 +2,12 @@
     <PropertyColumn Property="@(offer => offer.AdministratorId)" Title="Administradora" />
     <PropertyColumn Property="@(offer => offer.AssetType)" Title="Tipo de bem" Sortable="true" />
     <PropertyColumn Property="@(offer => offer.TermInMonths)" Title="Prazo (meses)" />
-    <TemplateColumn Title="Faixa de carta">
-        @context.MinimumCreditAmount.ToString("C2") - @context.MaximumCreditAmount.ToString("C2")
-    </TemplateColumn>
-    <TemplateColumn Title="Taxa de administração">
-        @context.AdministrationFeeRate.ToString("0.00")%
-    </TemplateColumn>
-    <TemplateColumn Title="Comissão">
-        @context.CommissionRate.ToString("0.00")%
-    </TemplateColumn>
-    <TemplateColumn Title="Status">
-        @(context.IsActive ? "Ativa" : "Inativa")
-    </TemplateColumn>
+
+    <TemplateColumn Title="Faixa de carta">@context.MinimumCreditAmount.ToString("C2") - @context.MaximumCreditAmount.ToString("C2")</TemplateColumn>
+    <TemplateColumn Title="Taxa de administração">@context.AdministrationFeeRate.ToString("0.00")%</TemplateColumn>
+    <TemplateColumn Title="Comissão">@context.CommissionRate.ToString("0.00")%</TemplateColumn>
+    <TemplateColumn Title="Status">@(context.IsActive ? "Ativa" : "Inativa")</TemplateColumn>
+
     <TemplateColumn Title="Ações">
         <FluentButton Appearance="ButtonAppearance.Transparent" IconStart="@EditIcon" Title="Atualizar" OnClick="@(() => OnUpdate.InvokeAsync(context))" />
         <FluentButton Appearance="ButtonAppearance.Transparent" Title="@(context.IsActive ? "Inativar" : "Ativar")" OnClick="@(() => OnToggleActivation.InvokeAsync(context))">@(context.IsActive ? "Inativar" : "Ativar")</FluentButton>

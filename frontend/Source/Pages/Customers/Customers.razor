@@ -64,7 +64,6 @@
     private async Task OpenUpdateSheetAsync(CustomerScheme customer)
     {
         var scheme = Mapper.Map<UpdateCustomerScheme>(customer);
-
         var result = await DialogService.ShowDrawerAsync<CustomerUpdateSheet>(options =>
         {
             options.Data = scheme;

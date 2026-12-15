@@ -58,7 +58,6 @@
     private async Task OpenUpdateSheetAsync(AdministratorScheme administrator)
     {
         var scheme = Mapper.Map<UpdateAdministratorScheme>(administrator);
-
         var result = await DialogService.ShowDrawerAsync<AdministratorUpdateSheet>(options =>
         {
             options.Data = scheme;
