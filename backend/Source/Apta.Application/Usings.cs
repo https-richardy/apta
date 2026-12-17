@@ -9,6 +9,7 @@ global using Apta.Domain.Repositories;
 global using Apta.Application.Transport;
 global using Apta.Application.Transport.Administrators;
 global using Apta.Application.Transport.Customers;
+global using Apta.Application.Transport.Offers;
 
 global using Dispattchr.Contracts;
 global using FluentValidation;

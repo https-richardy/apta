@@ -17,6 +17,7 @@ public static class InfrastructureExtension
 
         services.AddClients(settings);
         services.AddServices();
+        services.AddMapping();
         services.AddBlazoredLocalStorage();
         services.AddBearerAuthentication();
         services.AddValidation();

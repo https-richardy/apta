@@ -9,5 +9,7 @@ internal static class ValidationExtension
         services.AddScoped<IValidator<AdministratorCreationScheme>, AdministratorCreationValidator>();
         services.AddScoped<IValidator<UpdateAdministratorScheme>, UpdateAdministratorValidator>();
         services.AddScoped<IValidator<CustomersImportScheme>, CustomersImportSchemeValidator>();
+        services.AddScoped<IValidator<OfferCreationScheme>, OfferCreationValidator>();
+        services.AddScoped<IValidator<UpdateOfferScheme>, UpdateOfferValidator>();
     }
 }
