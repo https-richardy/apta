@@ -13,17 +13,17 @@ namespace Apta.Infrastructure.Persistence.Migrations
             migrationBuilder.RenameColumn(
                 name: "AssetType",
                 table: "Offers",
-                newName: "Assets");
+                newName: "Asset");
 
             migrationBuilder.RenameIndex(
                 name: "IX_Offers_AssetType",
                 table: "Offers",
-                newName: "IX_Offers_Assets");
+                newName: "IX_Offers_Asset");
 
             migrationBuilder.Sql(
                 """
                 UPDATE "Offers"
-                SET "Assets" = CASE translate(lower(trim("Assets")), 'áàâãéèêíïóôõöúç', 'aaaaeeeiiioooouc')
+                SET "Asset" = CASE translate(lower(trim("Asset")), 'áàâãéèêíïóôõöúç', 'aaaaeeeiiioooouc')
                     WHEN 'realestate' THEN 'RealEstate'
                     WHEN 'real estate' THEN 'RealEstate'
                     WHEN 'imovel' THEN 'RealEstate'
@@ -54,7 +54,7 @@ namespace Apta.Infrastructure.Persistence.Migrations
                     WHEN 'services' THEN 'Services'
                     WHEN 'servicos' THEN 'Services'
                     WHEN 'servico' THEN 'Services'
-                    ELSE "Assets"
+                    ELSE "Asset"
                 END;
                 """);
 
@@ -64,9 +64,9 @@ namespace Apta.Infrastructure.Persistence.Migrations
                 BEGIN
                     IF EXISTS (
                         SELECT 1 FROM "Offers"
-                        WHERE "Assets" NOT IN ('RealEstate', 'LightVehicle', 'HeavyVehicle', 'Motorcycle', 'DurableGoods', 'Services')
+                        WHERE "Asset" NOT IN ('RealEstate', 'LightVehicle', 'HeavyVehicle', 'Motorcycle', 'DurableGoods', 'Services')
                     ) THEN
-                        RAISE EXCEPTION 'offers with unmapped assets values must be corrected before applying v1.2.0';
+                        RAISE EXCEPTION 'offers with unmapped asset values must be corrected before applying v1.2.0';
                     END IF;
                 END $$;
                 """);
@@ -88,12 +88,12 @@ namespace Apta.Infrastructure.Persistence.Migrations
                 table: "Offers");
 
             migrationBuilder.RenameColumn(
-                name: "Assets",
+                name: "Asset",
                 table: "Offers",
                 newName: "AssetType");
 
             migrationBuilder.RenameIndex(
-                name: "IX_Offers_Assets",
+                name: "IX_Offers_Asset",
                 table: "Offers",
                 newName: "IX_Offers_AssetType");
         }

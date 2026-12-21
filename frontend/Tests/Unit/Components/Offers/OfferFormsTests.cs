@@ -32,7 +32,7 @@ public sealed class OfferFormsTests : BunitContext
     public void When_CreationFormRendered_Then_AssetsSelectAndBidsCheckboxesAreShown()
     {
         /* arrange: a model with real estate assets and free plus embedded bids */
-        var model = new OfferCreationScheme { Assets = Assets.RealEstate, Bids = Bids.Free | Bids.Embedded };
+        var model = new OfferCreationScheme { Asset = Assets.RealEstate, Bids = Bids.Free | Bids.Embedded };
 
         /* act: render the creation form */
         var form = Render<OfferCreationForm>(parameters => parameters
@@ -50,7 +50,7 @@ public sealed class OfferFormsTests : BunitContext
     public void When_UpdateFormRendered_Then_AssetsSelectAndBidsCheckboxesAreShown()
     {
         /* arrange: a model with motorcycle assets and fixed bids */
-        var model = new UpdateOfferScheme { Assets = Assets.Motorcycle, Bids = Bids.Fixed };
+        var model = new UpdateOfferScheme { Asset = Assets.Motorcycle, Bids = Bids.Fixed };
 
         /* act: render the update form */
         var form = Render<OfferUpdateForm>(parameters => parameters

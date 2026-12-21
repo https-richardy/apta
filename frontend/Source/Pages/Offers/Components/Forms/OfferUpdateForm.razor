@@ -14,9 +14,9 @@
 
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Tipo de bem</FluentLabel>
-                <FluentSelect TOption="Assets" TValue="Assets" Items="@(Enum.GetValues<Assets>())" OptionText="@(assets => assets.ToLabel())" OptionValue="@(assets => assets)" Value="@Model.Assets" ValueChanged="@(value => Model.Assets = value)" Style="width: 100%;" />
+                <FluentSelect TOption="Assets" TValue="Assets" Items="@(Enum.GetValues<Assets>())" OptionText="@(asset => asset.ToLabel())" OptionValue="@(asset => asset)" Value="@Model.Asset" ValueChanged="@(value => Model.Asset = value)" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Bem objeto do consórcio.</FluentLabel>
-                <ValidationMessage For="@(() => Model.Assets)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <ValidationMessage For="@(() => Model.Asset)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </FluentStack>
         </FluentStack>
 

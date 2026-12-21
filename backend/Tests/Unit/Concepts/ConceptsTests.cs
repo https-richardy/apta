@@ -39,7 +39,7 @@ public sealed class ConceptsTests
     {
         /* arrange: configure string enum serialization */
         var serializer = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
-        var offer = new OfferScheme { Assets = Assets.RealEstate, Bids = Bids.Free | Bids.Embedded };
+        var offer = new OfferScheme { Asset = Assets.RealEstate, Bids = Bids.Free | Bids.Embedded };
 
         /* act: serialize and deserialize the offer scheme */
         var content = JsonSerializer.Serialize(offer, serializer);
@@ -49,7 +49,7 @@ public sealed class ConceptsTests
         Assert.Contains("\"RealEstate\"", content);
         Assert.Contains("Embedded", content);
         Assert.NotNull(result);
-        Assert.Equal(offer.Assets, result.Assets);
+        Assert.Equal(offer.Asset, result.Asset);
         Assert.Equal(offer.Bids, result.Bids);
     }
 }

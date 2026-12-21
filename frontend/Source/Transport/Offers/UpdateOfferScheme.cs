@@ -8,7 +8,7 @@ public sealed record UpdateOfferScheme
     public string AdministratorId { get; set; } = default!;
     public string Description { get; set; } = string.Empty;
 
-    public Assets Assets { get; set; }
+    public Assets Asset { get; set; }
     public Bids Bids { get; set; }
 
     public int TermInMonths { get; set; }

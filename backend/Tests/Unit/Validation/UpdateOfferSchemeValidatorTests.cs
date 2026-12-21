@@ -11,7 +11,7 @@ public sealed class UpdateOfferSchemeValidatorTests
         /* arrange: create a valid update offer scheme */
         var request = _fixture.Build<UpdateOfferScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.Assets, Assets.Motorcycle)
+            .With(offer => offer.Asset, Assets.Motorcycle)
             .With(offer => offer.Bids, Bids.Fixed | Bids.Embedded)
             .With(offer => offer.TermInMonths, 60)
             .With(offer => offer.MinimumCreditAmount, 10000m)
@@ -37,7 +37,7 @@ public sealed class UpdateOfferSchemeValidatorTests
         /* arrange: create a scheme with assets outside the enum */
         var request = _fixture.Build<UpdateOfferScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.Assets, (Assets)999)
+            .With(offer => offer.Asset, (Assets)999)
             .With(offer => offer.Bids, Bids.Free)
             .With(offer => offer.TermInMonths, 60)
             .With(offer => offer.MinimumCreditAmount, 10000m)
@@ -54,7 +54,7 @@ public sealed class UpdateOfferSchemeValidatorTests
 
         /* assert: verify assets validation error */
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, error => error.PropertyName == nameof(UpdateOfferScheme.Assets));
+        Assert.Contains(result.Errors, error => error.PropertyName == nameof(UpdateOfferScheme.Asset));
     }
 
     [Fact(DisplayName = "when bids is none, bids validation error is returned")]
@@ -63,7 +63,7 @@ public sealed class UpdateOfferSchemeValidatorTests
         /* arrange: create a scheme without any bidding modality */
         var request = _fixture.Build<UpdateOfferScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.Assets, Assets.Services)
+            .With(offer => offer.Asset, Assets.Services)
             .With(offer => offer.Bids, Bids.None)
             .With(offer => offer.TermInMonths, 60)
             .With(offer => offer.MinimumCreditAmount, 10000m)
@@ -89,7 +89,7 @@ public sealed class UpdateOfferSchemeValidatorTests
         /* arrange: create a scheme with an unknown bids flag */
         var request = _fixture.Build<UpdateOfferScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.Assets, Assets.DurableGoods)
+            .With(offer => offer.Asset, Assets.DurableGoods)
             .With(offer => offer.Bids, Bids.Free | (Bids)8)
             .With(offer => offer.TermInMonths, 60)
             .With(offer => offer.MinimumCreditAmount, 10000m)

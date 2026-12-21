@@ -9,10 +9,10 @@ public sealed class ConceptsTests
     [InlineData(Assets.Motorcycle, "Motocicleta")]
     [InlineData(Assets.DurableGoods, "Bens duráveis")]
     [InlineData(Assets.Services, "Serviços")]
-    public void When_ToLabel_IsCalled_WithAssets_Then_PortugueseLabelIsReturned(Assets assets, string expected)
+    public void When_ToLabel_IsCalled_WithAsset_Then_PortugueseLabelIsReturned(Assets asset, string expected)
     {
         /* act: label the asset segment */
-        var label = assets.ToLabel();
+        var label = asset.ToLabel();
 
         /* assert: verify the portuguese label */
         Assert.Equal(expected, label);

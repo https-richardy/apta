@@ -4,7 +4,7 @@ public sealed record OfferFiltersParameters
 {
     public string? Id { get; set; }
     public string? AdministratorId { get; set; }
-    public Assets? Assets { get; set; }
+    public Assets? Asset { get; set; }
     public Bids? Bids { get; set; }
     public decimal? CreditAmount { get; set; }
     public bool? IsActive { get; set; }

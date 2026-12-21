@@ -11,10 +11,10 @@ public sealed class OfferFiltersBuilder :
         return this;
     }
 
-    public OfferFiltersBuilder WithAssets(Assets? assets)
+    public OfferFiltersBuilder WithAsset(Assets? asset)
     {
-        if (assets.HasValue)
-            _filters.Assets = assets.Value;
+        if (asset.HasValue)
+            _filters.Asset = asset.Value;
 
         return this;
     }

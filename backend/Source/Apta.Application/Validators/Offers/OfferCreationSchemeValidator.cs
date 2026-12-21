@@ -10,9 +10,9 @@ public sealed class OfferCreationSchemeValidator : AbstractValidator<OfferCreati
             .Matches(@"^administrator_[A-Za-z0-9]+$")
             .WithMessage("administrator identifier format is invalid.");
 
-        RuleFor(offer => offer.Assets)
+        RuleFor(offer => offer.Asset)
             .IsInEnum()
-            .WithMessage("assets must be a valid asset segment.");
+            .WithMessage("asset must be a valid asset segment.");
 
         RuleFor(offer => offer.Bids)
             .Must(bids => bids != Bids.None && (bids & ~(Bids.Free | Bids.Fixed | Bids.Embedded)) == 0)

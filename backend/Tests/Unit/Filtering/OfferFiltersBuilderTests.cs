@@ -3,20 +3,20 @@ namespace Apta.Tests.Unit.Filtering;
 public sealed class OfferFiltersBuilderTests
 {
     [Fact(DisplayName = "when assets and bids are provided, filters carry both values")]
-    public void When_Build_IsCalled_WithAssetsAndBids_Then_FiltersCarryBothValues()
+    public void When_Build_IsCalled_WithAssetAndBids_Then_FiltersCarryBothValues()
     {
         /* arrange: build filters with assets and bids */
         var filters = OfferFilters.AsBuilder()
-            .WithAssets(Assets.HeavyVehicle)
+            .WithAsset(Assets.HeavyVehicle)
             .WithBids(Bids.Embedded)
             .Build();
 
         /* act: read the built filter values */
-        var assets = filters.Assets;
+        var asset = filters.Asset;
         var bids = filters.Bids;
 
         /* assert: verify both values were kept */
-        Assert.Equal(Assets.HeavyVehicle, assets);
+        Assert.Equal(Assets.HeavyVehicle, asset);
         Assert.Equal(Bids.Embedded, bids);
     }
 
@@ -25,16 +25,16 @@ public sealed class OfferFiltersBuilderTests
     {
         /* arrange: build filters without assets and bids */
         var filters = OfferFilters.AsBuilder()
-            .WithAssets(null)
+            .WithAsset(null)
             .WithBids(null)
             .Build();
 
         /* act: read the built filter values */
-        var assets = filters.Assets;
+        var asset = filters.Asset;
         var bids = filters.Bids;
 
         /* assert: verify both values stayed empty */
-        Assert.Null(assets);
+        Assert.Null(asset);
         Assert.Null(bids);
     }
 

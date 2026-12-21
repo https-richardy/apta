@@ -6,7 +6,7 @@ public sealed record OfferScheme
     public string AdministratorId { get; init; } = default!;
     public string Description { get; init; } = string.Empty;
 
-    public Assets Assets { get; init; }
+    public Assets Asset { get; init; }
     public Bids Bids { get; init; }
 
     public int TermInMonths { get; init; }

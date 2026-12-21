@@ -15,13 +15,13 @@ public sealed class OffersTableTests : BunitContext
     {
         /* arrange: create an active and an inactive offer */
         var active = _fixture.Build<OfferScheme>()
-            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Asset, Assets.RealEstate)
             .With(offer => offer.Bids, Bids.Free | Bids.Embedded)
             .With(offer => offer.IsActive, true)
             .Create();
 
         var inactive = _fixture.Build<OfferScheme>()
-            .With(offer => offer.Assets, Assets.LightVehicle)
+            .With(offer => offer.Asset, Assets.LightVehicle)
             .With(offer => offer.Bids, Bids.Fixed)
             .With(offer => offer.IsActive, false)
             .Create();

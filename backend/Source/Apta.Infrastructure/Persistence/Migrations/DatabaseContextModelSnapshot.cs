@@ -124,7 +124,7 @@ namespace Apta.Infrastructure.Persistence.Migrations
                         .HasPrecision(9, 4)
                         .HasColumnType("numeric(9,4)");
 
-                    b.Property<string>("Assets")
+                    b.Property<string>("Asset")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -184,7 +184,7 @@ namespace Apta.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AdministratorId");
 
-                    b.HasIndex("Assets");
+                    b.HasIndex("Asset");
 
                     b.HasIndex("CreatedAt");
 

@@ -8,7 +8,7 @@ public sealed class OfferFiltersParametersValidatorTests
     public void When_Validate_IsCalled_WithValidAssetsAndBids_Then_NoValidationErrorsAreReturned()
     {
         /* arrange: create filter parameters with valid assets and bids */
-        var parameters = new OfferFiltersParameters { Assets = Assets.RealEstate, Bids = Bids.Embedded };
+        var parameters = new OfferFiltersParameters { Asset = Assets.RealEstate, Bids = Bids.Embedded };
 
         /* act: validate filter parameters */
         var result = _validator.Validate(parameters);
@@ -36,14 +36,14 @@ public sealed class OfferFiltersParametersValidatorTests
     public void When_Validate_IsCalled_WithInvalidAssets_Then_AssetsValidationErrorIsReturned()
     {
         /* arrange: create filter parameters with assets outside the enum */
-        var parameters = new OfferFiltersParameters { Assets = (Assets)999 };
+        var parameters = new OfferFiltersParameters { Asset = (Assets)999 };
 
         /* act: validate filter parameters */
         var result = _validator.Validate(parameters);
 
         /* assert: verify assets validation error */
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, error => error.PropertyName == nameof(OfferFiltersParameters.Assets));
+        Assert.Contains(result.Errors, error => error.PropertyName == nameof(OfferFiltersParameters.Asset));
     }
 
     [Fact(DisplayName = "when bids filter is none, bids validation error is returned")]

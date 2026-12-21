@@ -9,7 +9,7 @@ public sealed record OfferFiltersParameters : IDispatchable<Result<Pagination<Of
     public string? AdministratorId { get; init; }
 
     [Description("the asset segment to filter offers by, for example, 'RealEstate'")]
-    public Assets? Assets { get; init; }
+    public Assets? Asset { get; init; }
 
     [Description("the bidding modality offers must accept, for example, 'Embedded'")]
     public Bids? Bids { get; init; }
