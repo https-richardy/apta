@@ -9,8 +9,10 @@ public sealed class OfferMapper : Profile
                 options => options.MapFrom(source => source.Id))
             .ForMember(destination => destination.AdministratorId,
                 options => options.MapFrom(source => source.AdministratorId))
-            .ForMember(destination => destination.AssetType,
-                options => options.MapFrom(source => source.AssetType))
+            .ForMember(destination => destination.Assets,
+                options => options.MapFrom(source => source.Assets))
+            .ForMember(destination => destination.Bids,
+                options => options.MapFrom(source => source.Bids))
             .ForMember(destination => destination.Description,
                 options => options.MapFrom(source => source.Description ?? string.Empty))
             .ForMember(destination => destination.TermInMonths,

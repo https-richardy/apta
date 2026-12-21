@@ -34,7 +34,8 @@ public sealed class OfferMapperTests
         /* arrange: create offer scheme with representative values */
         var scheme = _fixture.Build<OfferScheme>()
             .With(offer => offer.Id, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.AssetType, "imóvel")
+            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free | Bids.Fixed)
             .With(offer => offer.Description, "lance livre, fixo e embutido aceitos")
             .Create();
 
@@ -44,7 +45,8 @@ public sealed class OfferMapperTests
         /* assert: verify mapped properties */
         Assert.Equal(scheme.Id, update.Id);
         Assert.Equal(scheme.AdministratorId, update.AdministratorId);
-        Assert.Equal(scheme.AssetType, update.AssetType);
+        Assert.Equal(scheme.Assets, update.Assets);
+        Assert.Equal(scheme.Bids, update.Bids);
         Assert.Equal(scheme.Description, update.Description);
 
         /* assert: verify commercial terms */

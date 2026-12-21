@@ -10,17 +10,19 @@ public sealed class OffersTableTests : BunitContext
         Services.AddFluentUIComponents();
     }
 
-    [Fact(DisplayName = "[component] - when rendered with offers, asset type and status are shown")]
-    public void When_RenderedWithOffers_Then_AssetTypeAndStatusAreShown()
+    [Fact(DisplayName = "[component] - when rendered with offers, assets label, bids badges and status are shown")]
+    public void When_RenderedWithOffers_Then_AssetsLabelBidsBadgesAndStatusAreShown()
     {
         /* arrange: create an active and an inactive offer */
         var active = _fixture.Build<OfferScheme>()
-            .With(offer => offer.AssetType, "imóvel")
+            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free | Bids.Embedded)
             .With(offer => offer.IsActive, true)
             .Create();
 
         var inactive = _fixture.Build<OfferScheme>()
-            .With(offer => offer.AssetType, "veículo")
+            .With(offer => offer.Assets, Assets.LightVehicle)
+            .With(offer => offer.Bids, Bids.Fixed)
             .With(offer => offer.IsActive, false)
             .Create();
 
@@ -29,8 +31,11 @@ public sealed class OffersTableTests : BunitContext
             .Add(table => table.Offers, new List<OfferScheme> { active, inactive }));
 
         /* assert: verify both offers and their status badges are displayed */
-        Assert.Contains("imóvel", component.Markup);
-        Assert.Contains("veículo", component.Markup);
+        Assert.Contains("Imóvel", component.Markup);
+        Assert.Contains("Veículo leve", component.Markup);
+        Assert.Contains("Livre", component.Markup);
+        Assert.Contains("Fixo", component.Markup);
+        Assert.Contains("Embutido", component.Markup);
         Assert.Contains("Ativa", component.Markup);
         Assert.Contains("Inativa", component.Markup);
 
