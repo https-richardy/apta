@@ -82,7 +82,7 @@ Cobra resultado por grupo de WhatsApp, pede relatório manual aos consultores, d
 - **"Quando contrato um consultor novo, quero que ele venda bem desde a primeira semana."** -> Apta como padrão de atendimento (simulação + inteligência embutidas).
 - **"Quando quero saber como vai a operação, quero ver sem pedir relatório."** -> Gestão de Carteira (visão de produtividade e pipeline).
 - **"Quando fecho uma venda, quero que ela não cancele depois."** -> Comparador honesto + expectativa realista de contemplação.
-- **"Quando defino comissões e tabelas, quero que valham igual pra todo o time."** -> Catálogo de Ofertas centralizado e versionado.
+- **"Quando defino comissões e tabelas, quero que valham igual pra todo o time."** -> Catálogo de Ofertas centralizado e atualizado para todo o time.
 
 ### O que o faz adotar (gatilhos) e o que o faz resistir (objeções)
 - **Adota se:** o ROI for claro (mais vendas, menos cancelamento, menos dependência de pessoa) e a adoção pelo time for real.
