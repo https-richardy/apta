@@ -13,9 +13,15 @@ public sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
             .IsRequired()
             .HasMaxLength(64);
 
-        builder.Property(offer => offer.AssetType)
+        builder.Property(offer => offer.Assets)
             .IsRequired()
-            .HasMaxLength(100);
+            .HasMaxLength(100)
+            .HasConversion<string>();
+
+        builder.Property(offer => offer.Bids)
+            .IsRequired()
+            .HasMaxLength(100)
+            .HasConversion<string>();
 
         builder.Property(offer => offer.Description)
             .IsRequired()
@@ -73,7 +79,7 @@ public sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(offer => offer.AdministratorId);
-        builder.HasIndex(offer => offer.AssetType);
+        builder.HasIndex(offer => offer.Assets);
         builder.HasIndex(offer => offer.IsActive);
         builder.HasIndex(offer => offer.CreatedAt);
     }

@@ -11,10 +11,18 @@ public sealed class OfferFiltersBuilder :
         return this;
     }
 
-    public OfferFiltersBuilder WithAssetType(string? assetType)
+    public OfferFiltersBuilder WithAssets(Assets? assets)
     {
-        if (!string.IsNullOrWhiteSpace(assetType))
-            _filters.AssetType = assetType.Trim();
+        if (assets.HasValue)
+            _filters.Assets = assets.Value;
+
+        return this;
+    }
+
+    public OfferFiltersBuilder WithBids(Bids? bids)
+    {
+        if (bids.HasValue && bids.Value != Bids.None)
+            _filters.Bids = bids.Value;
 
         return this;
     }

@@ -34,7 +34,8 @@ public sealed class OfferMappingTests
         /* arrange: create offer creation scheme with representative values */
         var scheme = _fixture.Build<OfferCreationScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.AssetType, "real estate")
+            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free | Bids.Fixed)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
             .With(offer => offer.MaximumCreditAmount, 500000m)
@@ -47,7 +48,8 @@ public sealed class OfferMappingTests
 
         /* assert: verify mapped properties */
         Assert.Equal(scheme.AdministratorId, offer.AdministratorId);
-        Assert.Equal(scheme.AssetType, offer.AssetType);
+        Assert.Equal(scheme.Assets, offer.Assets);
+        Assert.Equal(scheme.Bids, offer.Bids);
 
         /* assert: verify commercial terms and default activation */
         Assert.Equal(scheme.AdministrationFeeRate, offer.AdministrationFeeRate);
@@ -60,7 +62,8 @@ public sealed class OfferMappingTests
         /* arrange: create offer entity with representative values */
         var offer = _fixture.Build<Offer>()
             .With(entity => entity.Id, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(entity => entity.AssetType, "vehicle")
+            .With(entity => entity.Assets, Assets.LightVehicle)
+            .With(entity => entity.Bids, Bids.Embedded)
             .With(entity => entity.IsActive, false)
             .Create();
 
@@ -69,7 +72,8 @@ public sealed class OfferMappingTests
 
         /* assert: verify mapped properties */
         Assert.Equal(offer.Id, scheme.Id);
-        Assert.Equal(offer.AssetType, scheme.AssetType);
+        Assert.Equal(offer.Assets, scheme.Assets);
+        Assert.Equal(offer.Bids, scheme.Bids);
 
         /* assert: verify activation status is preserved */
         Assert.Equal(offer.CommissionRate, scheme.CommissionRate);
