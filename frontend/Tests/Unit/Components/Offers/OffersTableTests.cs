@@ -28,9 +28,15 @@ public sealed class OffersTableTests : BunitContext
         var component = Render<OffersTable>(parameters => parameters
             .Add(table => table.Offers, new List<OfferScheme> { active, inactive }));
 
-        /* assert: verify both offers and their statuses are displayed */
+        /* assert: verify both offers and their status badges are displayed */
         Assert.Contains("imóvel", component.Markup);
         Assert.Contains("veículo", component.Markup);
+        Assert.Contains("Ativa", component.Markup);
+        Assert.Contains("Inativa", component.Markup);
+
+        /* assert: verify the administrator id column is not displayed */
+        Assert.DoesNotContain(active.AdministratorId, component.Markup);
+        Assert.DoesNotContain(inactive.AdministratorId, component.Markup);
 
         /* assert: verify activation actions match each status */
         Assert.Contains("Inativar", component.Markup);
