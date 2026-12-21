@@ -63,7 +63,7 @@ Três promessas sustentam o posicionamento:
 Os módulos abaixo são descritos como **capacidades de produto**, não como componentes de software.
 
 ### 1. Catálogo de Ofertas
-O escritório sobe e mantém as **tabelas de venda** das administradoras que representa (via importação simples CSV). Taxa de administração, prazos, faixas de carta, regras de lance e comissões ficam centralizados e versionados. O dado comercial pertence ao cliente; a Apta apenas o operacionaliza. *Esta é a base que torna o produto lançável sem depender de integração com nenhuma administradora.*
+O escritório sobe e mantém as **tabelas de venda** das administradoras que representa (via importação simples CSV). Taxa de administração, prazos, faixas de carta, regras de lance e comissões ficam centralizados e atualizados para todo o time: importar uma tabela nova substitui a anterior daquela administradora e inativa o que saiu dela, sem versionamento formal — o que foi cotado fica registrado como snapshot na proposta. O dado comercial pertence ao cliente; a Apta apenas o operacionaliza. *Esta é a base que torna o produto lançável sem depender de integração com nenhuma administradora.*
 
 ### 2. Motor de Simulação Multi-administradora
 Dado o objetivo do cliente (valor do bem, prazo, capacidade de parcela), a Apta **varre todas as ofertas do catálogo** e entrega um **ranking** por dois critérios simultâneos: melhor para o cliente (menor custo / menor parcela) e melhor para o escritório (melhor comissão). Acaba a comparação manual.

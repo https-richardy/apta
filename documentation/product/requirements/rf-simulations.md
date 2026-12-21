@@ -32,10 +32,10 @@
 
 ## RF-SIMULATIONS-004 — Simulação precisa e determinística — `MVP`
 **Ator:** sistema
-**Descrição:** como os termos do consórcio são fixos, a simulação deve ser exata e reprodutível: mesmos insumos e mesma versão de tabela produzem sempre o mesmo resultado.
+**Descrição:** como os termos do consórcio são fixos, a simulação deve ser exata e reprodutível: mesmos insumos e mesmos termos de oferta produzem sempre o mesmo resultado. Como não há versionamento de tabela (RF-OFFER-CATALOG-003, removido), a reprodutibilidade vem do **snapshot dos termos cotados** registrado na simulação/proposta.
 **Critérios de aceite:**
 - [ ] Reexecutar a simulação com os mesmos insumos dá resultado idêntico.
-- [ ] O resultado registra qual versão da tabela foi usada (RF-OFFER-CATALOG-003).
+- [ ] O resultado registra um snapshot dos termos da oferta usados (taxa de administração, prazo, faixa/valor de carta, regras de lance, comissão), de forma que mudar ou inativar a oferta depois não altera o que foi cotado.
 **Relacionado:** princípio 4 ("simulação exata, não estimativa")
 
 ## RF-SIMULATIONS-005 — Não expor comissão ao cliente final — `MVP`
@@ -50,5 +50,5 @@
 **Descrição:** o consultor deve poder transformar uma opção escolhida do ranking em uma proposta clara para enviar ao cliente.
 **Critérios de aceite:**
 - [ ] A proposta reúne oferta escolhida, carta, parcela e prazo de forma apresentável.
-- [ ] A simulação de origem fica registrada (rastreável à proposta).
+- [ ] A simulação de origem fica registrada (rastreável à proposta), com o snapshot dos termos cotados (RF-SIMULATIONS-004) — é ele que responde "que taxa foi cotada para esse cliente?", sem depender da oferta atual do catálogo.
 **Relacionado:** [rf-portfolio.md](rf-portfolio.md) (formalização)
