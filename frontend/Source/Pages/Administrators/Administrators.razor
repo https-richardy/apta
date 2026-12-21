@@ -5,6 +5,7 @@
 
 @inject AdministratorsService AdministratorsService
 @inject IDialogService DialogService
+@inject IMapper Mapper
 
 <PageTitle>Instituições Administradoras | Apta™</PageTitle>
 
@@ -56,13 +57,7 @@
 
     private async Task OpenUpdateSheetAsync(AdministratorScheme administrator)
     {
-        var scheme = new UpdateAdministratorScheme
-        {
-            Id = administrator.Id,
-            Name = administrator.Name,
-            Code = administrator.Code
-        };
-
+        var scheme = Mapper.Map<UpdateAdministratorScheme>(administrator);
         var result = await DialogService.ShowDrawerAsync<AdministratorUpdateSheet>(options =>
         {
             options.Data = scheme;
