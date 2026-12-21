@@ -9,7 +9,7 @@ public sealed class OfferValidatorsTests
     {
         /* arrange: create a valid offer creation scheme */
         var scheme = _fixture.Build<OfferCreationScheme>()
-            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Asset, Assets.RealEstate)
             .With(offer => offer.Bids, Bids.Free | Bids.Embedded)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
@@ -34,7 +34,7 @@ public sealed class OfferValidatorsTests
     {
         /* arrange: create a scheme without any bidding modality */
         var scheme = _fixture.Build<OfferCreationScheme>()
-            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Asset, Assets.RealEstate)
             .With(offer => offer.Bids, Bids.None)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
@@ -59,7 +59,7 @@ public sealed class OfferValidatorsTests
     {
         /* arrange: create a scheme with assets outside the enum */
         var scheme = _fixture.Build<UpdateOfferScheme>()
-            .With(offer => offer.Assets, (Assets)999)
+            .With(offer => offer.Asset, (Assets)999)
             .With(offer => offer.Bids, Bids.Free)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
@@ -76,7 +76,7 @@ public sealed class OfferValidatorsTests
 
         /* assert: verify assets validation error */
         Assert.False(result.IsValid);
-        Assert.Contains(result.Errors, error => error.PropertyName == nameof(UpdateOfferScheme.Assets));
+        Assert.Contains(result.Errors, error => error.PropertyName == nameof(UpdateOfferScheme.Asset));
     }
 
     [Fact(DisplayName = "when update bids carries an unknown flag, bids validation error is returned")]
@@ -84,7 +84,7 @@ public sealed class OfferValidatorsTests
     {
         /* arrange: create a scheme with an unknown bids flag */
         var scheme = _fixture.Build<UpdateOfferScheme>()
-            .With(offer => offer.Assets, Assets.Services)
+            .With(offer => offer.Asset, Assets.Services)
             .With(offer => offer.Bids, Bids.Free | (Bids)8)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)

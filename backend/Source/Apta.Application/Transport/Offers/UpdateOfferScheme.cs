@@ -9,7 +9,7 @@ public sealed record UpdateOfferScheme : IDispatchable<Result<OfferScheme>>
     public string AdministratorId { get; init; } = default!;
 
     [Description("the asset segment the consortium group is intended for, for example, 'RealEstate' or 'LightVehicle'")]
-    public Assets Assets { get; init; }
+    public Assets Asset { get; init; }
 
     [Description("the bidding modalities accepted by the administrator table, combinable, for example, 'Free, Fixed, Embedded'")]
     public Bids Bids { get; init; }

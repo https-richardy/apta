@@ -31,7 +31,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
 
         var request = _fixture.Build<OfferCreationScheme>()
             .With(offer => offer.AdministratorId, administrator.Id)
-            .With(offer => offer.Assets, Assets.RealEstate)
+            .With(offer => offer.Asset, Assets.RealEstate)
             .With(offer => offer.Bids, Bids.Free | Bids.Fixed | Bids.Embedded)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
@@ -57,12 +57,12 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         /* assert: validate returned offer */
         Assert.NotNull(result);
         Assert.Equal(request.AdministratorId, result.AdministratorId);
-        Assert.Equal(Assets.RealEstate, result.Assets);
+        Assert.Equal(Assets.RealEstate, result.Asset);
         Assert.Equal(Bids.Free | Bids.Fixed | Bids.Embedded, result.Bids);
         Assert.True(result.IsActive);
 
         /* assert: verify enums travel as strings in the json contract */
-        Assert.Contains("\"assets\":\"RealEstate\"", content);
+        Assert.Contains("\"asset\":\"RealEstate\"", content);
         Assert.Contains("Embedded", content);
 
         /* assert: verify offer was persisted */
@@ -85,7 +85,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         var httpClient = factory.HttpClient;
         var request = _fixture.Build<OfferCreationScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.Assets, Assets.LightVehicle)
+            .With(offer => offer.Asset, Assets.LightVehicle)
             .With(offer => offer.Bids, Bids.Free)
             .With(offer => offer.TermInMonths, 60)
             .With(offer => offer.MinimumCreditAmount, 30000m)

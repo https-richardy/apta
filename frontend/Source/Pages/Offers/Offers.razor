@@ -87,7 +87,7 @@
     private async Task DeleteAsync(OfferScheme offer)
     {
         var confirmation = await DialogService.ShowConfirmationAsync(
-            message: $"Tem certeza de que deseja excluir a oferta de {offer.Assets.ToLabel()}? Esta ação não poderá ser desfeita.",
+            message: $"Tem certeza de que deseja excluir a oferta de {offer.Asset.ToLabel()}? Esta ação não poderá ser desfeita.",
             title: "Excluir oferta",
             primaryButton: "Excluir",
             secondaryButton: "Cancelar"

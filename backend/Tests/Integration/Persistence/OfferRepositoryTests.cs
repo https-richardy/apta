@@ -22,7 +22,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
 
         var covering = _fixture.Build<Offer>()
             .With(entity => entity.AdministratorId, administrator.Id)
-            .With(entity => entity.Assets, Assets.RealEstate)
+            .With(entity => entity.Asset, Assets.RealEstate)
             .With(entity => entity.Bids, Bids.Free | Bids.Embedded)
             .With(entity => entity.MinimumCreditAmount, 50000m)
             .With(entity => entity.MaximumCreditAmount, 500000m)
@@ -34,7 +34,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
 
         var outside = _fixture.Build<Offer>()
             .With(entity => entity.AdministratorId, administrator.Id)
-            .With(entity => entity.Assets, Assets.LightVehicle)
+            .With(entity => entity.Asset, Assets.LightVehicle)
             .With(entity => entity.Bids, Bids.Fixed)
             .With(entity => entity.MinimumCreditAmount, 600000m)
             .With(entity => entity.MaximumCreditAmount, 900000m)
@@ -64,7 +64,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
     }
 
     [Fact(DisplayName = "[integration] - when 'filter offers async' is called with assets and bids, only offers matching both are returned")]
-    public async Task When_FilterOffersAsync_IsCalled_WithAssetsAndBids_Then_OnlyMatchingOffersAreReturned()
+    public async Task When_FilterOffersAsync_IsCalled_WithAssetAndBids_Then_OnlyMatchingOffersAreReturned()
     {
         /* arrange: insert an administrator and offers with distinct assets and bids into postgres */
         var administrator = _fixture.Build<Administrator>()
@@ -78,7 +78,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
 
         var matching = _fixture.Build<Offer>()
             .With(entity => entity.AdministratorId, administrator.Id)
-            .With(entity => entity.Assets, Assets.RealEstate)
+            .With(entity => entity.Asset, Assets.RealEstate)
             .With(entity => entity.Bids, Bids.Free | Bids.Embedded)
             .With(entity => entity.IsActive, true)
             .With(entity => entity.CreatedAt, DateTime.UtcNow)
@@ -88,7 +88,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
 
         var otherAssets = _fixture.Build<Offer>()
             .With(entity => entity.AdministratorId, administrator.Id)
-            .With(entity => entity.Assets, Assets.LightVehicle)
+            .With(entity => entity.Asset, Assets.LightVehicle)
             .With(entity => entity.Bids, Bids.Free | Bids.Embedded)
             .With(entity => entity.IsActive, true)
             .With(entity => entity.CreatedAt, DateTime.UtcNow)
@@ -98,7 +98,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
 
         var otherBids = _fixture.Build<Offer>()
             .With(entity => entity.AdministratorId, administrator.Id)
-            .With(entity => entity.Assets, Assets.RealEstate)
+            .With(entity => entity.Asset, Assets.RealEstate)
             .With(entity => entity.Bids, Bids.Fixed)
             .With(entity => entity.IsActive, true)
             .With(entity => entity.CreatedAt, DateTime.UtcNow)
@@ -112,7 +112,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
         var repository = new OfferRepository(postgres.Context, NullLogger<OfferRepository>.Instance);
         var filters = OfferFilters.AsBuilder()
             .WithAdministratorId(administrator.Id)
-            .WithAssets(Assets.RealEstate)
+            .WithAsset(Assets.RealEstate)
             .WithBids(Bids.Embedded)
             .WithIsDeleted(false)
             .Build();
@@ -123,7 +123,7 @@ public sealed class OfferRepositoryTests(PostgresDatabase postgres) :
         /* assert: verify only the matching offer is returned with enums preserved */
         Assert.Single(result);
         Assert.Equal(matching.Id, result.First().Id);
-        Assert.Equal(Assets.RealEstate, result.First().Assets);
+        Assert.Equal(Assets.RealEstate, result.First().Asset);
         Assert.Equal(Bids.Free | Bids.Embedded, result.First().Bids);
     }
 

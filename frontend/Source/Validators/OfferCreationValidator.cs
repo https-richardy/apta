@@ -8,7 +8,7 @@ public sealed class OfferCreationValidator : AbstractValidator<OfferCreationSche
             .NotEmpty()
             .WithMessage("Selecione a administradora.");
 
-        RuleFor(offer => offer.Assets)
+        RuleFor(offer => offer.Asset)
             .IsInEnum()
             .WithMessage("Selecione o tipo de bem.");
 

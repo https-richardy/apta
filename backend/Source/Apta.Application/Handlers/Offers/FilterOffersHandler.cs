@@ -11,7 +11,7 @@ public sealed class FilterOffersHandler(IOfferRepository repository, IMapper map
         var filters = OfferFilters.AsBuilder()
             .WithIdentifier(parameters.Id)
             .WithAdministratorId(parameters.AdministratorId)
-            .WithAssets(parameters.Assets)
+            .WithAsset(parameters.Asset)
             .WithBids(parameters.Bids)
             .WithCreditAmount(parameters.CreditAmount)
             .WithIsActive(parameters.IsActive)

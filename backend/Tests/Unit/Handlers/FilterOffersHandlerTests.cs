@@ -11,7 +11,7 @@ public sealed class FilterOffersHandlerTests
     {
         /* arrange: create parameters, matching offers and configure repository and mapper */
         var parameters = _fixture.Build<OfferFiltersParameters>()
-            .With(filters => filters.Assets, Assets.RealEstate)
+            .With(filters => filters.Asset, Assets.RealEstate)
             .With(filters => filters.Bids, Bids.Embedded)
             .With(filters => filters.Order, SortDirection.Ascending.ToString())
             .With(filters => filters.Page, 2)
@@ -27,7 +27,7 @@ public sealed class FilterOffersHandlerTests
             .ReturnsAsync(new System.Numerics.BigInteger(12));
 
         _mapper.Setup(mapper => mapper.Map<OfferScheme>(It.IsAny<Offer>()))
-            .Returns((Offer offer) => new OfferScheme { Id = offer.Id, AdministratorId = offer.AdministratorId, Assets = offer.Assets, Bids = offer.Bids });
+            .Returns((Offer offer) => new OfferScheme { Id = offer.Id, AdministratorId = offer.AdministratorId, Asset = offer.Asset, Bids = offer.Bids });
 
         var handler = new FilterOffersHandler(_repository.Object, _mapper.Object);
 
