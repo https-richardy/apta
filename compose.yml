@@ -12,6 +12,12 @@
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - apta.infrastructure.postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   apta.infrastructure.keycloak:
     container_name: "apta.infrastructure.keycloak"
@@ -19,9 +25,16 @@
     command: start-dev
     ports:
       - "8080:8080"
+    depends_on:
+      apta.infrastructure.postgres:
+        condition: service_healthy
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://apta.infrastructure.postgres:5432/${KEYCLOAK_DB}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
 
   apta.infrastructure.seq:
     container_name: "apta.infrastructure.seq"
