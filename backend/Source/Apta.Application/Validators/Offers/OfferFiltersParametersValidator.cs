@@ -20,10 +20,14 @@ public sealed class OfferFiltersParametersValidator : AbstractValidator<OfferFil
             .When(parameters => !string.IsNullOrWhiteSpace(parameters.AdministratorId))
             .WithMessage("administrator identifier format is invalid.");
 
-        RuleFor(parameters => parameters.AssetType)
-            .MaximumLength(100)
-            .WithMessage("asset type must be at most 100 characters long.")
-            .When(parameters => !string.IsNullOrWhiteSpace(parameters.AssetType));
+        RuleFor(parameters => parameters.Assets)
+            .IsInEnum()
+            .When(parameters => parameters.Assets.HasValue)
+            .WithMessage("assets must be a valid asset segment.");
+
+        RuleFor(parameters => parameters.Bids)
+            .Must(bids => bids is null || (bids.Value != Bids.None && (bids.Value & ~(Bids.Free | Bids.Fixed | Bids.Embedded)) == 0))
+            .WithMessage("bids must contain at least one valid bidding modality.");
 
         RuleFor(parameters => parameters.CreditAmount)
             .GreaterThanOrEqualTo(0)

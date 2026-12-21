@@ -8,8 +8,11 @@ public sealed record OfferFiltersParameters : IDispatchable<Result<Pagination<Of
     [Description("the unique identifier of the administrator, for example, 'administrator_d3TjZUiCvu32Uq2LiapbNWjKa'")]
     public string? AdministratorId { get; init; }
 
-    [Description("the partial or full type of asset, for example, 'real estate'")]
-    public string? AssetType { get; init; }
+    [Description("the asset segment to filter offers by, for example, 'RealEstate'")]
+    public Assets? Assets { get; init; }
+
+    [Description("the bidding modality offers must accept, for example, 'Embedded'")]
+    public Bids? Bids { get; init; }
 
     [Description("the desired credit letter amount, matched against the offer credit range, for example, 250000.00")]
     public decimal? CreditAmount { get; init; }

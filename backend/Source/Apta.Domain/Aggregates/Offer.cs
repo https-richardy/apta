@@ -3,8 +3,10 @@ namespace Apta.Domain.Aggregates;
 public sealed class Offer : Aggregate
 {
     public string AdministratorId { get; set; } = default!;
-    public string AssetType { get; set; } = default!;
     public string Description { get; set; } = string.Empty;
+
+    public Assets Assets { get; set; }
+    public Bids Bids { get; set; }
 
     public int TermInMonths { get; set; }
 
