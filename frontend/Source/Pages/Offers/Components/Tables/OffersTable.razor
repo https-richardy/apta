@@ -6,7 +6,7 @@
     <TemplateColumn Title="Taxa de administração">@context.AdministrationFeeRate.ToString("0.00")%</TemplateColumn>
     <TemplateColumn Title="Comissão">@context.CommissionRate.ToString("0.00")%</TemplateColumn>
     <TemplateColumn Title="Status">
-        <FluentBadge Appearance="BadgeAppearance.Tint" Color="@(context.IsActive ? BadgeColor.Success : BadgeColor.Subtle)" IconStart="@(context.IsActive ? ActiveIcon : InactiveIcon)">@(context.IsActive ? "Ativa" : "Inativa")</FluentBadge>
+        <FluentBadge Appearance="BadgeAppearance.Filled" Color="@(context.IsActive ? BadgeColor.Success : BadgeColor.Subtle)">@(context.IsActive ? "Ativa" : "Inativa")</FluentBadge>
     </TemplateColumn>
 
     <TemplateColumn Title="Ações">
@@ -18,11 +18,9 @@
 
 @code {
     private static readonly Icon EditIcon = new Size20.Edit();
-    private static readonly Icon ActivateIcon = new Size20.PlayCircle();
-    private static readonly Icon DeactivateIcon = new Size20.PauseCircle();
+    private static readonly Icon ActivateIcon = new Size20.Power();
+    private static readonly Icon DeactivateIcon = new Size20.Prohibited();
     private static readonly Icon DeleteIcon = new Size20.Delete();
-    private static readonly Icon ActiveIcon = new Size20.CheckmarkCircle();
-    private static readonly Icon InactiveIcon = new Size20.DismissCircle();
 
     [Parameter]
     public IReadOnlyCollection<OfferScheme> Offers { get; set; } = [];
