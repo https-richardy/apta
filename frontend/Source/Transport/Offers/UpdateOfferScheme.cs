@@ -6,8 +6,11 @@ public sealed record UpdateOfferScheme
     public string Id { get; set; } = default!;
 
     public string AdministratorId { get; set; } = default!;
-    public string AssetType { get; set; } = default!;
     public string Description { get; set; } = string.Empty;
+
+    public Assets Assets { get; set; }
+    public Bids Bids { get; set; }
+
     public int TermInMonths { get; set; }
     public decimal MinimumCreditAmount { get; set; }
     public decimal MaximumCreditAmount { get; set; }
