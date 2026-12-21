@@ -19,6 +19,13 @@ public sealed class CustomerPageTests : BunitContext
 
         Services.AddSingleton(_client.Object);
         Services.AddScoped<CustomersService>();
+
+        var configuration = new MapperConfiguration(mapper =>
+        {
+            mapper.AddMaps(typeof(OfferMapper).Assembly);
+        });
+
+        Services.AddSingleton(configuration.CreateMapper());
     }
 
     [Fact(DisplayName = "[component] - when rendered, the loaded customers are shown through the content")]

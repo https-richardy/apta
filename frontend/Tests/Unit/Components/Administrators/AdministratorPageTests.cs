@@ -19,6 +19,13 @@ public sealed class AdministratorPageTests : BunitContext
 
         Services.AddSingleton(_client.Object);
         Services.AddScoped<AdministratorsService>();
+
+        var configuration = new MapperConfiguration(mapper =>
+        {
+            mapper.AddMaps(typeof(OfferMapper).Assembly);
+        });
+
+        Services.AddSingleton(configuration.CreateMapper());
     }
 
     [Fact(DisplayName = "[component] - when rendered, the loaded administrators are shown through the content")]
