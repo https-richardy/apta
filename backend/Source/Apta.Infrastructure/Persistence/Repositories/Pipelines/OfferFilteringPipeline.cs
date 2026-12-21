@@ -25,7 +25,7 @@ public static class OfferFilteringPipeline
                 continue;
 
             var name = bid.ToString();
-            query = query.Where(offer => EF.Property<string>(offer, nameof(Offer.Bids)).Contains(name));
+            query = query.Where(offer => offer.Bids.ToString().Contains(name));
         }
 
         return query;
