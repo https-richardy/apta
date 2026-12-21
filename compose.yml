@@ -12,7 +12,6 @@
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - apta.infrastructure.postgres:/var/lib/postgresql/data
-      - ./scripts/postgres/init-keycloak-db.sh:/docker-entrypoint-initdb.d/01-init-keycloak-db.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
