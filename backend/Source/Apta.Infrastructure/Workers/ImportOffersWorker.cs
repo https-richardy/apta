@@ -20,7 +20,7 @@ public sealed class ImportOffersWorker(IOfferRepository repository, IAdministrat
 
         var offers = new List<Offer>();
 
-        foreach (var group in result.Data.GroupBy(row => row.AdministratorCode))
+        foreach (var group in result.Data.GroupBy(offer => offer.AdministratorId))
         {
             var filters = AdministratorFilters.AsBuilder()
                 .WithCode(group.Key)
@@ -30,10 +30,10 @@ public sealed class ImportOffersWorker(IOfferRepository repository, IAdministrat
             var administrators = await administratorRepository.FilterAdministratorsAsync(filters, cancellation);
             var administrator = administrators.First();
 
-            foreach (var row in group)
+            foreach (var offer in group)
             {
-                row.Offer.AdministratorId = administrator.Id;
-                offers.Add(row.Offer);
+                offer.AdministratorId = administrator.Id;
+                offers.Add(offer);
             }
         }
 

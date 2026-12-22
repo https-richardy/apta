@@ -111,7 +111,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
     {
         /* arrange: resolve the http client and build a valid multipart upload carrying only the csv */
         var httpClient = factory.HttpClient;
-        var csv = "codigo_administradora;ativo;lances;prazo_meses;carta_minima;carta_maxima;taxa_administracao;taxa_antecipada;fundo_reserva;seguro;comissao;descricao\n88888888;RealEstate;Free|Embedded;180;200000;500000;18.5;2.5;1.0;0.5;3.0;Lance embutido";
+        var csv = await File.ReadAllTextAsync("Assets/offers.csv", TestContext.Current.CancellationToken);
 
         using var form = new MultipartFormDataContent();
 
