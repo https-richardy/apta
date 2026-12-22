@@ -17,5 +17,6 @@ internal static class ValidationExtension
         services.AddScoped<IValidator<OfferCreationScheme>, OfferCreationSchemeValidator>();
         services.AddScoped<IValidator<OfferFiltersParameters>, OfferFiltersParametersValidator>();
         services.AddScoped<IValidator<UpdateOfferScheme>, UpdateOfferSchemeValidator>();
+        services.AddScoped<IValidator<OffersImportScheme>, OffersImportSchemeValidator>();
     }
 }
