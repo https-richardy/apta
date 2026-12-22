@@ -13,6 +13,8 @@ global using Apta.Domain.Services;
 global using Apta.Domain.Filtering;
 
 global using Apta.Application.Transport.Customers;
+global using Apta.Application.Transport.Offers;
+
 
 global using Apta.Infrastructure.Persistence.Extensions;
 global using Apta.Infrastructure.Persistence.Repositories.Pipelines;

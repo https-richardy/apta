@@ -15,7 +15,13 @@
             <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Top" Width="100%">
                 <Presentation Title="Ofertas" Description="Gerencie aqui o catálogo de ofertas das administradoras representadas pelo escritório: tabelas, taxas, regras de lance e comissões." />
                 <FluentSpacer />
-                <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="OpenSheetAsync">Adicionar</FluentButton>
+                <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="OpenImportSheetAsync" Style="white-space: nowrap;">
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center">
+                        <FluentIcon Value="@ImportIcon" />
+                        Importar tabela
+                    </FluentStack>
+                </FluentButton>
+                <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="OpenSheetAsync" Style="white-space: nowrap;">Adicionar</FluentButton>
             </FluentStack>
             <OfferContent State="OffersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnToggleActivation="ToggleActivationAsync" OnDelete="DeleteAsync" />
         </FluentStack>
@@ -24,6 +30,7 @@
 
 @code {
     private static readonly Icon AddIcon = new Size20.Add();
+    private static readonly Icon ImportIcon = new Size20.DocumentTable();
 
     private OfferFiltersParameters _filters = new();
     private IDisposable? _subscription;
@@ -71,6 +78,22 @@
         }
 
         OffersService.UpdateMutation.Execute(model);
+    }
+
+    private async Task OpenImportSheetAsync()
+    {
+        var result = await DialogService.ShowDialogAsync<OfferImportSheet>(options =>
+        {
+            options.Width = "520px";
+            options.Padding = "0";
+        });
+
+        if (result.Cancelled || result.GetValue<OffersImportScheme>() is not { } model)
+        {
+            return;
+        }
+
+        OffersService.ImportMutation.Execute(model);
     }
 
     private Task ToggleActivationAsync(OfferScheme offer)

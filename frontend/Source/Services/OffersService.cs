@@ -7,8 +7,9 @@ public sealed class OffersService
     public IMutation<UpdateOfferScheme, OfferScheme> UpdateMutation { get; private set; }
     public IMutation<OfferDeletionScheme, Result> DeletionMutation { get; private set; }
     public IMutation<OfferActivationScheme, OfferScheme> ActivationMutation { get; private set; }
+    public IMutation<OffersImportScheme, Result> ImportMutation { get; private set; }
 
-    public OffersService(IQueryClient queryClient, IOffersClient offersClient)
+    public OffersService(IQueryClient queryClient, IOffersClient offersClient, INotificationService notification)
     {
         Query = queryClient.CreateQuery(new QueryOptions<OfferFiltersParameters, Pagination<OfferScheme>>
         {
@@ -82,6 +83,21 @@ public sealed class OffersService
                 }
 
                 return result.Data;
+            }
+        });
+
+        ImportMutation = queryClient.CreateMutation(new MutationOptions<OffersImportScheme, Result>
+        {
+            OnSuccess = (_, _) => notification.ShowSuccessToastAsync("Importação iniciada", "O arquivo foi recebido e as ofertas estão sendo importadas em segundo plano."),
+            Mutator = async (scheme, cancellation) =>
+            {
+                var result = await offersClient.ImportOffersAsync(scheme, cancellation);
+                if (result.IsFailure)
+                {
+                    throw new InvalidOperationException("não foi possível importar as ofertas");
+                }
+
+                return result;
             }
         });
     }

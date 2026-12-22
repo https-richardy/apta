@@ -1,0 +1,25 @@
+<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" VerticalGap="20" Width="100%" Style="padding: 24px; text-align: center;">
+    <div style="font-size: 1.1rem; font-weight: 700;">Importar ofertas</div>
+    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.75;">
+        Envie o arquivo CSV com as ofertas seguindo o modelo. O processamento ocorre em segundo plano e as ofertas aparecerão na lista aos poucos.
+    </FluentLabel>
+
+    <FluentAnchorButton Href="assets/offers-template.csv" ForceLoad="true" download="offers-template.csv" Appearance="ButtonAppearance.Subtle" IconStart="@TemplateIcon">
+        Baixar modelo de importação (.csv)
+    </FluentAnchorButton>
+
+    <OfferImportForm OnValidSubmit="SubmitAsync" OnCancel="CancelAsync" />
+</FluentStack>
+
+@code {
+    private static readonly Icon TemplateIcon = new Size20.DocumentTable();
+
+    [CascadingParameter]
+    public IDialogInstance Instance { get; set; } = default!;
+
+    private async Task SubmitAsync(OffersImportScheme model) =>
+        await Instance.CloseAsync(DialogResult.Ok(model));
+
+    private async Task CancelAsync() =>
+        await Instance.CancelAsync();
+}
