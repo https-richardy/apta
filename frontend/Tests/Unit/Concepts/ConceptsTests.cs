@@ -2,56 +2,72 @@ namespace Apta.WebUI.Tests.Unit.Concepts;
 
 public sealed class ConceptsTests
 {
-    [Theory(DisplayName = "when assets are labeled, the portuguese segment label is returned")]
+    [Theory(DisplayName = "when assets are displayed, the portuguese segment display name is returned")]
     [InlineData(Assets.RealEstate, "Imóvel")]
     [InlineData(Assets.LightVehicle, "Veículo leve")]
     [InlineData(Assets.HeavyVehicle, "Veículo pesado")]
     [InlineData(Assets.Motorcycle, "Motocicleta")]
     [InlineData(Assets.DurableGoods, "Bens duráveis")]
     [InlineData(Assets.Services, "Serviços")]
-    public void When_ToLabel_IsCalled_WithAsset_Then_PortugueseLabelIsReturned(Assets asset, string expected)
+    public void When_ToDisplayName_IsCalled_WithAsset_Then_PortugueseDisplayNameIsReturned(Assets asset, string expected)
     {
-        /* act: label the asset segment */
-        var label = asset.ToLabel();
+        /* act: display the asset segment */
+        var displayName = asset.ToDisplayName();
 
-        /* assert: verify the portuguese label */
-        Assert.Equal(expected, label);
+        /* assert: verify the portuguese display name */
+        Assert.Equal(expected, displayName);
     }
 
-    [Theory(DisplayName = "when bids are labeled, the portuguese modality label is returned")]
+    [Theory(DisplayName = "when bids are displayed, the portuguese modality display name is returned")]
+    [InlineData(Bids.None, "Nenhum")]
     [InlineData(Bids.Free, "Livre")]
     [InlineData(Bids.Fixed, "Fixo")]
     [InlineData(Bids.Embedded, "Embutido")]
-    public void When_ToLabel_IsCalled_WithBids_Then_PortugueseLabelIsReturned(Bids bids, string expected)
+    public void When_ToDisplayName_IsCalled_WithBids_Then_PortugueseDisplayNameIsReturned(Bids bids, string expected)
     {
-        /* act: label the bidding modality */
-        var label = bids.ToLabel();
+        /* act: display the bidding modality */
+        var displayName = bids.ToDisplayName();
 
-        /* assert: verify the portuguese label */
-        Assert.Equal(expected, label);
+        /* assert: verify the portuguese display name */
+        Assert.Equal(expected, displayName);
     }
 
-    [Fact(DisplayName = "when bids combine modalities, only the contained modalities are listed")]
-    public void When_ToModalities_IsCalled_WithCombinedBids_Then_ContainedModalitiesAreListed()
+    [Theory(DisplayName = "when concepts are described, the portuguese help text is returned")]
+    [InlineData(Assets.RealEstate, "Imóvel residencial ou comercial objeto do consórcio.")]
+    [InlineData(Assets.Services, "Serviços como viagens, festas, saúde e educação objeto do consórcio.")]
+    [InlineData(Bids.Free, "Lance de valor livre definido pelo consorciado.")]
+    [InlineData(Bids.Fixed, "Lance de percentual fixo definido pela administradora.")]
+    [InlineData(Bids.Embedded, "Parte da própria carta de crédito usada como lance.")]
+    public void When_ToDescription_IsCalled_WithConcept_Then_PortugueseHelpTextIsReturned(Enum concept, string expected)
+    {
+        /* act: describe the concept */
+        var description = concept.ToDescription();
+
+        /* assert: verify the portuguese help text */
+        Assert.Equal(expected, description);
+    }
+
+    [Fact(DisplayName = "when bids combine modalities, only the contained flags are listed")]
+    public void When_ToFlags_IsCalled_WithCombinedBids_Then_ContainedFlagsAreListed()
     {
         /* arrange: combine free and embedded bids */
         var bids = Bids.Free | Bids.Embedded;
 
-        /* act: list the contained modalities */
-        var modalities = bids.ToModalities();
+        /* act: list the contained flags */
+        var flags = bids.ToFlags();
 
         /* assert: verify only free and embedded are listed */
-        Assert.Equal([Bids.Free, Bids.Embedded], modalities);
-        Assert.DoesNotContain(Bids.Fixed, modalities);
+        Assert.Equal([Bids.Free, Bids.Embedded], flags);
+        Assert.DoesNotContain(Bids.Fixed, flags);
     }
 
-    [Fact(DisplayName = "when bids is none, no modality is listed")]
-    public void When_ToModalities_IsCalled_WithNoneBids_Then_NoModalityIsListed()
+    [Fact(DisplayName = "when bids is none, no flag is listed")]
+    public void When_ToFlags_IsCalled_WithNoneBids_Then_NoFlagIsListed()
     {
-        /* act: list the modalities of none bids */
-        var modalities = Bids.None.ToModalities();
+        /* act: list the flags of none bids */
+        var flags = Bids.None.ToFlags();
 
         /* assert: verify the list is empty */
-        Assert.Empty(modalities);
+        Assert.Empty(flags);
     }
 }

@@ -1,12 +1,12 @@
 <FluentDataGrid Items="@Offers.AsQueryable()" TGridItem="OfferScheme" GridTemplateColumns="1fr 1fr 1fr 2fr 1fr 1fr 1fr auto" Style="width: 100%;">
-    <PropertyColumn Property="@(offer => offer.Asset.ToLabel())" Title="Tipo de bem" Sortable="true" />
+    <PropertyColumn Property="@(offer => offer.Asset.ToDisplayName())" Title="Tipo de bem" Sortable="true" />
     <PropertyColumn Property="@(offer => offer.TermInMonths)" Title="Prazo (meses)" />
 
     <TemplateColumn Title="Lances">
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4">
-            @foreach (var bid in context.Bids.ToModalities())
+            @foreach (var bid in context.Bids.ToFlags())
             {
-                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToLabel()</FluentBadge>
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
             }
         </FluentStack>
     </TemplateColumn>
