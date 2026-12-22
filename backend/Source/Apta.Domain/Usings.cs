@@ -1,5 +1,6 @@
 global using Apta.Domain.Aggregates;
 global using Apta.Domain.Concepts;
+global using Apta.Domain.Importing;
 global using Apta.Domain.Filtering;
 global using Apta.Domain.Filtering.Builders;
 

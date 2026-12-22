@@ -36,6 +36,7 @@ global using Apta.Domain.Aggregates;
 global using Apta.Domain.Concepts;
 global using Apta.Domain.Errors;
 global using Apta.Domain.Filtering;
+global using Apta.Domain.Importing;
 global using Apta.Domain.Repositories;
 global using Apta.Domain.Services;
 
@@ -55,6 +56,7 @@ global using HttpsRichardy.Internal.Essentials.Filtering;
 global using HttpsRichardy.Internal.Essentials.Patterns;
 
 global using AutoFixture;
+global using FluentValidation;
 global using HttpsRichardy.Mapping;
 global using Moq;
 global using Testcontainers.PostgreSql;
