@@ -3,6 +3,8 @@ namespace Apta.WebUI.Tests.Unit.Validation;
 public sealed class OfferValidatorsTests
 {
     private readonly Fixture _fixture = new();
+    private readonly OfferCreationValidator _creationValidator = new();
+    private readonly UpdateOfferValidator _updateValidator = new();
 
     [Fact(DisplayName = "when the offer creation scheme is valid, no validation errors are returned")]
     public void When_ValidateCreation_IsCalled_WithValidScheme_Then_NoValidationErrorsAreReturned()
@@ -22,7 +24,7 @@ public sealed class OfferValidatorsTests
             .Create();
 
         /* act: validate the creation scheme */
-        var result = new OfferCreationValidator().Validate(scheme);
+        var result = _creationValidator.Validate(scheme);
 
         /* assert: verify the scheme is valid */
         Assert.True(result.IsValid);
@@ -47,7 +49,7 @@ public sealed class OfferValidatorsTests
             .Create();
 
         /* act: validate the creation scheme */
-        var result = new OfferCreationValidator().Validate(scheme);
+        var result = _creationValidator.Validate(scheme);
 
         /* assert: verify bids validation error */
         Assert.False(result.IsValid);
@@ -72,7 +74,7 @@ public sealed class OfferValidatorsTests
             .Create();
 
         /* act: validate the update scheme */
-        var result = new UpdateOfferValidator().Validate(scheme);
+        var result = _updateValidator.Validate(scheme);
 
         /* assert: verify assets validation error */
         Assert.False(result.IsValid);
@@ -97,7 +99,7 @@ public sealed class OfferValidatorsTests
             .Create();
 
         /* act: validate the update scheme */
-        var result = new UpdateOfferValidator().Validate(scheme);
+        var result = _updateValidator.Validate(scheme);
 
         /* assert: verify bids validation error */
         Assert.False(result.IsValid);
