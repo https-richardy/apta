@@ -55,7 +55,7 @@ public sealed class OfferPageTests : BunitContext
 
         /* assert: once the query settles, every offer is displayed, without filter fields */
         component.WaitForAssertion(() =>
-            Assert.All(offers, offer => Assert.Contains(offer.Asset.ToLabel(), component.Markup)));
+            Assert.All(offers, offer => Assert.Contains(offer.Asset.ToDisplayName(), component.Markup)));
         Assert.DoesNotContain("Somente ativas", component.Markup);
         Assert.DoesNotContain("Filtrar", component.Markup);
     }

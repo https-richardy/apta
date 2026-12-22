@@ -26,6 +26,7 @@ global using Apta.WebUI.Services;
 global using Apta.WebUI.Mapping;
 global using Apta.WebUI.Authentication;
 global using Apta.WebUI.Concepts;
+global using Apta.WebUI.Extensions;
 global using Apta.WebUI.Validators;
 
 global using Bunit;
