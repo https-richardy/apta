@@ -4,12 +4,6 @@ public sealed class OffersImportSchemeValidator : AbstractValidator<OffersImport
 {
     public OffersImportSchemeValidator()
     {
-        RuleFor(import => import.AdministratorId)
-            .NotEmpty()
-            .WithMessage("administrator identifier is required.")
-            .Matches(@"^administrator_[A-Za-z0-9]+$")
-            .WithMessage("administrator identifier format is invalid.");
-
         RuleFor(import => import.File)
             .NotNull()
             .WithMessage("file is required.");

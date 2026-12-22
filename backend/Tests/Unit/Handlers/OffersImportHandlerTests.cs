@@ -17,7 +17,6 @@ public sealed class OffersImportHandlerTests
         var handler = new OffersImportHandler(_enqueuer.Object);
         var request = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             File = new Blob { FileName = _fixture.Create<string>(), Stream = stream.Object }
         };
 
@@ -45,7 +44,6 @@ public sealed class OffersImportHandlerTests
         var handler = new OffersImportHandler(_enqueuer.Object);
         var request = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             File = new Blob { FileName = _fixture.Create<string>(), Stream = stream.Object }
         };
 
@@ -72,7 +70,6 @@ public sealed class OffersImportHandlerTests
         var handler = new OffersImportHandler(_enqueuer.Object);
         var request = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             File = new Blob { FileName = _fixture.Create<string>(), Stream = stream.Object }
         };
 
