@@ -109,12 +109,13 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
     [Fact(DisplayName = "[e2e] - when POST /api/v1/offers/import is called with a valid csv, 202 is returned with no content")]
     public async Task When_ImportOffers_IsCalled_WithValidCsv_Then_202AcceptedIsReturnedWithNoContent()
     {
-        /* arrange: resolve the http client and build a valid multipart upload carrying only the csv */
+        /* arrange: resolve the http client and build a valid multipart upload carrying the selected administrator and the csv */
         var httpClient = factory.HttpClient;
         var csv = await File.ReadAllTextAsync("Assets/offers.csv", TestContext.Current.CancellationToken);
 
         using var form = new MultipartFormDataContent();
 
+        form.Add(new StringContent("administrator_d3TjZUiCvu32Uq2LiapbNWjKa"), "administratorId");
         form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(csv)), "file", "offers.csv");
 
         /* act: send the multipart POST request to the import endpoint */
@@ -134,6 +135,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
 
         using var form = new MultipartFormDataContent();
 
+        form.Add(new StringContent("administrator_d3TjZUiCvu32Uq2LiapbNWjKa"), "administratorId");
         form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes("not a csv file")), "file", "offers.txt");
 
         /* act: send the multipart POST request to the import endpoint */
@@ -153,6 +155,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
 
         using var form = new MultipartFormDataContent();
 
+        form.Add(new StringContent("administrator_d3TjZUiCvu32Uq2LiapbNWjKa"), "administratorId");
         form.Add(new ByteArrayContent([]), "file", "offers.csv");
 
         /* act: send the multipart POST request to the import endpoint */

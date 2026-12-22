@@ -13,16 +13,16 @@ public sealed class CsvOfferParserTests
         var parser = new CsvOfferParser();
 
         /* act: parse the stream */
-        var result = await parser.ParseOffersAsync(stream, TestContext.Current.CancellationToken);
+        var result = await parser.ParseOffersAsync("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", stream, TestContext.Current.CancellationToken);
 
         /* assert: verify success and that both rows were parsed */
         Assert.True(result.IsSuccess);
         Assert.Equal(2, result.Data!.Count);
 
-        /* assert: verify the offer mapped the administrator code and the asset concepts by position */
+        /* assert: verify the offer carries the selected administrator and the asset concepts by position */
         var offer = result.Data!.First();
 
-        Assert.Equal("88888888", offer.AdministratorId);
+        Assert.Equal("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", offer.AdministratorId);
         Assert.Equal(Assets.RealEstate, offer.Asset);
         Assert.Equal(Bids.Free | Bids.Embedded, offer.Bids);
 
@@ -45,7 +45,7 @@ public sealed class CsvOfferParserTests
         var parser = new CsvOfferParser();
 
         /* act: parse the stream */
-        var result = await parser.ParseOffersAsync(stream, TestContext.Current.CancellationToken);
+        var result = await parser.ParseOffersAsync("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", stream, TestContext.Current.CancellationToken);
 
         /* assert: verify the comma decimals were parsed into the expected values */
         Assert.True(result.IsSuccess);
@@ -69,7 +69,7 @@ public sealed class CsvOfferParserTests
         var parser = new CsvOfferParser();
 
         /* act: parse the stream */
-        var result = await parser.ParseOffersAsync(stream, TestContext.Current.CancellationToken);
+        var result = await parser.ParseOffersAsync("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", stream, TestContext.Current.CancellationToken);
 
         /* assert: verify success with no rows */
         Assert.True(result.IsSuccess);

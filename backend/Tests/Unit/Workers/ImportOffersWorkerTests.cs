@@ -3,26 +3,20 @@ namespace Apta.Tests.Unit.Workers;
 public sealed class ImportOffersWorkerTests
 {
     private readonly Mock<IOfferRepository> _repository = new();
-    private readonly Mock<IAdministratorRepository> _administratorRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IOfferParser> _parser = new();
 
-    private readonly Administrator _administrator = new()
-    {
-        Id = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
-        Code = "88888888",
-        Name = "Administradora Exemplo"
-    };
+    private readonly string _administratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa";
 
-    [Fact(DisplayName = "when the file carries offers, they are inserted for the administrator identified by the code column")]
+    [Fact(DisplayName = "when the file carries offers, they are inserted for the selected administrator")]
     public async Task When_HandleAsync_IsCalled_WithOffers_Then_OffersAreInserted()
     {
-        /* arrange: the parser returns two offers carrying the administrator code */
+        /* arrange: the parser returns two offers carrying the selected administrator */
         var offers = new List<Offer>
         {
             new()
             {
-                AdministratorId = _administrator.Code,
+                AdministratorId = _administratorId,
                 Description = string.Empty,
 
                 Asset = Assets.RealEstate,
@@ -40,7 +34,7 @@ public sealed class ImportOffersWorkerTests
             },
             new()
             {
-                AdministratorId = _administrator.Code,
+                AdministratorId = _administratorId,
                 Description = string.Empty,
 
                 Asset = Assets.LightVehicle,
@@ -58,11 +52,8 @@ public sealed class ImportOffersWorkerTests
             }
         };
 
-        _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+        _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<IReadOnlyCollection<Offer>>.Success(offers));
-
-        _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([_administrator]);
 
         var inserted = new List<Offer>();
 
@@ -73,9 +64,10 @@ public sealed class ImportOffersWorkerTests
             .Callback((IEnumerable<Offer> batch, InsertionBehavior behavior, CancellationToken token) => inserted = batch.ToList())
             .Returns(Task.CompletedTask);
 
-        var worker = new ImportOffersWorker(_repository.Object, _administratorRepository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
+        var worker = new ImportOffersWorker(_repository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
         var context = new OffersImportScheme
         {
+            AdministratorId = _administratorId,
             File = new Blob { FileName = "offers.csv", Stream = Stream.Null }
         };
 
@@ -84,10 +76,10 @@ public sealed class ImportOffersWorkerTests
 
         /* assert: verify both offers were inserted carrying the administrator identifier */
         Assert.Equal(2, inserted.Count);
-        Assert.All(inserted, offer => Assert.Equal(_administrator.Id, offer.AdministratorId));
+        Assert.All(inserted, offer => Assert.Equal(_administratorId, offer.AdministratorId));
 
-        /* assert: verify the administrator was resolved once by its code */
-        _administratorRepository.Verify(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()), Times.Once);
+        /* assert: verify the parser received the selected administrator and the offers were inserted */
+        _parser.Verify(parser => parser.ParseOffersAsync(_administratorId, It.IsAny<Stream>(), It.IsAny<CancellationToken>()), Times.Once);
         _repository.Verify(repository => repository.InsertManyAsync(It.IsAny<IEnumerable<Offer>>(), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -95,20 +87,20 @@ public sealed class ImportOffersWorkerTests
     public async Task When_HandleAsync_IsCalled_WithParsingFailure_Then_NothingIsPersisted()
     {
         /* arrange: the parser reports a failure */
-        _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+        _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<IReadOnlyCollection<Offer>>.Failure(OfferErrors.NoFileContent));
 
-        var worker = new ImportOffersWorker(_repository.Object, _administratorRepository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
+        var worker = new ImportOffersWorker(_repository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
         var context = new OffersImportScheme
         {
+            AdministratorId = _administratorId,
             File = new Blob { FileName = "offers.csv", Stream = Stream.Null }
         };
 
         /* act: process the import */
         await worker.HandleAsync(context, TestContext.Current.CancellationToken);
 
-        /* assert: verify no administrator was queried and no transaction happened */
-        _administratorRepository.Verify(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()), Times.Never);
+        /* assert: verify no transaction happened */
         _unitOfWork.Verify(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task>>()), Times.Never);
     }
 
@@ -116,20 +108,20 @@ public sealed class ImportOffersWorkerTests
     public async Task When_HandleAsync_IsCalled_WithNoOffers_Then_NothingIsPersisted()
     {
         /* arrange: the parser returns no offers */
-        _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+        _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<IReadOnlyCollection<Offer>>.Success([]));
 
-        var worker = new ImportOffersWorker(_repository.Object, _administratorRepository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
+        var worker = new ImportOffersWorker(_repository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
         var context = new OffersImportScheme
         {
+            AdministratorId = _administratorId,
             File = new Blob { FileName = "offers.csv", Stream = Stream.Null }
         };
 
         /* act: process the import */
         await worker.HandleAsync(context, TestContext.Current.CancellationToken);
 
-        /* assert: verify no administrator was queried and no transaction happened */
-        _administratorRepository.Verify(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()), Times.Never);
+        /* assert: verify no transaction happened */
         _unitOfWork.Verify(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task>>()), Times.Never);
     }
 }
