@@ -8,7 +8,6 @@ global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 global using Apta.Domain.Aggregates;
 global using Apta.Domain.Concepts;
-global using Apta.Domain.Importing;
 global using Apta.Domain.Repositories;
 global using Apta.Domain.Services;
 global using Apta.Domain.Filtering;

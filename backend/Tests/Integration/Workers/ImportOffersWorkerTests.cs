@@ -7,11 +7,6 @@ public sealed class ImportOffersWorkerTests(ApplicationFixture factory) :
 {
     private readonly Fixture _fixture = new();
 
-    private const string Csv =
-        "codigo_administradora;ativo;lances;prazo_meses;carta_minima;carta_maxima;taxa_administracao;taxa_antecipada;fundo_reserva;seguro;comissao;descricao\n" +
-        "88888888;RealEstate;Free|Embedded;180;200000;500000;18.5;2.5;1.0;0.5;3.0;lance embutido\n" +
-        "88888888;LightVehicle;Free|Fixed;60;40000;120000;16.0;2.0;0.8;0.4;2.5;lance livre e fixo";
-
     [Fact(DisplayName = "[integration] - when importing a csv file, its offers are created for the administrator identified by the code column")]
     public async Task When_HandleAsync_IsCalled_WithCsvFile_Then_OffersAreCreated()
     {
@@ -37,9 +32,11 @@ public sealed class ImportOffersWorkerTests(ApplicationFixture factory) :
                 scope.ServiceProvider.GetRequiredService<IOfferParser>(),
                 NullLogger<ImportOffersWorker>.Instance);
 
+            var csv = await File.ReadAllTextAsync("Assets/offers.csv", TestContext.Current.CancellationToken);
+
             var context = new OffersImportScheme
             {
-                File = new Blob { FileName = "offers.csv", Stream = new MemoryStream(Encoding.UTF8.GetBytes(Csv)) }
+                File = new Blob { FileName = "offers.csv", Stream = new MemoryStream(Encoding.UTF8.GetBytes(csv)) }
             };
 
             await worker.HandleAsync(context, TestContext.Current.CancellationToken);

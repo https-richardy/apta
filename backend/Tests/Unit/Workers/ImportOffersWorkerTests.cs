@@ -14,52 +14,52 @@ public sealed class ImportOffersWorkerTests
         Name = "Administradora Exemplo"
     };
 
-    [Fact(DisplayName = "when the file carries offer rows, they are inserted for the administrator identified by the code column")]
-    public async Task When_HandleAsync_IsCalled_WithOfferRows_Then_OffersAreInserted()
+    [Fact(DisplayName = "when the file carries offers, they are inserted for the administrator identified by the code column")]
+    public async Task When_HandleAsync_IsCalled_WithOffers_Then_OffersAreInserted()
     {
-        /* arrange: the parser returns two rows carrying the administrator code */
-        var rows = new List<OfferImportRow>
+        /* arrange: the parser returns two offers carrying the administrator code */
+        var offers = new List<Offer>
         {
             new()
             {
-                AdministratorCode = _administrator.Code,
-                Offer = new Offer
-                {
-                    Asset = Assets.RealEstate,
-                    Bids = Bids.Free | Bids.Embedded,
-                    Description = string.Empty,
-                    TermInMonths = 180,
-                    MinimumCreditAmount = 200000m,
-                    MaximumCreditAmount = 500000m,
-                    AdministrationFeeRate = 18.5m,
-                    AdvanceAdministrationFeeRate = 2m,
-                    ReserveFundRate = 1m,
-                    InsuranceRate = 0.5m,
-                    CommissionRate = 3m
-                }
+                AdministratorId = _administrator.Code,
+                Description = string.Empty,
+
+                Asset = Assets.RealEstate,
+                Bids = Bids.Free | Bids.Embedded,
+
+                TermInMonths = 180,
+
+                MinimumCreditAmount = 200000m,
+                MaximumCreditAmount = 500000m,
+                AdministrationFeeRate = 18.5m,
+                AdvanceAdministrationFeeRate = 2m,
+                ReserveFundRate = 1m,
+                InsuranceRate = 0.5m,
+                CommissionRate = 3m
             },
             new()
             {
-                AdministratorCode = _administrator.Code,
-                Offer = new Offer
-                {
-                    Asset = Assets.LightVehicle,
-                    Bids = Bids.Free | Bids.Fixed,
-                    Description = string.Empty,
-                    TermInMonths = 60,
-                    MinimumCreditAmount = 40000m,
-                    MaximumCreditAmount = 120000m,
-                    AdministrationFeeRate = 16m,
-                    AdvanceAdministrationFeeRate = 2m,
-                    ReserveFundRate = 0.8m,
-                    InsuranceRate = 0.4m,
-                    CommissionRate = 2.5m
-                }
+                AdministratorId = _administrator.Code,
+                Description = string.Empty,
+
+                Asset = Assets.LightVehicle,
+                Bids = Bids.Free | Bids.Fixed,
+
+                TermInMonths = 60,
+
+                MinimumCreditAmount = 40000m,
+                MaximumCreditAmount = 120000m,
+                AdministrationFeeRate = 16m,
+                AdvanceAdministrationFeeRate = 2m,
+                ReserveFundRate = 0.8m,
+                InsuranceRate = 0.4m,
+                CommissionRate = 2.5m
             }
         };
 
         _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<IReadOnlyCollection<OfferImportRow>>.Success(rows));
+            .ReturnsAsync(Result<IReadOnlyCollection<Offer>>.Success(offers));
 
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([_administrator]);
@@ -96,7 +96,7 @@ public sealed class ImportOffersWorkerTests
     {
         /* arrange: the parser reports a failure */
         _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<IReadOnlyCollection<OfferImportRow>>.Failure(OfferErrors.NoFileContent));
+            .ReturnsAsync(Result<IReadOnlyCollection<Offer>>.Failure(OfferErrors.NoFileContent));
 
         var worker = new ImportOffersWorker(_repository.Object, _administratorRepository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
         var context = new OffersImportScheme
@@ -112,12 +112,12 @@ public sealed class ImportOffersWorkerTests
         _unitOfWork.Verify(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task>>()), Times.Never);
     }
 
-    [Fact(DisplayName = "when the file carries no rows, nothing is persisted")]
-    public async Task When_HandleAsync_IsCalled_WithNoRows_Then_NothingIsPersisted()
+    [Fact(DisplayName = "when the file carries no offers, nothing is persisted")]
+    public async Task When_HandleAsync_IsCalled_WithNoOffers_Then_NothingIsPersisted()
     {
-        /* arrange: the parser returns no rows */
+        /* arrange: the parser returns no offers */
         _parser.Setup(parser => parser.ParseOffersAsync(It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<IReadOnlyCollection<OfferImportRow>>.Success([]));
+            .ReturnsAsync(Result<IReadOnlyCollection<Offer>>.Success([]));
 
         var worker = new ImportOffersWorker(_repository.Object, _administratorRepository.Object, _unitOfWork.Object, _parser.Object, NullLogger<ImportOffersWorker>.Instance);
         var context = new OffersImportScheme
