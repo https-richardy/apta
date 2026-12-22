@@ -10,6 +10,7 @@ public sealed class OffersImportSchemeValidatorTests
         /* arrange: create an import scheme with a csv file with a non-null stream */
         var scheme = new OffersImportScheme
         {
+            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             File = new Blob { FileName = "offers.csv", Stream = Stream.Null }
         };
 
@@ -27,6 +28,7 @@ public sealed class OffersImportSchemeValidatorTests
         /* arrange: create an import scheme whose file is not a csv */
         var scheme = new OffersImportScheme
         {
+            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             File = new Blob { FileName = "offers.txt", Stream = Stream.Null }
         };
 
@@ -44,6 +46,7 @@ public sealed class OffersImportSchemeValidatorTests
         /* arrange: create an import scheme whose file carries no stream */
         var scheme = new OffersImportScheme
         {
+            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             File = new Blob { FileName = "offers.csv", Stream = null! }
         };
 
@@ -53,5 +56,22 @@ public sealed class OffersImportSchemeValidatorTests
         /* assert: verify a file content validation error */
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.PropertyName == "File.Stream");
+    }
+
+    [Fact(DisplayName = "when the administrator is not informed, an administrator validation error is returned")]
+    public void When_Validate_IsCalled_WithoutAdministrator_Then_AdministratorValidationErrorIsReturned()
+    {
+        /* arrange: create an import scheme without the selected administrator */
+        var scheme = new OffersImportScheme
+        {
+            File = new Blob { FileName = "offers.csv", Stream = Stream.Null }
+        };
+
+        /* act: validate the import scheme */
+        var result = _validator.Validate(scheme);
+
+        /* assert: verify an administrator validation error */
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.PropertyName == "AdministratorId");
     }
 }

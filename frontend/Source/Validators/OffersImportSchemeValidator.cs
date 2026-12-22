@@ -4,6 +4,10 @@ public sealed class OffersImportSchemeValidator : AbstractValidator<OffersImport
 {
     public OffersImportSchemeValidator()
     {
+        RuleFor(import => import.AdministratorId)
+            .NotEmpty()
+            .WithMessage("Selecione a administradora.");
+
         RuleFor(import => import.Content)
             .NotNull()
             .WithMessage("selecione um arquivo para importar.")

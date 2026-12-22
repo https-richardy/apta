@@ -1,11 +1,11 @@
 namespace Apta.Infrastructure.Workers;
 
-public sealed class ImportOffersWorker(IOfferRepository repository, IAdministratorRepository administratorRepository, IUnitOfWork unitOfWork, IOfferParser parser, ILogger<ImportOffersWorker> logger) :
+public sealed class ImportOffersWorker(IOfferRepository repository, IUnitOfWork unitOfWork, IOfferParser parser, ILogger<ImportOffersWorker> logger) :
     IQueueHandler<OffersImportScheme>
 {
     public async Task HandleAsync(OffersImportScheme context, CancellationToken cancellation = default)
     {
-        var result = await parser.ParseOffersAsync(context.File.Stream, cancellation);
+        var result = await parser.ParseOffersAsync(context.AdministratorId, context.File.Stream, cancellation);
         if (result.IsFailure || result.Data is null)
         {
             logger.LogWarning("offer import aborted while parsing the file: {Error}.", result.Error);
@@ -18,30 +18,11 @@ public sealed class ImportOffersWorker(IOfferRepository repository, IAdministrat
             return;
         }
 
-        var offers = new List<Offer>();
-
-        foreach (var group in result.Data.GroupBy(offer => offer.AdministratorId))
-        {
-            var filters = AdministratorFilters.AsBuilder()
-                .WithCode(group.Key)
-                .WithIsDeleted(false)
-                .Build();
-
-            var administrators = await administratorRepository.FilterAdministratorsAsync(filters, cancellation);
-            var administrator = administrators.First();
-
-            foreach (var offer in group)
-            {
-                offer.AdministratorId = administrator.Id;
-                offers.Add(offer);
-            }
-        }
-
         await unitOfWork.TransactionAsync(cancellation, async cancellationToken =>
         {
-            await repository.InsertManyAsync(offers, cancellation: cancellationToken);
+            await repository.InsertManyAsync(result.Data, cancellation: cancellationToken);
         });
 
-        logger.LogInformation("offer import finished, {Count} offers persisted.", offers.Count);
+        logger.LogInformation("offer import finished, {Count} offers persisted.", result.Data.Count);
     }
 }

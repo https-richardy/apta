@@ -130,6 +130,7 @@ public sealed class OffersClient(HttpClient httpClient, INotificationService not
 
         file.Headers.ContentType = new MediaTypeHeaderValue(MediaTypeNames.Text.Csv);
 
+        payload.Add(new StringContent(parameters.AdministratorId), "administratorId");
         payload.Add(file, "file", parameters.FileName);
 
         var response = await _httpClient.PostAsync("/api/v1/offers/import", payload, cancellation);

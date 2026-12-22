@@ -7,10 +7,10 @@ public sealed class ImportOffersWorkerTests(ApplicationFixture factory) :
 {
     private readonly Fixture _fixture = new();
 
-    [Fact(DisplayName = "[integration] - when importing a csv file, its offers are created for the administrator identified by the code column")]
+    [Fact(DisplayName = "[integration] - when importing a csv file, its offers are created for the selected administrator")]
     public async Task When_HandleAsync_IsCalled_WithCsvFile_Then_OffersAreCreated()
     {
-        /* arrange: persist the administrator identified by the code column */
+        /* arrange: persist the administrator selected for the import */
         var administrator = _fixture.Build<Administrator>()
             .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(entity => entity.Code, "88888888")
@@ -27,7 +27,6 @@ public sealed class ImportOffersWorkerTests(ApplicationFixture factory) :
         {
             var worker = new ImportOffersWorker(
                 scope.ServiceProvider.GetRequiredService<IOfferRepository>(),
-                scope.ServiceProvider.GetRequiredService<IAdministratorRepository>(),
                 scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
                 scope.ServiceProvider.GetRequiredService<IOfferParser>(),
                 NullLogger<ImportOffersWorker>.Instance);
@@ -36,6 +35,7 @@ public sealed class ImportOffersWorkerTests(ApplicationFixture factory) :
 
             var context = new OffersImportScheme
             {
+                AdministratorId = administrator.Id,
                 File = new Blob { FileName = "offers.csv", Stream = new MemoryStream(Encoding.UTF8.GetBytes(csv)) }
             };
 
