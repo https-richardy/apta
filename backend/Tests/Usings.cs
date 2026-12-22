@@ -56,7 +56,6 @@ global using HttpsRichardy.Internal.Essentials.Filtering;
 global using HttpsRichardy.Internal.Essentials.Patterns;
 
 global using AutoFixture;
-global using FluentValidation;
 global using HttpsRichardy.Mapping;
 global using Moq;
 global using Testcontainers.PostgreSql;

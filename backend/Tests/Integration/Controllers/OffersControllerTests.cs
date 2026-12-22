@@ -106,17 +106,14 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         Assert.False(string.IsNullOrWhiteSpace(content));
     }
 
-    [Fact(DisplayName = "[e2e] - when POST /api/v1/offers/import is called with a valid csv and administrator, 202 is returned with no content")]
+    [Fact(DisplayName = "[e2e] - when POST /api/v1/offers/import is called with a valid csv, 202 is returned with no content")]
     public async Task When_ImportOffers_IsCalled_WithValidCsv_Then_202AcceptedIsReturnedWithNoContent()
     {
-        /* arrange: resolve the http client and build a valid multipart upload carrying the administrator and the csv */
+        /* arrange: resolve the http client and build a valid multipart upload carrying only the csv */
         var httpClient = factory.HttpClient;
         var csv = "codigo_administradora;ativo;lances;prazo_meses;carta_minima;carta_maxima;taxa_administracao;taxa_antecipada;fundo_reserva;seguro;comissao;descricao\n88888888;RealEstate;Free|Embedded;180;200000;500000;18.5;2.5;1.0;0.5;3.0;Lance embutido";
 
-        using var form = new MultipartFormDataContent
-        {
-            { new StringContent("administrator_d3TjZUiCvu32Uq2LiapbNWjKa"), "administratorId" }
-        };
+        using var form = new MultipartFormDataContent();
 
         form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(csv)), "file", "offers.csv");
 
@@ -129,35 +126,13 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         Assert.True(string.IsNullOrEmpty(body));
     }
 
-    [Fact(DisplayName = "[e2e] - when POST /api/v1/offers/import is called without an administrator, 400 is returned")]
-    public async Task When_ImportOffers_IsCalled_WithoutAdministrator_Then_400BadRequestIsReturned()
-    {
-        /* arrange: resolve the http client and build a multipart upload carrying only the csv */
-        var httpClient = factory.HttpClient;
-
-        using var form = new MultipartFormDataContent();
-
-        form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes("codigo_administradora;ativo\n88888888;RealEstate")), "file", "offers.csv");
-
-        /* act: send the multipart POST request to the import endpoint */
-        var response = await httpClient.PostAsync("/api/v1/offers/import", form, TestContext.Current.CancellationToken);
-        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-
-        /* assert: verify the request was rejected by validation */
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.False(string.IsNullOrWhiteSpace(body));
-    }
-
     [Fact(DisplayName = "[e2e] - when POST /api/v1/offers/import is called with a non-csv file, 400 is returned")]
     public async Task When_ImportOffers_IsCalled_WithNonCsvFile_Then_400BadRequestIsReturned()
     {
         /* arrange: resolve the http client and build an upload that is not a csv */
         var httpClient = factory.HttpClient;
 
-        using var form = new MultipartFormDataContent
-        {
-            { new StringContent("administrator_d3TjZUiCvu32Uq2LiapbNWjKa"), "administratorId" }
-        };
+        using var form = new MultipartFormDataContent();
 
         form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes("not a csv file")), "file", "offers.txt");
 
@@ -176,10 +151,7 @@ public sealed class OffersControllerTests(ApplicationFixture factory) :
         /* arrange: resolve the http client and build a multipart upload carrying an empty csv file */
         var httpClient = factory.HttpClient;
 
-        using var form = new MultipartFormDataContent
-        {
-            { new StringContent("administrator_d3TjZUiCvu32Uq2LiapbNWjKa"), "administratorId" }
-        };
+        using var form = new MultipartFormDataContent();
 
         form.Add(new ByteArrayContent([]), "file", "offers.csv");
 

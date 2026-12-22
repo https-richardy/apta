@@ -12,8 +12,4 @@ public static class OfferErrors
         Description: "The offer import file is empty."
     );
 
-    public static readonly Error InvalidImportFile = new(
-        Code: "#OFFERS-ERROR-0D2B1",
-        Description: "The offer import file could not be parsed."
-    );
 }

@@ -2,40 +2,19 @@ namespace Apta.WebUI.Tests.Unit.Components.Offers;
 
 public sealed class OfferImportFormTests : BunitContext
 {
-    private readonly Fixture _fixture = new();
-    private readonly Mock<IAdministratorsClient> _administratorsClient = new();
-
     public OfferImportFormTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
-
         Services.AddFluentUIComponents();
-        Services.AddDotNetQuery(options =>
-        {
-            options.ExecutionMode = QueryExecutionMode.Csr;
-            options.StaleTime = TimeSpan.Zero;
-            options.CacheTime = TimeSpan.FromMinutes(5);
-        });
-
-        var administratorsPage = _fixture.Build<Pagination<AdministratorScheme>>()
-            .With(pagination => pagination.Items, new List<AdministratorScheme>())
-            .Create();
-
-        _administratorsClient.Setup(client => client.GetAdministratorsAsync(It.IsAny<AdministratorFiltersParameters>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<Pagination<AdministratorScheme>>.Success(administratorsPage));
-
-        Services.AddSingleton(_administratorsClient.Object);
-        Services.AddScoped<AdministratorsService>();
     }
 
-    [Fact(DisplayName = "[component] - when rendered, the administrator select, drop zone and actions are shown")]
-    public void When_Rendered_Then_AdministratorSelectDropZoneAndActionsAreShown()
+    [Fact(DisplayName = "[component] - when rendered, the drop zone instructions are shown with the import and cancel actions")]
+    public void When_Rendered_Then_InstructionsAndActionsAreShown()
     {
         /* act: render the import form with its default model */
         var form = Render<OfferImportForm>();
 
-        /* assert: the administrator select and drop zone instructions are present */
-        Assert.Contains("Administradora", form.Markup);
+        /* assert: the drop zone instructions are present */
         Assert.Contains("Arraste o arquivo CSV aqui ou clique para selecionar", form.Markup);
         Assert.Contains("Apenas arquivos .csv, até 30 MB.", form.Markup);
 
@@ -47,10 +26,9 @@ public sealed class OfferImportFormTests : BunitContext
     [Fact(DisplayName = "[component] - when the model carries a ready file, the success bar shows its name")]
     public void When_ModelCarriesReadyFile_Then_SuccessBarShowsFileName()
     {
-        /* arrange: a model carrying an administrator and a ready csv content with a file name */
+        /* arrange: a model carrying a ready csv content and file name */
         var model = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             Content = new MemoryStream([1, 2, 3]),
             FileName = "ofertas.csv"
         };
@@ -64,41 +42,12 @@ public sealed class OfferImportFormTests : BunitContext
         Assert.Contains("ofertas.csv", form.Markup);
     }
 
-    [Fact(DisplayName = "[component] - when submitted without an administrator, OnValidSubmit is blocked and the administrator message is shown")]
-    public void When_SubmittedWithoutAdministrator_Then_OnValidSubmitIsBlockedAndAdministratorMessageIsShown()
-    {
-        /* arrange: a model carrying a valid csv but no administrator */
-        var model = new OffersImportScheme
-        {
-            Content = new MemoryStream([1, 2, 3]),
-            FileName = "ofertas.csv"
-        };
-
-        var submitted = false;
-        var form = Render<OfferImportForm>(parameters => parameters
-            .Add(component => component.Model, model)
-            .Add(component => component.OnValidSubmit, EventCallback.Factory.Create<OffersImportScheme>(this, _ => submitted = true)));
-
-        /* act: submit the form */
-        form.Find("form").Submit();
-
-        /* assert: the submit was blocked and the administrator message surfaced */
-        Assert.False(submitted);
-        Assert.Contains("selecione a administradora.", form.Markup);
-    }
-
     [Fact(DisplayName = "[component] - when submitted without a file, OnValidSubmit is blocked and the required message is shown")]
     public void When_SubmittedWithoutFile_Then_OnValidSubmitIsBlockedAndRequiredMessageIsShown()
     {
-        /* arrange: a model carrying an administrator but no file */
-        var model = new OffersImportScheme
-        {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa"
-        };
-
+        /* arrange: the default model carries no content nor file name */
         var submitted = false;
         var form = Render<OfferImportForm>(parameters => parameters
-            .Add(component => component.Model, model)
             .Add(component => component.OnValidSubmit, EventCallback.Factory.Create<OffersImportScheme>(this, _ => submitted = true)));
 
         /* act: submit the empty form */
@@ -112,10 +61,9 @@ public sealed class OfferImportFormTests : BunitContext
     [Fact(DisplayName = "[component] - when submitted with a non csv file, OnValidSubmit is blocked and the csv message is shown")]
     public void When_SubmittedWithNonCsvFile_Then_OnValidSubmitIsBlockedAndCsvMessageIsShown()
     {
-        /* arrange: a model with an administrator and content but a file that is not a csv */
+        /* arrange: a model with content but a file that is not a csv */
         var model = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             Content = new MemoryStream([1, 2, 3]),
             FileName = "ofertas.txt"
         };
@@ -142,7 +90,6 @@ public sealed class OfferImportFormTests : BunitContext
 
         var model = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             Content = content,
             FileName = "ofertas.csv"
         };
@@ -160,13 +107,12 @@ public sealed class OfferImportFormTests : BunitContext
         Assert.Contains("o arquivo deve ter no máximo 30 MB.", form.Markup);
     }
 
-    [Fact(DisplayName = "[component] - when submitted with an administrator and a valid csv, OnValidSubmit is invoked with the model")]
+    [Fact(DisplayName = "[component] - when submitted with a valid csv within the limit, OnValidSubmit is invoked with the model")]
     public void When_SubmittedWithValidCsv_Then_OnValidSubmitIsInvokedWithTheModel()
     {
-        /* arrange: a valid model carrying an administrator and a csv within the size limit */
+        /* arrange: a valid csv model within the size limit */
         var model = new OffersImportScheme
         {
-            AdministratorId = "administrator_d3TjZUiCvu32Uq2LiapbNWjKa",
             Content = new MemoryStream([1, 2, 3]),
             FileName = "ofertas.csv"
         };
