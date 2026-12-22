@@ -32,7 +32,10 @@ public sealed class OfferFormsTests : BunitContext
         _administratorsClient.Setup(client => client.GetAdministratorsAsync(It.IsAny<AdministratorFiltersParameters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<Pagination<AdministratorScheme>>.Success(administratorsPage));
 
-        var model = new OfferCreationScheme { Asset = Assets.RealEstate, Bids = Bids.Free | Bids.Embedded };
+        var model = _fixture.Build<OfferCreationScheme>()
+            .With(offer => offer.Asset, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free | Bids.Embedded)
+            .Create();
 
         /* act: render the creation form */
         var form = Render<OfferCreationForm>(parameters => parameters
@@ -57,7 +60,10 @@ public sealed class OfferFormsTests : BunitContext
         _administratorsClient.Setup(client => client.GetAdministratorsAsync(It.IsAny<AdministratorFiltersParameters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<Pagination<AdministratorScheme>>.Success(administratorsPage));
 
-        var model = new UpdateOfferScheme { Asset = Assets.Motorcycle, Bids = Bids.Fixed };
+        var model = _fixture.Build<UpdateOfferScheme>()
+            .With(offer => offer.Asset, Assets.Motorcycle)
+            .With(offer => offer.Bids, Bids.Fixed)
+            .Create();
 
         /* act: render the update form */
         var form = Render<OfferUpdateForm>(parameters => parameters
