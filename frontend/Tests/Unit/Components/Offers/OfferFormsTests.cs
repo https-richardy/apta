@@ -19,19 +19,19 @@ public sealed class OfferFormsTests : BunitContext
 
         Services.AddSingleton(_administratorsClient.Object);
         Services.AddScoped<AdministratorsService>();
+    }
 
+    [Fact(DisplayName = "[component] - when creation form is rendered, assets select and bids checkboxes are shown")]
+    public void When_CreationFormRendered_Then_AssetsSelectAndBidsCheckboxesAreShown()
+    {
+        /* arrange: the client serves an empty page of administrators and the model carries real estate asset with free plus embedded bids */
         var administratorsPage = _fixture.Build<Pagination<AdministratorScheme>>()
             .With(pagination => pagination.Items, new List<AdministratorScheme>())
             .Create();
 
         _administratorsClient.Setup(client => client.GetAdministratorsAsync(It.IsAny<AdministratorFiltersParameters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<Pagination<AdministratorScheme>>.Success(administratorsPage));
-    }
 
-    [Fact(DisplayName = "[component] - when creation form is rendered, assets select and bids checkboxes are shown")]
-    public void When_CreationFormRendered_Then_AssetsSelectAndBidsCheckboxesAreShown()
-    {
-        /* arrange: a model with real estate asset and free plus embedded bids */
         var model = new OfferCreationScheme { Asset = Assets.RealEstate, Bids = Bids.Free | Bids.Embedded };
 
         /* act: render the creation form */
@@ -49,7 +49,14 @@ public sealed class OfferFormsTests : BunitContext
     [Fact(DisplayName = "[component] - when update form is rendered, assets select and bids checkboxes are shown")]
     public void When_UpdateFormRendered_Then_AssetsSelectAndBidsCheckboxesAreShown()
     {
-        /* arrange: a model with motorcycle asset and fixed bids */
+        /* arrange: the client serves an empty page of administrators and the model carries motorcycle asset with fixed bids */
+        var administratorsPage = _fixture.Build<Pagination<AdministratorScheme>>()
+            .With(pagination => pagination.Items, new List<AdministratorScheme>())
+            .Create();
+
+        _administratorsClient.Setup(client => client.GetAdministratorsAsync(It.IsAny<AdministratorFiltersParameters>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<Pagination<AdministratorScheme>>.Success(administratorsPage));
+
         var model = new UpdateOfferScheme { Asset = Assets.Motorcycle, Bids = Bids.Fixed };
 
         /* act: render the update form */
