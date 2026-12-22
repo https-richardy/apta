@@ -1,4 +1,4 @@
-﻿namespace Apta.WebApi.Extensions;
+namespace Apta.WebApi.Extensions;
 
 [ExcludeFromCodeCoverage(Justification = "does not contain any logic that can be tested.")]
 public static class WebInfrastructureExtension
@@ -9,9 +9,9 @@ public static class WebInfrastructureExtension
         services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 32 * 1024 * 1024);
 
         services.AddOpenApi();
-        services.AddControllers(options =>
+        services.AddControllers(options => options.ModelBinderProviders.Insert(0, new BlobModelBinderProvider())).AddJsonOptions(options =>
         {
-            options.ModelBinderProviders.Insert(0, new BlobModelBinderProvider());
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
 
         services.AddCorsConfiguration();

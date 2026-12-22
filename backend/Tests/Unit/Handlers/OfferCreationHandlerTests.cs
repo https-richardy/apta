@@ -15,7 +15,8 @@ public sealed class OfferCreationHandlerTests
 
         var request = _fixture.Build<OfferCreationScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.AssetType, "real estate")
+            .With(offer => offer.Asset, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free | Bids.Embedded)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
             .With(offer => offer.MaximumCreditAmount, 500000m)
@@ -50,7 +51,8 @@ public sealed class OfferCreationHandlerTests
 
         var request = _fixture.Build<OfferCreationScheme>()
             .With(offer => offer.AdministratorId, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
-            .With(offer => offer.AssetType, "real estate")
+            .With(offer => offer.Asset, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free | Bids.Embedded)
             .With(offer => offer.TermInMonths, 80)
             .With(offer => offer.MinimumCreditAmount, 50000m)
             .With(offer => offer.MaximumCreditAmount, 500000m)

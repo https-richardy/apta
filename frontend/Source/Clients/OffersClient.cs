@@ -7,7 +7,8 @@ public sealed class OffersClient(HttpClient httpClient, INotificationService not
     private readonly JsonSerializerOptions _serializer = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
     };
 
     public async Task<Result<OfferScheme>> CreateOfferAsync(OfferCreationScheme parameters, CancellationToken cancellation = default)

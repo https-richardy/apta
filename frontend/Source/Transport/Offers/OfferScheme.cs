@@ -4,8 +4,10 @@ public sealed record OfferScheme
 {
     public string Id { get; init; } = default!;
     public string AdministratorId { get; init; } = default!;
-    public string AssetType { get; init; } = default!;
     public string Description { get; init; } = string.Empty;
+
+    public Assets Asset { get; init; }
+    public Bids Bids { get; init; }
 
     public int TermInMonths { get; init; }
 

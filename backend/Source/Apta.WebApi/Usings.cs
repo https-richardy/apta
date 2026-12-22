@@ -1,7 +1,8 @@
-﻿global using System.Diagnostics.CodeAnalysis;
+global using System.Diagnostics.CodeAnalysis;
 global using System.Net.Mime;
 global using System.Security.Claims;
 global using System.Text.Json;
+global using System.Text.Json.Serialization;
 
 global using Microsoft.OpenApi;
 global using Microsoft.IdentityModel.Tokens;

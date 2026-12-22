@@ -14,9 +14,9 @@
 
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Tipo de bem</FluentLabel>
-                <FluentTextInput Value="@Model.AssetType" ValueChanged="@(value => Model.AssetType = value ?? string.Empty)" Placeholder="imóvel" Style="width: 100%;" />
-                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Bem objeto do consórcio, ex.: imóvel ou veículo.</FluentLabel>
-                <ValidationMessage For="@(() => Model.AssetType)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentSelect TOption="Assets" TValue="Assets" Items="@(Enum.GetValues<Assets>())" OptionText="@(asset => asset.ToDisplayName())" OptionValue="@(asset => asset)" Value="@Model.Asset" ValueChanged="@(value => Model.Asset = value)" Style="width: 100%;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">@Model.Asset.ToDescription()</FluentLabel>
+                <ValidationMessage For="@(() => Model.Asset)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </FluentStack>
         </FluentStack>
 
@@ -82,6 +82,17 @@
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Seguro prestamista sobre o valor da carta.</FluentLabel>
                 <ValidationMessage For="@(() => Model.InsuranceRate)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
             </FluentStack>
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
+            <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Tipos de lance</FluentLabel>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
+                <FluentCheckbox Value="@Model.Bids.HasFlag(Bids.Free)" ValueChanged="@(value => Model.Bids = value ? Model.Bids | Bids.Free : Model.Bids & ~Bids.Free)" Label="@Bids.Free.ToDisplayName()" Title="@Bids.Free.ToDescription()" />
+                <FluentCheckbox Value="@Model.Bids.HasFlag(Bids.Fixed)" ValueChanged="@(value => Model.Bids = value ? Model.Bids | Bids.Fixed : Model.Bids & ~Bids.Fixed)" Label="@Bids.Fixed.ToDisplayName()" Title="@Bids.Fixed.ToDescription()" />
+                <FluentCheckbox Value="@Model.Bids.HasFlag(Bids.Embedded)" ValueChanged="@(value => Model.Bids = value ? Model.Bids | Bids.Embedded : Model.Bids & ~Bids.Embedded)" Label="@Bids.Embedded.ToDisplayName()" Title="@Bids.Embedded.ToDescription()" />
+            </FluentStack>
+            <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Modalidades de lance aceitas pela tabela, selecione pelo menos uma.</FluentLabel>
+            <ValidationMessage For="@(() => Model.Bids)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
         </FluentStack>
 
         <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">

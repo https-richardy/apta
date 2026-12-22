@@ -10,11 +10,13 @@ public sealed class OfferCreationSchemeValidator : AbstractValidator<OfferCreati
             .Matches(@"^administrator_[A-Za-z0-9]+$")
             .WithMessage("administrator identifier format is invalid.");
 
-        RuleFor(offer => offer.AssetType)
-            .NotEmpty()
-            .WithMessage("asset type is required.")
-            .MaximumLength(100)
-            .WithMessage("asset type must be at most 100 characters long.");
+        RuleFor(offer => offer.Asset)
+            .IsInEnum()
+            .WithMessage("asset must be a valid asset segment.");
+
+        RuleFor(offer => offer.Bids)
+            .Must(bids => bids != Bids.None && (bids & ~(Bids.Free | Bids.Fixed | Bids.Embedded)) == 0)
+            .WithMessage("bids must contain at least one valid bidding modality.");
 
         RuleFor(offer => offer.Description)
             .MaximumLength(500)

@@ -8,8 +8,11 @@ public sealed record UpdateOfferScheme : IDispatchable<Result<OfferScheme>>
     [Description("the unique identifier of the administrator that owns the offer table, for example, 'administrator_d3TjZUiCvu32Uq2LiapbNWjKa'")]
     public string AdministratorId { get; init; } = default!;
 
-    [Description("the type of asset the consortium group is intended for, for example, 'real estate' or 'vehicle'")]
-    public string AssetType { get; init; } = default!;
+    [Description("the asset segment the consortium group is intended for, for example, 'RealEstate' or 'LightVehicle'")]
+    public Assets Asset { get; init; }
+
+    [Description("the bidding modalities accepted by the administrator table, combinable, for example, 'Free, Fixed, Embedded'")]
+    public Bids Bids { get; init; }
 
     [Description("free-text description of the bidding conditions defined by the administrator for this table, empty when not informed, for example, 'free, fixed and embedded bids are accepted'")]
     public string Description { get; init; } = string.Empty;
