@@ -28,14 +28,12 @@ public sealed class OffersTableTests : BunitContext
 
         /* act: render the table */
         var component = Render<OffersTable>(parameters => parameters
-            .Add(table => table.Offers, new List<OfferScheme> { active, inactive }));
+            .Add(table => table.Offers, [active, inactive]));
 
         /* assert: verify both offers and their status badges are displayed */
         Assert.Contains("Imóvel", component.Markup);
         Assert.Contains("Veículo leve", component.Markup);
-        Assert.Contains("Livre", component.Markup);
-        Assert.Contains("Fixo", component.Markup);
-        Assert.Contains("Embutido", component.Markup);
+
         Assert.Contains("Ativa", component.Markup);
         Assert.Contains("Inativa", component.Markup);
 

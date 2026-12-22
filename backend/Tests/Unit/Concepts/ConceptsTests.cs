@@ -46,9 +46,11 @@ public sealed class ConceptsTests
         var result = JsonSerializer.Deserialize<OfferScheme>(content, serializer);
 
         /* assert: verify string names and round trip */
+        Assert.NotNull(result);
+
         Assert.Contains("\"RealEstate\"", content);
         Assert.Contains("Embedded", content);
-        Assert.NotNull(result);
+
         Assert.Equal(offer.Asset, result.Asset);
         Assert.Equal(offer.Bids, result.Bids);
     }

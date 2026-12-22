@@ -1,18 +1,11 @@
-<FluentDataGrid Items="@Offers.AsQueryable()" TGridItem="OfferScheme" GridTemplateColumns="1fr 1fr 1fr 2fr 1fr 1fr 1fr auto" Style="width: 100%;">
+<FluentDataGrid Items="@Offers.AsQueryable()" TGridItem="OfferScheme" GridTemplateColumns="1fr 1fr 2fr 1fr 1fr 1fr auto" Style="width: 100%;">
     <PropertyColumn Property="@(offer => offer.Asset.ToDisplayName())" Title="Tipo de bem" Sortable="true" />
     <PropertyColumn Property="@(offer => offer.TermInMonths)" Title="Prazo (meses)" />
 
-    <TemplateColumn Title="Lances">
-        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4">
-            @foreach (var bid in context.Bids.ToFlags())
-            {
-                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
-            }
-        </FluentStack>
-    </TemplateColumn>
     <TemplateColumn Title="Faixa de carta">@context.MinimumCreditAmount.ToString("C2") - @context.MaximumCreditAmount.ToString("C2")</TemplateColumn>
     <TemplateColumn Title="Taxa de administração">@context.AdministrationFeeRate.ToString("0.00")%</TemplateColumn>
     <TemplateColumn Title="Comissão">@context.CommissionRate.ToString("0.00")%</TemplateColumn>
+
     <TemplateColumn Title="Status">
         <FluentBadge Appearance="BadgeAppearance.Filled" Color="@(context.IsActive ? BadgeColor.Success : BadgeColor.Subtle)">@(context.IsActive ? "Ativa" : "Inativa")</FluentBadge>
     </TemplateColumn>
@@ -27,6 +20,7 @@
 @code {
     private static readonly Icon EditIcon = new Size20.Edit();
     private static readonly Icon ActivateIcon = new Size20.Power();
+
     private static readonly Icon DeactivateIcon = new Size20.Prohibited();
     private static readonly Icon DeleteIcon = new Size20.Delete();
 

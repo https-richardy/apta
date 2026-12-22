@@ -9,10 +9,7 @@ public static class WebInfrastructureExtension
         services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = 32 * 1024 * 1024);
 
         services.AddOpenApi();
-        services.AddControllers(options =>
-        {
-            options.ModelBinderProviders.Insert(0, new BlobModelBinderProvider());
-        }).AddJsonOptions(options =>
+        services.AddControllers(options => options.ModelBinderProviders.Insert(0, new BlobModelBinderProvider())).AddJsonOptions(options =>
         {
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
