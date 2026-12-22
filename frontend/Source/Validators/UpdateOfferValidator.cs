@@ -8,11 +8,13 @@ public sealed class UpdateOfferValidator : AbstractValidator<UpdateOfferScheme>
             .NotEmpty()
             .WithMessage("Selecione a administradora.");
 
-        RuleFor(offer => offer.AssetType)
-            .NotEmpty()
-            .WithMessage("Informe o tipo de bem.")
-            .MaximumLength(100)
-            .WithMessage("O tipo de bem deve ter no máximo 100 caracteres.");
+        RuleFor(offer => offer.Asset)
+            .IsInEnum()
+            .WithMessage("Selecione o tipo de bem.");
+
+        RuleFor(offer => offer.Bids)
+            .Must(bids => bids != Bids.None && (bids & ~(Bids.Free | Bids.Fixed | Bids.Embedded)) == 0)
+            .WithMessage("Selecione pelo menos um tipo de lance.");
 
         RuleFor(offer => offer.Description)
             .MaximumLength(500)

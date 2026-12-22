@@ -3,8 +3,11 @@ namespace Apta.WebUI.Transport.Offers;
 public sealed record OfferCreationScheme
 {
     public string AdministratorId { get; set; } = default!;
-    public string AssetType { get; set; } = default!;
     public string Description { get; set; } = string.Empty;
+
+    public Assets Asset { get; set; }
+    public Bids Bids { get; set; }
+
     public int TermInMonths { get; set; }
     public decimal MinimumCreditAmount { get; set; }
     public decimal MaximumCreditAmount { get; set; }

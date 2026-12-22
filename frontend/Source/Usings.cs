@@ -1,4 +1,5 @@
-﻿global using System.Reflection;
+global using System.ComponentModel.DataAnnotations;
+global using System.Reflection;
 global using System.Text;
 global using System.Text.Json;
 global using System.Text.Json.Serialization;
@@ -18,6 +19,7 @@ global using Microsoft.AspNetCore.Components.Authorization;
 global using Microsoft.FluentUI.AspNetCore.Components;
 
 global using Apta.WebUI.Authentication;
+global using Apta.WebUI.Concepts;
 global using Apta.WebUI.Clients;
 global using Apta.WebUI.Clients.Interfaces;
 global using Apta.WebUI.Configuration;

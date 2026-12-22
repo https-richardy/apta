@@ -37,7 +37,8 @@ public sealed class OfferPageTests : BunitContext
     {
         /* arrange: the client serves a page of offers */
         var offers = _fixture.Build<OfferScheme>()
-            .With(offer => offer.AssetType, "imóvel")
+            .With(offer => offer.Asset, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free)
             .With(offer => offer.IsActive, true)
             .CreateMany(3)
             .ToList();
@@ -54,7 +55,7 @@ public sealed class OfferPageTests : BunitContext
 
         /* assert: once the query settles, every offer is displayed, without filter fields */
         component.WaitForAssertion(() =>
-            Assert.All(offers, offer => Assert.Contains(offer.AssetType, component.Markup)));
+            Assert.All(offers, offer => Assert.Contains(offer.Asset.ToDisplayName(), component.Markup)));
         Assert.DoesNotContain("Somente ativas", component.Markup);
         Assert.DoesNotContain("Filtrar", component.Markup);
     }
