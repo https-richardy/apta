@@ -1,0 +1,71 @@
+@inject IJSRuntime JsRuntime
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+        <FluentButton Appearance="@(_byCommission ? ButtonAppearance.Default : ButtonAppearance.Primary)" OnClick="@(() => _byCommission = false)">Melhor pro cliente</FluentButton>
+        <FluentButton Appearance="@(_byCommission ? ButtonAppearance.Primary : ButtonAppearance.Default)" OnClick="@(() => _byCommission = true)">Melhor comissão</FluentButton>
+        <FluentSpacer />
+        <FluentButton Appearance="ButtonAppearance.Default" OnClick="CopyAsync">Copiar conteúdo da simulação</FluentButton>
+    </FluentStack>
+
+    @foreach (var item in Items)
+    {
+        <FluentCard Style="@(item == Items.First() ? "width: 100%; border: 2px solid var(--colorBrandBackground);" : "width: 100%;")">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                    <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">@item.AdministratorName</FluentLabel>
+                    @if (item == Items.First())
+                    {
+                        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">@(_byCommission ? "Melhor comissão" : "Melhor pro cliente")</FluentBadge>
+                    }
+                    <FluentSpacer />
+                    <FluentLabel Style="font-size: 1.25rem; font-weight: 700;">@item.Installment.ToString("C2")</FluentLabel>
+                </FluentStack>
+
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
+                    <FluentLabel>Carta: @item.CreditAmount.ToString("C2")</FluentLabel>
+                    <FluentLabel>Prazo: @item.TermInMonths meses</FluentLabel>
+                    <FluentLabel>Custo total: @item.TotalCost.ToString("C2")</FluentLabel>
+                    <FluentLabel>Comissão: @item.Commission.ToString("C2")</FluentLabel>
+                </FluentStack>
+
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
+                    <FluentLabel Size="LabelSize.Small">Fundo comum: @item.CommonFund.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Taxa de administração: @item.AdministrationFee.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Fundo de reserva: @item.ReserveFund.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Seguro: @item.Insurance.ToString("C2")</FluentLabel>
+                </FluentStack>
+
+                @if (item.AdvanceAdministrationFee > 0)
+                {
+                    <FluentLabel Size="LabelSize.Small">Taxa antecipada (início do plano): @item.AdvanceAdministrationFee.ToString("C2")</FluentLabel>
+                }
+
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                    @foreach (var bid in item.Bids.ToFlags())
+                    {
+                        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        <FluentLabel Size="LabelSize.Small">@item.Description</FluentLabel>
+                    }
+                </FluentStack>
+            </FluentStack>
+        </FluentCard>
+    }
+</FluentStack>
+
+@code {
+    private bool _byCommission;
+
+    [Parameter]
+    public SimulationResultScheme Result { get; set; } = default!;
+
+    private IReadOnlyCollection<SimulationItemScheme> Items => _byCommission
+        ? [.. Result.Items.OrderByDescending(item => item.Commission).ThenBy(item => item.TotalCost)]
+        : [.. Result.Items.OrderBy(item => item.TotalCost).ThenBy(item => item.Installment)];
+
+    private async Task CopyAsync() =>
+        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", SimulationSummary.From(Result, Items));
+}

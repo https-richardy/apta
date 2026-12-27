@@ -1,0 +1,37 @@
+@page "/simulations"
+
+@attribute [Authorize]
+@implements IDisposable
+
+@inject SimulationsService SimulationsService
+
+<PageTitle>Simulações | Apta™</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" Style="width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" Style="width: 1100px; max-width: 95%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
+            <Presentation Title="Simulações" Description="Simule a carta do cliente em todas as administradoras de uma vez e compare parcela, custo total e comissão numa tela só." />
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="20" VerticalAlignment="VerticalAlignment.Top" Width="100%">
+                <FluentCard Style="flex: 0 0 380px; max-width: 100%;">
+                    <SimulationForm Model="_model" OnValidSubmit="Simulate" />
+                </FluentCard>
+                <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
+                    <SimulationContent State="SimulationsService.Query.CurrentState" />
+                </FluentStack>
+            </FluentStack>
+        </FluentStack>
+    </FluentStack>
+</FluentStack>
+
+@code {
+    private readonly SimulationScheme _model = new();
+    private IDisposable? _subscription;
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized() =>
+        _subscription = SimulationsService.Query.State.Subscribe(_ => InvokeAsync(StateHasChanged));
+
+    private void Simulate() =>
+        SimulationsService.Query.SetArgs(_model with { });
+}
