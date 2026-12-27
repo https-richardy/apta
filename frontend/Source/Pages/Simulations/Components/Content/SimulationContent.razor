@@ -1,0 +1,29 @@
+@switch (State)
+{
+    case { HasError: true }:
+        <FluentMessageBar Intent="MessageBarIntent.Error">
+            Não foi possível realizar a simulação, confira os dados do cliente e tente novamente.
+        </FluentMessageBar>
+        break;
+
+    case { CurrentData: { Offers.Count: > 0 } result }:
+        <SimulationCards Result="result" />
+        break;
+
+    case { CurrentData: { } }:
+        <FluentMessageBar Intent="MessageBarIntent.Warning">
+            Nenhuma oferta ativa atende a esse objetivo. Ajuste o valor da carta, o prazo ou o teto de parcela.
+        </FluentMessageBar>
+        break;
+
+    default:
+        <FluentMessageBar Intent="MessageBarIntent.Info">
+            Preencha o objetivo do cliente e realize a simulação para comparar as administradoras.
+        </FluentMessageBar>
+        break;
+}
+
+@code {
+    [Parameter]
+    public QueryState<SimulationResultScheme> State { get; set; } = default!;
+}

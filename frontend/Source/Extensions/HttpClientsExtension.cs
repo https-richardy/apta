@@ -31,6 +31,12 @@ internal static class HttpClientsExtension
             client.Timeout = TimeSpan.Parse(settings.Gateway.Timeout);
         });
 
+        var simulationsClient = services.AddHttpClient<ISimulationsClient, SimulationsClient>(client =>
+        {
+            client.BaseAddress = new Uri(settings.Gateway.Address);
+            client.Timeout = TimeSpan.Parse(settings.Gateway.Timeout);
+        });
+
         authenticationClient.AddHttpMessageHandler<HttpErrorInterceptor>();
         authenticationClient.AddHttpMessageHandler<AuthenticationInterceptor>();
 
@@ -42,5 +48,8 @@ internal static class HttpClientsExtension
 
         offersClient.AddHttpMessageHandler<HttpErrorInterceptor>();
         offersClient.AddHttpMessageHandler<AuthenticationInterceptor>();
+
+        simulationsClient.AddHttpMessageHandler<HttpErrorInterceptor>();
+        simulationsClient.AddHttpMessageHandler<AuthenticationInterceptor>();
     }
 }

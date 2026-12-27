@@ -11,6 +11,7 @@ global using Apta.Application.Transport;
 global using Apta.Application.Transport.Administrators;
 global using Apta.Application.Transport.Customers;
 global using Apta.Application.Transport.Offers;
+global using Apta.Application.Transport.Simulations;
 
 global using Dispattchr.Contracts;
 global using FluentValidation;

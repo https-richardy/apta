@@ -1,4 +1,5 @@
 global using System.ComponentModel.DataAnnotations;
+global using System.Globalization;
 global using System.Reflection;
 global using System.Text;
 global using System.Text.Json;
@@ -30,6 +31,7 @@ global using Apta.WebUI.Transport.Administrators;
 global using Apta.WebUI.Transport.Authentication;
 global using Apta.WebUI.Transport.Customers;
 global using Apta.WebUI.Transport.Offers;
+global using Apta.WebUI.Transport.Simulations;
 global using Apta.WebUI.Interceptors;
 global using Apta.WebUI.Services;
 global using Apta.WebUI.Utilities;
