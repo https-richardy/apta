@@ -131,6 +131,7 @@ public sealed class OfferImportFormTests : BunitContext
     {
         /* arrange: a csv model whose content exceeds the 30 MB limit */
         var content = new MemoryStream();
+
         content.SetLength((30 * 1024 * 1024) + 1);
 
         var model = new OffersImportScheme
@@ -173,7 +174,7 @@ public sealed class OfferImportFormTests : BunitContext
 
         OffersImportScheme? received = null;
         var administratorsPage = _fixture.Build<Pagination<AdministratorScheme>>()
-            .With(pagination => pagination.Items, new List<AdministratorScheme>())
+            .With(pagination => pagination.Items, [])
             .Create();
 
         _administratorsClient.Setup(client => client.GetAdministratorsAsync(It.IsAny<AdministratorFiltersParameters>(), It.IsAny<CancellationToken>()))
