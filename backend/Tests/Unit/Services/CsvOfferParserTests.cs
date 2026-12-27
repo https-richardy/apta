@@ -2,6 +2,9 @@ namespace Apta.Tests.Unit.Services;
 
 public sealed class CsvOfferParserTests
 {
+    private readonly Fixture _fixture = new();
+    private readonly CsvOfferParser _parser = new();
+
     [Fact(DisplayName = "when parsing a csv with offer rows, every column is mapped by position")]
     public async Task When_ParseOffersAsync_IsCalled_WithPopulatedCsv_Then_EveryColumnIsMappedByPosition()
     {
@@ -10,10 +13,12 @@ public sealed class CsvOfferParserTests
 
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
 
-        var parser = new CsvOfferParser();
+        var administrator = _fixture.Build<Administrator>()
+            .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .Create();
 
         /* act: parse the stream */
-        var result = await parser.ParseOffersAsync("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", stream, TestContext.Current.CancellationToken);
+        var result = await _parser.ParseOffersAsync(administrator, stream, TestContext.Current.CancellationToken);
 
         /* assert: verify success and that both rows were parsed */
         Assert.True(result.IsSuccess);
@@ -23,15 +28,18 @@ public sealed class CsvOfferParserTests
         var offer = result.Data!.First();
 
         Assert.Equal("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", offer.AdministratorId);
+        Assert.Equal("Lance embutido até 25% da carta", offer.Description);
+
         Assert.Equal(Assets.RealEstate, offer.Asset);
         Assert.Equal(Bids.Free | Bids.Embedded, offer.Bids);
 
         /* assert: verify the offer mapped the term, credit range, rate and description by position */
-        Assert.Equal(180, offer.TermInMonths);
         Assert.Equal(200000m, offer.MinimumCreditAmount);
         Assert.Equal(500000m, offer.MaximumCreditAmount);
+
+        Assert.Equal(180, offer.TermInMonths);
         Assert.Equal(18.5m, offer.AdministrationFeeRate);
-        Assert.Equal("Lance embutido até 25% da carta", offer.Description);
+
     }
 
     [Fact(DisplayName = "when parsing numbers written with a comma, they are normalized to decimals")]
@@ -42,18 +50,22 @@ public sealed class CsvOfferParserTests
 
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
 
-        var parser = new CsvOfferParser();
+        var administrator = _fixture.Build<Administrator>()
+            .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .Create();
 
         /* act: parse the stream */
-        var result = await parser.ParseOffersAsync("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", stream, TestContext.Current.CancellationToken);
+        var result = await _parser.ParseOffersAsync(administrator, stream, TestContext.Current.CancellationToken);
 
         /* assert: verify the comma decimals were parsed into the expected values */
         Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Data);
 
-        var offer = result.Data!.First();
+        var offer = result.Data.First();
 
         Assert.Equal(16.0m, offer.AdministrationFeeRate);
         Assert.Equal(2.0m, offer.AdvanceAdministrationFeeRate);
+
         Assert.Equal(0.8m, offer.ReserveFundRate);
         Assert.Equal(2.5m, offer.CommissionRate);
     }
@@ -66,14 +78,17 @@ public sealed class CsvOfferParserTests
 
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(content));
 
-        var parser = new CsvOfferParser();
+        var administrator = _fixture.Build<Administrator>()
+            .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .Create();
 
         /* act: parse the stream */
-        var result = await parser.ParseOffersAsync("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", stream, TestContext.Current.CancellationToken);
+        var result = await _parser.ParseOffersAsync(administrator, stream, TestContext.Current.CancellationToken);
 
         /* assert: verify success with no rows */
         Assert.True(result.IsSuccess);
-        Assert.Empty(result.Data!);
+        Assert.NotNull(result.Data);
+        Assert.Empty(result.Data);
     }
 
 }
