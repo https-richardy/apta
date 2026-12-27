@@ -134,10 +134,10 @@ public sealed class OffersClient(HttpClient httpClient, INotificationService not
         payload.Add(file, "file", parameters.FileName);
 
         var response = await _httpClient.PostAsync("/api/v1/offers/import", payload, cancellation);
+        var content = await response.Content.ReadAsStringAsync(cancellation);
 
         if (!response.IsSuccessStatusCode)
         {
-            var content = await response.Content.ReadAsStringAsync(cancellation);
             var error = JsonSerializer.Deserialize<Error>(content, _serializer)!;
 
             await _notificationService.CloseAllMessageBarsAsync();
