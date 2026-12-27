@@ -1,54 +1,50 @@
-@inject IJSRuntime JsRuntime
-
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
     <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
         <FluentButton Appearance="@(_byCommission ? ButtonAppearance.Default : ButtonAppearance.Primary)" OnClick="@(() => _byCommission = false)">Melhor pro cliente</FluentButton>
         <FluentButton Appearance="@(_byCommission ? ButtonAppearance.Primary : ButtonAppearance.Default)" OnClick="@(() => _byCommission = true)">Melhor comissão</FluentButton>
-        <FluentSpacer />
-        <FluentButton Appearance="ButtonAppearance.Default" OnClick="CopyAsync">Copiar conteúdo da simulação</FluentButton>
     </FluentStack>
 
-    @foreach (var item in Items)
+    @foreach (var offer in Offers)
     {
-        <FluentCard Style="@(item == Items.First() ? "width: 100%; border: 2px solid var(--colorBrandBackground);" : "width: 100%;")">
+        <FluentCard Style="@(offer == Offers.First() ? "width: 100%; border: 2px solid var(--colorBrandBackground);" : "width: 100%;")">
             <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
                 <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-                    <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">@item.AdministratorName</FluentLabel>
-                    @if (item == Items.First())
+                    <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">@offer.AdministratorName</FluentLabel>
+                    @if (offer == Offers.First())
                     {
                         <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">@(_byCommission ? "Melhor comissão" : "Melhor pro cliente")</FluentBadge>
                     }
                     <FluentSpacer />
-                    <FluentLabel Style="font-size: 1.25rem; font-weight: 700;">@item.Installment.ToString("C2")</FluentLabel>
+                    <FluentLabel Style="font-size: 1.25rem; font-weight: 700;">@offer.Installment.ToString("C2")</FluentLabel>
                 </FluentStack>
 
                 <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
-                    <FluentLabel>Carta: @item.CreditAmount.ToString("C2")</FluentLabel>
-                    <FluentLabel>Prazo: @item.TermInMonths meses</FluentLabel>
-                    <FluentLabel>Custo total: @item.TotalCost.ToString("C2")</FluentLabel>
-                    <FluentLabel>Comissão: @item.Commission.ToString("C2")</FluentLabel>
+                    <FluentLabel>Carta: @offer.CreditAmount.ToString("C2")</FluentLabel>
+                    <FluentLabel>Prazo: @offer.TermInMonths meses</FluentLabel>
+                    <FluentLabel>Custo total: @offer.TotalCost.ToString("C2")</FluentLabel>
+                    <FluentLabel>Comissão: @offer.Commission.ToString("C2")</FluentLabel>
                 </FluentStack>
 
                 <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
-                    <FluentLabel Size="LabelSize.Small">Fundo comum: @item.CommonFund.ToString("C2")</FluentLabel>
-                    <FluentLabel Size="LabelSize.Small">Taxa de administração: @item.AdministrationFee.ToString("C2")</FluentLabel>
-                    <FluentLabel Size="LabelSize.Small">Fundo de reserva: @item.ReserveFund.ToString("C2")</FluentLabel>
-                    <FluentLabel Size="LabelSize.Small">Seguro: @item.Insurance.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Fundo comum: @offer.CommonFund.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Taxa de administração: @offer.AdministrationFee.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Fundo de reserva: @offer.ReserveFund.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Seguro: @offer.Insurance.ToString("C2")</FluentLabel>
                 </FluentStack>
 
-                @if (item.AdvanceAdministrationFee > 0)
+                @if (offer.AdvanceAdministrationFee > 0)
                 {
-                    <FluentLabel Size="LabelSize.Small">Taxa antecipada (início do plano): @item.AdvanceAdministrationFee.ToString("C2")</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small">Taxa antecipada (início do plano): @offer.AdvanceAdministrationFee.ToString("C2")</FluentLabel>
                 }
 
                 <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-                    @foreach (var bid in item.Bids.ToFlags())
+                    @foreach (var bid in offer.Bids.ToFlags())
                     {
                         <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
                     }
-                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    @if (!string.IsNullOrWhiteSpace(offer.Description))
                     {
-                        <FluentLabel Size="LabelSize.Small">@item.Description</FluentLabel>
+                        <FluentLabel Size="LabelSize.Small">@offer.Description</FluentLabel>
                     }
                 </FluentStack>
             </FluentStack>
@@ -57,15 +53,11 @@
 </FluentStack>
 
 @code {
-    private bool _byCommission;
-
     [Parameter]
     public SimulationResultScheme Result { get; set; } = default!;
 
-    private IReadOnlyCollection<SimulationOfferScheme> Items => _byCommission
-        ? [.. Result.Items.OrderByDescending(item => item.Commission).ThenBy(item => item.TotalCost)]
-        : [.. Result.Items.OrderBy(item => item.TotalCost).ThenBy(item => item.Installment)];
-
-    private async Task CopyAsync() =>
-        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", SimulationSummary.From(Result, Items));
+    private bool _byCommission;
+    private IReadOnlyCollection<SimulationOfferScheme> Offers => _byCommission
+        ? [.. Result.Offers.OrderByDescending(offer => offer.Commission).ThenBy(offer => offer.TotalCost)]
+        : [.. Result.Offers.OrderBy(offer => offer.TotalCost).ThenBy(offer => offer.Installment)];
 }

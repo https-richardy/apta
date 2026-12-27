@@ -6,6 +6,7 @@ public sealed class SimulationHandlerTests
     private readonly Mock<IOfferRepository> _offerRepository = new();
     private readonly Mock<IAdministratorRepository> _administratorRepository = new();
     private readonly Mock<ICustomerRepository> _customerRepository = new();
+    private readonly IMapper _mapper = new MapperConfiguration(configuration => configuration.AddProfile<SimulationMapping>()).CreateMapper();
 
     [Fact(DisplayName = "when an identified customer simulates an eligible offer, the installment composition is calculated and the customer is returned")]
     public async Task When_HandleAsync_IsCalled_WithIdentifiedCustomerAndEligibleOffer_Then_InstallmentCompositionAndCustomerAreReturned()
@@ -68,7 +69,7 @@ public sealed class SimulationHandlerTests
             .Callback((AdministratorFilters filters, CancellationToken _) => administratorFilters = filters)
             .ReturnsAsync([administrator]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -83,34 +84,34 @@ public sealed class SimulationHandlerTests
         Assert.Equal(Assets.RealEstate, result.Data.Asset);
         Assert.Equal(100000m, result.Data.CreditAmount);
 
-        /* assert: verify the single ranked item identifies the offer and its administrator */
-        var item = Assert.Single(result.Data.Items);
+        /* assert: verify the single ranked offer identifies the offer and its administrator */
+        var simulatedOffer = Assert.Single(result.Data.Offers);
 
-        Assert.Equal(offer.Id, item.OfferId);
-        Assert.Equal(administrator.Id, item.AdministratorId);
-        Assert.Equal(administrator.Name, item.AdministratorName);
-        Assert.Equal(offer.Description, item.Description);
+        Assert.Equal(offer.Id, simulatedOffer.OfferId);
+        Assert.Equal(administrator.Id, simulatedOffer.AdministratorId);
+        Assert.Equal(administrator.Name, simulatedOffer.AdministratorName);
+        Assert.Equal(offer.Description, simulatedOffer.Description);
 
-        /* assert: verify the item echoes the offer terms and the simulated credit */
-        Assert.Equal(Assets.RealEstate, item.Asset);
-        Assert.Equal(Bids.Free | Bids.Fixed | Bids.Embedded, item.Bids);
-        Assert.Equal(80, item.TermInMonths);
-        Assert.Equal(100000m, item.CreditAmount);
+        /* assert: verify the offer echoes the offer terms and the simulated credit */
+        Assert.Equal(Assets.RealEstate, simulatedOffer.Asset);
+        Assert.Equal(Bids.Free | Bids.Fixed | Bids.Embedded, simulatedOffer.Bids);
+        Assert.Equal(80, simulatedOffer.TermInMonths);
+        Assert.Equal(100000m, simulatedOffer.CreditAmount);
 
         /* assert: verify the golden installment composition */
-        Assert.Equal(1250.00m, item.CommonFund);
-        Assert.Equal(231.25m, item.AdministrationFee);
-        Assert.Equal(12.50m, item.ReserveFund);
-        Assert.Equal(6.25m, item.Insurance);
+        Assert.Equal(1250.00m, simulatedOffer.CommonFund);
+        Assert.Equal(231.25m, simulatedOffer.AdministrationFee);
+        Assert.Equal(12.50m, simulatedOffer.ReserveFund);
+        Assert.Equal(6.25m, simulatedOffer.Insurance);
 
         /* assert: verify the installment is the sum of its four components, with the advance fee outside it */
-        Assert.Equal(1500.00m, item.Installment);
-        Assert.Equal(item.CommonFund + item.AdministrationFee + item.ReserveFund + item.Insurance, item.Installment);
-        Assert.Equal(2000.00m, item.AdvanceAdministrationFee);
+        Assert.Equal(1500.00m, simulatedOffer.Installment);
+        Assert.Equal(simulatedOffer.CommonFund + simulatedOffer.AdministrationFee + simulatedOffer.ReserveFund + simulatedOffer.Insurance, simulatedOffer.Installment);
+        Assert.Equal(2000.00m, simulatedOffer.AdvanceAdministrationFee);
 
         /* assert: verify the total cost and the commission */
-        Assert.Equal(120000.00m, item.TotalCost);
-        Assert.Equal(4000.00m, item.Commission);
+        Assert.Equal(120000.00m, simulatedOffer.TotalCost);
+        Assert.Equal(4000.00m, simulatedOffer.Commission);
 
         /* assert: verify the customer lookup filters by the informed document and ignores deleted customers */
         Assert.NotNull(customerFilters);
@@ -220,7 +221,7 @@ public sealed class SimulationHandlerTests
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([administrator]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -228,11 +229,11 @@ public sealed class SimulationHandlerTests
         /* assert: verify the ranking orders by total cost, then installment, then offer identifier */
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Data);
-        Assert.Equal(["offer_longer", "offer_a", "offer_b", "offer_expensive"], result.Data.Items.Select(item => item.OfferId));
+        Assert.Equal(["offer_longer", "offer_a", "offer_b", "offer_expensive"], result.Data.Offers.Select(simulatedOffer => simulatedOffer.OfferId));
 
         /* assert: verify the tied total costs and the installments that break the tie */
-        Assert.Equal([12000m, 12000m, 12000m, 13440m], result.Data.Items.Select(item => item.TotalCost));
-        Assert.Equal([500m, 1000m, 1000m, 1120m], result.Data.Items.Select(item => item.Installment));
+        Assert.Equal([12000m, 12000m, 12000m, 13440m], result.Data.Offers.Select(simulatedOffer => simulatedOffer.TotalCost));
+        Assert.Equal([500m, 1000m, 1000m, 1120m], result.Data.Offers.Select(simulatedOffer => simulatedOffer.Installment));
     }
 
     [Fact(DisplayName = "when a term and a maximum installment are informed, only offers with that exact term and an installment up to the ceiling are returned")]
@@ -307,7 +308,7 @@ public sealed class SimulationHandlerTests
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([administrator]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -316,11 +317,11 @@ public sealed class SimulationHandlerTests
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Data);
 
-        var item = Assert.Single(result.Data.Items);
+        var simulatedOffer = Assert.Single(result.Data.Offers);
 
-        Assert.Equal(matchingOffer.Id, item.OfferId);
-        Assert.Equal(80, item.TermInMonths);
-        Assert.Equal(1000m, item.Installment);
+        Assert.Equal(matchingOffer.Id, simulatedOffer.OfferId);
+        Assert.Equal(80, simulatedOffer.TermInMonths);
+        Assert.Equal(1000m, simulatedOffer.Installment);
     }
 
     [Fact(DisplayName = "when the identified customer does not exist, a failure result is returned and no offer is simulated")]
@@ -340,7 +341,7 @@ public sealed class SimulationHandlerTests
         _customerRepository.Setup(repository => repository.FilterCustomersAsync(It.IsAny<CustomerFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -367,7 +368,7 @@ public sealed class SimulationHandlerTests
             .With(simulation => simulation.MaximumInstallment, (decimal?)null)
             .Create();
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -422,7 +423,7 @@ public sealed class SimulationHandlerTests
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([administrator]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -434,7 +435,7 @@ public sealed class SimulationHandlerTests
         Assert.Null(result.Data.CustomerName);
 
         /* assert: verify the offer is still simulated and no customer lookup happens */
-        Assert.Single(result.Data.Items);
+        Assert.Single(result.Data.Offers);
         _customerRepository.Verify(repository => repository.FilterCustomersAsync(It.IsAny<CustomerFilters>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -495,7 +496,7 @@ public sealed class SimulationHandlerTests
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([administrator]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -504,10 +505,10 @@ public sealed class SimulationHandlerTests
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Data);
 
-        var item = Assert.Single(result.Data.Items);
+        var simulatedOffer = Assert.Single(result.Data.Offers);
 
-        Assert.Equal(offer.Id, item.OfferId);
-        Assert.Equal(administrator.Name, item.AdministratorName);
+        Assert.Equal(offer.Id, simulatedOffer.OfferId);
+        Assert.Equal(administrator.Name, simulatedOffer.AdministratorName);
     }
 
     [Fact(DisplayName = "when no offer is eligible, an empty success result is returned")]
@@ -530,7 +531,7 @@ public sealed class SimulationHandlerTests
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the simulation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -538,7 +539,7 @@ public sealed class SimulationHandlerTests
         /* assert: verify the empty success result */
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Data);
-        Assert.Empty(result.Data.Items);
+        Assert.Empty(result.Data.Offers);
     }
 
     [Fact(DisplayName = "when the same simulation is handled twice, the result is identical and half cents round away from zero")]
@@ -582,33 +583,33 @@ public sealed class SimulationHandlerTests
         _administratorRepository.Setup(repository => repository.FilterAdministratorsAsync(It.IsAny<AdministratorFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([administrator]);
 
-        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object);
+        var handler = new SimulationHandler(_offerRepository.Object, _administratorRepository.Object, _customerRepository.Object, _mapper);
 
         /* act: handle the same simulation request twice */
         var first = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
         var second = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
 
-        /* assert: verify both runs succeed with a single item */
+        /* assert: verify both runs succeed with a single simulatedOffer */
         Assert.True(first.IsSuccess);
         Assert.True(second.IsSuccess);
         Assert.NotNull(first.Data);
         Assert.NotNull(second.Data);
 
-        var firstItem = Assert.Single(first.Data.Items);
-        var secondItem = Assert.Single(second.Data.Items);
+        var firstOffer = Assert.Single(first.Data.Offers);
+        var secondOffer = Assert.Single(second.Data.Offers);
 
-        /* assert: verify both runs produce the identical item */
-        Assert.Equal(firstItem, secondItem);
+        /* assert: verify both runs produce the identical simulatedOffer */
+        Assert.Equal(firstOffer, secondOffer);
         Assert.Equal(first.Data.CustomerId, second.Data.CustomerId);
 
         /* assert: verify half cents round away from zero in the installment composition */
-        Assert.Equal(1250.00m, firstItem.CommonFund);
-        Assert.Equal(0.13m, firstItem.AdministrationFee);
-        Assert.Equal(1250.13m, firstItem.Installment);
-        Assert.Equal(10001.04m, firstItem.TotalCost);
+        Assert.Equal(1250.00m, firstOffer.CommonFund);
+        Assert.Equal(0.13m, firstOffer.AdministrationFee);
+        Assert.Equal(1250.13m, firstOffer.Installment);
+        Assert.Equal(10001.04m, firstOffer.TotalCost);
 
         /* assert: verify half cents round away from zero in the advance fee and the commission */
-        Assert.Equal(0.03m, firstItem.AdvanceAdministrationFee);
-        Assert.Equal(0.03m, firstItem.Commission);
+        Assert.Equal(0.03m, firstOffer.AdvanceAdministrationFee);
+        Assert.Equal(0.03m, firstOffer.Commission);
     }
 }

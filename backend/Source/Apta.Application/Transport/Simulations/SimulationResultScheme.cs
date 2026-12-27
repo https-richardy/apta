@@ -15,5 +15,5 @@ public sealed record SimulationResultScheme
     public decimal CreditAmount { get; init; }
 
     [Description("the eligible offers ranked by the lowest total cost for the customer")]
-    public IReadOnlyCollection<SimulationOfferScheme> Items { get; init; } = [];
+    public IReadOnlyCollection<SimulationOfferScheme> Offers { get; init; } = [];
 }

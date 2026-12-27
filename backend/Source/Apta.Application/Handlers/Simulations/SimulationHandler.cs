@@ -1,6 +1,6 @@
 namespace Apta.Application.Handlers.Simulations;
 
-public sealed class SimulationHandler(IOfferRepository offerRepository, IAdministratorRepository administratorRepository, ICustomerRepository customerRepository) :
+public sealed class SimulationHandler(IOfferRepository offerRepository, IAdministratorRepository administratorRepository, ICustomerRepository customerRepository, IMapper mapper) :
     IDispatchHandler<SimulationScheme, Result<SimulationResultScheme>>
 {
     public async Task<Result<SimulationResultScheme>> HandleAsync(SimulationScheme parameters, CancellationToken cancellation = default)
@@ -12,16 +12,13 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
             .WithIsDeleted(false)
             .Build();
 
-        var isIdentified = !string.IsNullOrWhiteSpace(parameters.Document) || !string.IsNullOrWhiteSpace(parameters.Phone);
-        var hasSearchableIdentification = isIdentified && (string.IsNullOrWhiteSpace(parameters.Document) || parameters.Document.Any(char.IsDigit));
-
-        var customers = hasSearchableIdentification
-            ? await customerRepository.FilterCustomersAsync(customerFilters, cancellation)
-            : [];
+        var customers = customerFilters.Document is null && customerFilters.Phone is null
+            ? []
+            : await customerRepository.FilterCustomersAsync(customerFilters, cancellation);
 
         var customer = customers.FirstOrDefault();
 
-        if (customer is null && isIdentified)
+        if (customer is null && (parameters.Document is not null || parameters.Phone is not null))
         {
             return Result<SimulationResultScheme>.Failure(SimulationErrors.CustomerDoesNotExist);
         }
@@ -34,7 +31,7 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
             .WithIsDeleted(false)
             .Build();
 
-        var offers = await offerRepository.FilterOffersAsync(offerFilters, cancellation);
+        var eligibleOffers = await offerRepository.FilterOffersAsync(offerFilters, cancellation);
 
         var administratorFilters = AdministratorFilters.AsBuilder()
             .WithPagination(PaginationFilters.From(1, 1000))
@@ -44,38 +41,16 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
         var administrators = await administratorRepository.FilterAdministratorsAsync(administratorFilters, cancellation);
         var administratorsById = administrators.ToDictionary(administrator => administrator.Id);
 
-        var items = (from offer in offers
-                     where !parameters.TermInMonths.HasValue || offer.TermInMonths == parameters.TermInMonths.Value
-                     where administratorsById.ContainsKey(offer.AdministratorId)
-                     let administrator = administratorsById[offer.AdministratorId]
-                     let commonFund = Math.Round(parameters.CreditAmount / offer.TermInMonths, 2, MidpointRounding.AwayFromZero)
-                     let administrationFee = Math.Round(parameters.CreditAmount * offer.AdministrationFeeRate / 100 / offer.TermInMonths, 2, MidpointRounding.AwayFromZero)
-                     let reserveFund = Math.Round(parameters.CreditAmount * offer.ReserveFundRate / 100 / offer.TermInMonths, 2, MidpointRounding.AwayFromZero)
-                     let insurance = Math.Round(parameters.CreditAmount * offer.InsuranceRate / 100 / offer.TermInMonths, 2, MidpointRounding.AwayFromZero)
-                     let installment = commonFund + administrationFee + reserveFund + insurance
-                     where !parameters.MaximumInstallment.HasValue || installment <= parameters.MaximumInstallment.Value
-                     select new SimulationOfferScheme
-                     {
-                         OfferId = offer.Id,
-                         AdministratorId = offer.AdministratorId,
-                         AdministratorName = administrator.Name,
-                         Description = offer.Description ?? string.Empty,
-                         Asset = offer.Asset,
-                         Bids = offer.Bids,
-                         TermInMonths = offer.TermInMonths,
-                         CreditAmount = parameters.CreditAmount,
-                         CommonFund = commonFund,
-                         AdministrationFee = administrationFee,
-                         AdvanceAdministrationFee = Math.Round(parameters.CreditAmount * offer.AdvanceAdministrationFeeRate / 100, 2, MidpointRounding.AwayFromZero),
-                         ReserveFund = reserveFund,
-                         Insurance = insurance,
-                         Installment = installment,
-                         TotalCost = installment * offer.TermInMonths,
-                         Commission = Math.Round(parameters.CreditAmount * offer.CommissionRate / 100, 2, MidpointRounding.AwayFromZero)
-                     })
-            .OrderBy(item => item.TotalCost)
-            .ThenBy(item => item.Installment)
-            .ThenBy(item => item.OfferId, StringComparer.Ordinal)
+        var offers = eligibleOffers
+            .Where(offer => !parameters.TermInMonths.HasValue || offer.TermInMonths == parameters.TermInMonths.Value)
+            .Where(offer => administratorsById.ContainsKey(offer.AdministratorId))
+            .Select(offer => mapper.Map<SimulationOfferScheme>((offer, administratorsById[offer.AdministratorId], parameters.CreditAmount)))
+            .Select(offer => offer with { Installment = offer.CommonFund + offer.AdministrationFee + offer.ReserveFund + offer.Insurance })
+            .Select(offer => offer with { TotalCost = offer.Installment * offer.TermInMonths })
+            .Where(offer => !parameters.MaximumInstallment.HasValue || offer.Installment <= parameters.MaximumInstallment.Value)
+            .OrderBy(offer => offer.TotalCost)
+            .ThenBy(offer => offer.Installment)
+            .ThenBy(offer => offer.OfferId, StringComparer.Ordinal)
             .ToList();
 
         var result = new SimulationResultScheme
@@ -84,7 +59,7 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
             CustomerName = customer?.Name,
             Asset = parameters.Asset,
             CreditAmount = parameters.CreditAmount,
-            Items = items
+            Offers = offers
         };
 
         return Result<SimulationResultScheme>.Success(result);

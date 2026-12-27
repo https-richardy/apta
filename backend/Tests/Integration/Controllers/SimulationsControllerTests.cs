@@ -130,24 +130,24 @@ public sealed class SimulationsControllerTests(ApplicationFixture factory) :
         Assert.Equal(100000m, result.CreditAmount);
 
         /* assert: verify only the active offers are returned, ranked by the lowest total cost */
-        Assert.Equal([cheaperOffer.Id, expensiveOffer.Id], result.Items.Select(item => item.OfferId));
+        Assert.Equal([cheaperOffer.Id, expensiveOffer.Id], result.Offers.Select(simulatedOffer => simulatedOffer.OfferId));
 
-        var item = result.Items.First();
+        var simulatedOffer = result.Offers.First();
 
-        Assert.Equal(administrator.Id, item.AdministratorId);
-        Assert.Equal(administrator.Name, item.AdministratorName);
+        Assert.Equal(administrator.Id, simulatedOffer.AdministratorId);
+        Assert.Equal(administrator.Name, simulatedOffer.AdministratorName);
 
         /* assert: verify the golden installment composition of the cheapest offer */
-        Assert.Equal(1250.00m, item.CommonFund);
-        Assert.Equal(231.25m, item.AdministrationFee);
-        Assert.Equal(12.50m, item.ReserveFund);
-        Assert.Equal(6.25m, item.Insurance);
+        Assert.Equal(1250.00m, simulatedOffer.CommonFund);
+        Assert.Equal(231.25m, simulatedOffer.AdministrationFee);
+        Assert.Equal(12.50m, simulatedOffer.ReserveFund);
+        Assert.Equal(6.25m, simulatedOffer.Insurance);
 
         /* assert: verify the installment, the total cost, the advance fee and the commission */
-        Assert.Equal(1500.00m, item.Installment);
-        Assert.Equal(120000.00m, item.TotalCost);
-        Assert.Equal(2000.00m, item.AdvanceAdministrationFee);
-        Assert.Equal(4000.00m, item.Commission);
+        Assert.Equal(1500.00m, simulatedOffer.Installment);
+        Assert.Equal(120000.00m, simulatedOffer.TotalCost);
+        Assert.Equal(2000.00m, simulatedOffer.AdvanceAdministrationFee);
+        Assert.Equal(4000.00m, simulatedOffer.Commission);
 
         /* assert: verify enums travel as strings in the json contract */
         Assert.Contains("\"asset\":\"RealEstate\"", content);
