@@ -54,7 +54,7 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
                      let insurance = Math.Round(parameters.CreditAmount * offer.InsuranceRate / 100 / offer.TermInMonths, 2, MidpointRounding.AwayFromZero)
                      let installment = commonFund + administrationFee + reserveFund + insurance
                      where !parameters.MaximumInstallment.HasValue || installment <= parameters.MaximumInstallment.Value
-                     select new SimulationItemScheme
+                     select new SimulationOfferScheme
                      {
                          OfferId = offer.Id,
                          AdministratorId = offer.AdministratorId,

@@ -9,5 +9,5 @@ public sealed record SimulationResultScheme
 
     public decimal CreditAmount { get; init; }
 
-    public IReadOnlyCollection<SimulationItemScheme> Items { get; init; } = [];
+    public IReadOnlyCollection<SimulationOfferScheme> Items { get; init; } = [];
 }

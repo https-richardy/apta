@@ -62,7 +62,7 @@
     [Parameter]
     public SimulationResultScheme Result { get; set; } = default!;
 
-    private IReadOnlyCollection<SimulationItemScheme> Items => _byCommission
+    private IReadOnlyCollection<SimulationOfferScheme> Items => _byCommission
         ? [.. Result.Items.OrderByDescending(item => item.Commission).ThenBy(item => item.TotalCost)]
         : [.. Result.Items.OrderBy(item => item.TotalCost).ThenBy(item => item.Installment)];
 

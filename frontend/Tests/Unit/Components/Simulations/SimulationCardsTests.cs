@@ -14,7 +14,7 @@ public sealed class SimulationCardsTests : BunitContext
     public void When_Rendered_Then_CardsShowBreakdownAndCommission()
     {
         /* arrange: result with a known item */
-        var item = _fixture.Build<SimulationItemScheme>()
+        var item = _fixture.Build<SimulationOfferScheme>()
             .With(simulation => simulation.AdministratorName, "Administradora Alfa")
             .With(simulation => simulation.Bids, Bids.Free | Bids.Embedded)
             .With(simulation => simulation.TermInMonths, 80)
@@ -42,14 +42,14 @@ public sealed class SimulationCardsTests : BunitContext
     public void When_CommissionRankingSelected_Then_BestCommissionComesFirst()
     {
         /* arrange: cheaper item pays less commission than the other */
-        var cheaper = _fixture.Build<SimulationItemScheme>()
+        var cheaper = _fixture.Build<SimulationOfferScheme>()
             .With(simulation => simulation.AdministratorName, "Administradora Alfa")
             .With(simulation => simulation.Bids, Bids.Free)
             .With(simulation => simulation.TotalCost, 200000m)
             .With(simulation => simulation.Commission, 8000m)
             .Create();
 
-        var commission = _fixture.Build<SimulationItemScheme>()
+        var commission = _fixture.Build<SimulationOfferScheme>()
             .With(simulation => simulation.AdministratorName, "Administradora Beta")
             .With(simulation => simulation.Bids, Bids.Free)
             .With(simulation => simulation.TotalCost, 220000m)
@@ -78,7 +78,7 @@ public sealed class SimulationCardsTests : BunitContext
     public void When_SummaryBuilt_Then_CommissionIsAbsent()
     {
         /* arrange: item with a distinctive commission value */
-        var item = _fixture.Build<SimulationItemScheme>()
+        var item = _fixture.Build<SimulationOfferScheme>()
             .With(simulation => simulation.AdministratorName, "Administradora Alfa")
             .With(simulation => simulation.Bids, Bids.Free)
             .With(simulation => simulation.Commission, 16000m)

@@ -2,7 +2,7 @@ namespace Apta.WebUI.Utilities;
 
 public static class SimulationSummary
 {
-    public static string From(SimulationResultScheme result, IReadOnlyCollection<SimulationItemScheme> items)
+    public static string From(SimulationResultScheme result, IReadOnlyCollection<SimulationOfferScheme> items)
     {
         var summary = new StringBuilder();
 
