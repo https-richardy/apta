@@ -88,4 +88,22 @@ public sealed class OffersController(IDispatcher dispatcher) : ControllerBase
                 StatusCode(StatusCodes.Status404NotFound, result.Error),
         };
     }
+
+    [HttpPost("import")]
+    [Authorize]
+    [Consumes(MediaTypeNames.Multipart.FormData)]
+    [EndpointDescription("imports offers in batch from a csv file, processed asynchronously through the queue")]
+    public async Task<IActionResult> ImportOffersAsync([FromForm] OffersImportScheme request, CancellationToken cancellation)
+    {
+        var result = await dispatcher.DispatchAsync(request, cancellation);
+
+        return result switch
+        {
+            { IsSuccess: true } =>
+                StatusCode(StatusCodes.Status202Accepted),
+
+            { IsFailure: true } when result.Error == OfferErrors.NoFileContent =>
+                StatusCode(StatusCodes.Status422UnprocessableEntity, result.Error),
+        };
+    }
 }

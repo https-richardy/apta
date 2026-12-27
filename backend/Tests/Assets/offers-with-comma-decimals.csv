@@ -1,0 +1,2 @@
+ativo;lances;prazo_meses;carta_minima;carta_maxima;taxa_administracao;taxa_antecipada;fundo_reserva;seguro;comissao;descricao
+LightVehicle;Free|Fixed;60;40000;120000;16,0;2,0;0,8;0,4;2,5;Lance livre e fixo

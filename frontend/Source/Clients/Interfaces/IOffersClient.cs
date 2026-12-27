@@ -26,4 +26,9 @@ public interface IOffersClient
         OfferFiltersParameters parameters,
         CancellationToken cancellation = default
     );
+
+    public Task<Result> ImportOffersAsync(
+        OffersImportScheme parameters,
+        CancellationToken cancellation = default
+    );
 }

@@ -24,6 +24,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <None Update="Assets\**\*.csv">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\Source\Apta.Infrastructure\Apta.Infrastructure.csproj" />
         <ProjectReference Include="..\Source\Apta.WebApi\Apta.WebApi.csproj" />
     </ItemGroup>
