@@ -4,16 +4,16 @@
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Width="100%">
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">CPF do cliente</FluentLabel>
-                <FluentTextInput Value="@Model.Document" ValueChanged="@(value => Model.Document = string.IsNullOrWhiteSpace(value) ? null : value)" Placeholder="000.000.000-00" Style="width: 100%;" />
+                <FluentTextInput Value="@_document" Immediate="true" ValueChanged="@(value => { _document = Masks.Document(value); Model.Document = Masks.OnlyDigits(value) is { Length: > 0 } digits ? digits : null; })" Placeholder="000.000.000-00" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Opcional. Identifica o cliente da simulação.</FluentLabel>
-                <ValidationMessage For="@(() => Model.Document)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentValidationMessage For="@(() => Model.Document)" />
             </FluentStack>
 
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Telefone do cliente</FluentLabel>
                 <FluentTextInput Value="@Model.Phone" ValueChanged="@(value => Model.Phone = string.IsNullOrWhiteSpace(value) ? null : value)" Placeholder="(21) 99999-9999" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Opcional. Alternativa ao CPF para identificar o cliente.</FluentLabel>
-                <ValidationMessage For="@(() => Model.Phone)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentValidationMessage For="@(() => Model.Phone)" />
             </FluentStack>
         </FluentStack>
 
@@ -22,30 +22,30 @@
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Tipo de bem</FluentLabel>
                 <FluentSelect TOption="Assets" TValue="Assets" Items="@(Enum.GetValues<Assets>())" OptionText="@(asset => asset.ToDisplayName())" OptionValue="@(asset => asset)" Value="@Model.Asset" ValueChanged="@(value => Model.Asset = value)" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">@Model.Asset.ToDescription()</FluentLabel>
-                <ValidationMessage For="@(() => Model.Asset)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentValidationMessage For="@(() => Model.Asset)" />
             </FluentStack>
 
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Valor da carta (R$)</FluentLabel>
-                <FluentNumberInput @bind-Value="Model.CreditAmount" Style="width: 100%;" />
+                <FluentTextInput Value="@_creditAmount" Immediate="true" ValueChanged="@(value => { _creditAmount = Masks.Currency(value); Model.CreditAmount = Masks.ParseCurrency(value) ?? 0m; })" Placeholder="0,00" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Valor da carta de crédito desejada pelo cliente.</FluentLabel>
-                <ValidationMessage For="@(() => Model.CreditAmount)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentValidationMessage For="@(() => Model.CreditAmount)" />
             </FluentStack>
         </FluentStack>
 
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Width="100%">
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Prazo pretendido (meses)</FluentLabel>
-                <FluentNumberInput @bind-Value="Model.TermInMonths" Style="width: 100%;" />
+                <FluentNumberInput TValue="int?" Value="@Model.TermInMonths" ValueChanged="@(value => Model.TermInMonths = value)" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Opcional. Só ofertas com esse prazo entram.</FluentLabel>
-                <ValidationMessage For="@(() => Model.TermInMonths)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentValidationMessage For="@(() => Model.TermInMonths)" />
             </FluentStack>
 
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Parcela máxima (R$)</FluentLabel>
-                <FluentNumberInput @bind-Value="Model.MaximumInstallment" Style="width: 100%;" />
+                <FluentTextInput Value="@_maximumInstallment" Immediate="true" ValueChanged="@(value => { _maximumInstallment = Masks.Currency(value); Model.MaximumInstallment = Masks.ParseCurrency(value); })" Placeholder="0,00" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Opcional. Teto de parcela que cabe no bolso do cliente.</FluentLabel>
-                <ValidationMessage For="@(() => Model.MaximumInstallment)" style="font-size: 0.8rem; color: var(--error, #d13438);" />
+                <FluentValidationMessage For="@(() => Model.MaximumInstallment)" />
             </FluentStack>
         </FluentStack>
 
@@ -54,6 +54,10 @@
 </EditForm>
 
 @code {
+    private string _document = string.Empty;
+    private string _creditAmount = string.Empty;
+    private string _maximumInstallment = string.Empty;
+
     [Parameter]
     public SimulationScheme Model { get; set; } = new();
 
