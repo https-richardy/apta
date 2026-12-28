@@ -4,6 +4,8 @@
 @implements IDisposable
 
 @inject SimulationsService SimulationsService
+@inject ProposalsService ProposalsService
+@inject IDialogService DialogService
 
 <PageTitle>Simulações | Apta™</PageTitle>
 
@@ -16,7 +18,7 @@
                     <SimulationForm Model="_model" OnValidSubmit="Simulate" />
                 </FluentCard>
                 <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
-                    <SimulationContent State="SimulationsService.Query.CurrentState" />
+                    <SimulationContent State="SimulationsService.Query.CurrentState" OnCreateProposal="CreateProposalAsync" />
                 </FluentStack>
             </FluentStack>
         </FluentStack>
@@ -34,4 +36,35 @@
 
     private void Simulate() =>
         SimulationsService.Query.SetArgs(_model with { });
+
+    private async Task CreateProposalAsync(SimulationOfferScheme offer)
+    {
+        var result = SimulationsService.Query.CurrentState.CurrentData;
+        var proposal = new ProposalCreationScheme
+        {
+            CustomerId = result?.CustomerId ?? string.Empty,
+            OfferId = offer.OfferId,
+            CreditAmount = offer.CreditAmount
+        };
+
+        if (!string.IsNullOrWhiteSpace(proposal.CustomerId))
+        {
+            ProposalsService.CreateMutation.Execute(proposal);
+            return;
+        }
+
+        var sheet = await DialogService.ShowDrawerAsync<ProposalCustomerSheet>(options =>
+        {
+            options.Data = proposal;
+            options.Alignment = DialogAlignment.End;
+            options.Width = "560px";
+        });
+
+        if (sheet.Cancelled || sheet.GetValue<ProposalCreationScheme>() is not { CustomerId.Length: > 0 } model)
+        {
+            return;
+        }
+
+        ProposalsService.CreateMutation.Execute(model);
+    }
 }

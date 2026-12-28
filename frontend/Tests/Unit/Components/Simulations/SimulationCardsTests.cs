@@ -69,4 +69,34 @@ public sealed class SimulationCardsTests : BunitContext
 
         Assert.Equal("Administradora Beta", bestCommission.Instance.Offer.AdministratorName);
     }
+
+    [Fact(DisplayName = "[component] - when the create proposal action on a card is clicked, the chosen offer is handed over")]
+    public void When_CreateProposalClicked_Then_ChosenOfferIsHandedOver()
+    {
+        /* arrange: result with a known offer and a callback capturing the choice */
+        var offer = _fixture.Build<SimulationOfferScheme>()
+            .With(simulation => simulation.OfferId, "offer_abc123")
+            .With(simulation => simulation.AdministratorName, "Administradora Alfa")
+            .With(simulation => simulation.Bids, Bids.Free)
+            .Create();
+
+        var result = _fixture.Build<SimulationResultScheme>()
+            .With(simulation => simulation.Asset, Assets.RealEstate)
+            .With(simulation => simulation.Offers, [offer])
+            .Create();
+
+        SimulationOfferScheme? chosen = null;
+        var component = Render<SimulationCards>(parameters => parameters
+            .Add(cards => cards.Result, result)
+            .Add(cards => cards.OnCreateProposal, EventCallback.Factory.Create<SimulationOfferScheme>(this, selected => chosen = selected)));
+
+        /* act: click the create proposal action on the card */
+        component.FindAll("fluent-button")
+            .First(button => button.TextContent.Contains("Criar proposta"))
+            .Click();
+
+        /* assert: the chosen offer was handed over */
+        Assert.NotNull(chosen);
+        Assert.Equal("offer_abc123", chosen.OfferId);
+    }
 }

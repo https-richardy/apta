@@ -7,7 +7,7 @@
                 }
                 @foreach (var offer in byClient)
                 {
-                    <SimulationOfferCard Offer="offer" Highlight="@(offer == byClient[0] ? "Melhor pro cliente" : null)" />
+                    <SimulationOfferCard Offer="offer" Highlight="@(offer == byClient[0] ? "Melhor pro cliente" : null)" OnCreateProposal="OnCreateProposal" />
                 }
             </FluentStack>
         </FluentTab>
@@ -19,7 +19,7 @@
                 }
                 @foreach (var offer in byCommission)
                 {
-                    <SimulationOfferCard Offer="offer" Highlight="@(offer == byCommission[0] ? "Melhor comissão" : null)" />
+                    <SimulationOfferCard Offer="offer" Highlight="@(offer == byCommission[0] ? "Melhor comissão" : null)" OnCreateProposal="OnCreateProposal" />
                 }
             </FluentStack>
         </FluentTab>
@@ -29,6 +29,9 @@
 @code {
     [Parameter]
     public SimulationResultScheme Result { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<SimulationOfferScheme> OnCreateProposal { get; set; }
 
     private string _view = "client";
 }
