@@ -1,63 +1,34 @@
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
-    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-        <FluentButton Appearance="@(_byCommission ? ButtonAppearance.Default : ButtonAppearance.Primary)" OnClick="@(() => _byCommission = false)">Melhor pro cliente</FluentButton>
-        <FluentButton Appearance="@(_byCommission ? ButtonAppearance.Primary : ButtonAppearance.Default)" OnClick="@(() => _byCommission = true)">Melhor comissão</FluentButton>
-    </FluentStack>
-
-    @foreach (var offer in Offers)
-    {
-        <FluentCard Style="@(offer == Offers.First() ? "width: 100%; border: 2px solid var(--colorBrandBackground);" : "width: 100%;")">
-            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
-                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-                    <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">@offer.AdministratorName</FluentLabel>
-                    @if (offer == Offers.First())
-                    {
-                        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">@(_byCommission ? "Melhor comissão" : "Melhor pro cliente")</FluentBadge>
-                    }
-                    <FluentSpacer />
-                    <FluentLabel Style="font-size: 1.25rem; font-weight: 700;">@offer.Installment.ToString("C2")</FluentLabel>
-                </FluentStack>
-
-                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
-                    <FluentLabel>Carta: @offer.CreditAmount.ToString("C2")</FluentLabel>
-                    <FluentLabel>Prazo: @offer.TermInMonths meses</FluentLabel>
-                    <FluentLabel>Custo total: @offer.TotalCost.ToString("C2")</FluentLabel>
-                    <FluentLabel>Comissão: @offer.Commission.ToString("C2")</FluentLabel>
-                </FluentStack>
-
-                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
-                    <FluentLabel Size="LabelSize.Small">Fundo comum: @offer.CommonFund.ToString("C2")</FluentLabel>
-                    <FluentLabel Size="LabelSize.Small">Taxa de administração: @offer.AdministrationFee.ToString("C2")</FluentLabel>
-                    <FluentLabel Size="LabelSize.Small">Fundo de reserva: @offer.ReserveFund.ToString("C2")</FluentLabel>
-                    <FluentLabel Size="LabelSize.Small">Seguro: @offer.Insurance.ToString("C2")</FluentLabel>
-                </FluentStack>
-
-                @if (offer.AdvanceAdministrationFee > 0)
-                {
-                    <FluentLabel Size="LabelSize.Small">Taxa antecipada (início do plano): @offer.AdvanceAdministrationFee.ToString("C2")</FluentLabel>
+    <FluentTabs @bind-ActiveTabId="_view" Width="100%">
+        <FluentTab Id="client" Header="Melhor pro cliente" IconStart="@(new Size20.Person())">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+                @{
+                    var byClient = Result.Offers.OrderBy(offer => offer.TotalCost).ThenBy(offer => offer.Installment).ToArray();
                 }
-
-                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-                    @foreach (var bid in offer.Bids.ToFlags())
-                    {
-                        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(offer.Description))
-                    {
-                        <FluentLabel Size="LabelSize.Small">@offer.Description</FluentLabel>
-                    }
-                </FluentStack>
+                @foreach (var offer in byClient)
+                {
+                    <SimulationOfferCard Offer="offer" Highlight="@(offer == byClient[0] ? "Melhor pro cliente" : null)" />
+                }
             </FluentStack>
-        </FluentCard>
-    }
+        </FluentTab>
+
+        <FluentTab Id="commission" Header="Melhor comissão" IconStart="@(new Size20.Money())">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+                @{
+                    var byCommission = Result.Offers.OrderByDescending(offer => offer.Commission).ThenBy(offer => offer.TotalCost).ToArray();
+                }
+                @foreach (var offer in byCommission)
+                {
+                    <SimulationOfferCard Offer="offer" Highlight="@(offer == byCommission[0] ? "Melhor comissão" : null)" />
+                }
+            </FluentStack>
+        </FluentTab>
+    </FluentTabs>
 </FluentStack>
 
 @code {
     [Parameter]
     public SimulationResultScheme Result { get; set; } = default!;
 
-    private bool _byCommission;
-    private IReadOnlyCollection<SimulationOfferScheme> Offers => _byCommission
-        ? [.. Result.Offers.OrderByDescending(offer => offer.Commission).ThenBy(offer => offer.TotalCost)]
-        : [.. Result.Offers.OrderBy(offer => offer.TotalCost).ThenBy(offer => offer.Installment)];
+    private string _view = "client";
 }
