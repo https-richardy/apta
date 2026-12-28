@@ -66,7 +66,7 @@ public sealed class QuotaCreationHandlerTests
         _repository.Setup(repository => repository.InsertAsync(It.IsAny<Quota>(), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Quota quota, InsertionBehavior behavior, CancellationToken token) => quota);
 
-        _mapper.Setup(mapper => mapper.Map<QuotaScheme>(It.IsAny<Quota>()))
+        _mapper.Setup(mapper => mapper.Map<QuotaScheme>(It.IsAny<(Quota, Proposal)>()))
             .Returns(scheme);
 
         _unitOfWork.Setup(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task<QuotaScheme>>>()))
@@ -82,9 +82,7 @@ public sealed class QuotaCreationHandlerTests
         Assert.Equal(scheme, result.Data);
 
         /* assert: verify the quota was created linked to the proposal, awaiting contemplation */
-        _repository.Verify(repository => repository.InsertAsync(
-            It.Is<Quota>(quota => quota.ProposalId == proposal.Id && quota.Group == "1234" && quota.Number == "087" && quota.Status == QuotaStatus.AwaitingContemplation),
-            It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()), Times.Once);
+        _repository.Verify(repository => repository.InsertAsync(It.Is<Quota>(quota => quota.ProposalId == proposal.Id && quota.Group == "1234" && quota.Number == "087" && quota.Status == QuotaStatus.AwaitingContemplation), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()), Times.Once);
         _repository.Verify(repository => repository.UpdateAsync(It.IsAny<Quota>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

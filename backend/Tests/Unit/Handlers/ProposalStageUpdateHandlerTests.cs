@@ -83,5 +83,4 @@ public sealed class ProposalStageUpdateHandlerTests
         _repository.Verify(repository => repository.UpdateAsync(proposal, It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWork.Verify(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task<ProposalScheme>>>()), Times.Once);
     }
-
 }

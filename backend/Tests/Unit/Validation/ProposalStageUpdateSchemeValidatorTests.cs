@@ -43,5 +43,4 @@ public sealed class ProposalStageUpdateSchemeValidatorTests
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.PropertyName == nameof(ProposalStageUpdateScheme.Stage));
     }
-
 }

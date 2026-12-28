@@ -24,29 +24,27 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
             .Build();
 
         var quotas = await repository.FilterQuotasAsync(quotaFilters, cancellation);
-        var quota = quotas.FirstOrDefault();
+        var existingQuota = quotas.FirstOrDefault();
 
         var details = await unitOfWork.TransactionAsync(cancellation, async cancellationToken =>
         {
-            if (quota is null)
+            if (existingQuota is null)
             {
-                var persistedQuota = await repository.InsertAsync(new Quota
-                {
-                    ProposalId = proposal.Id,
-                    Group = parameters.Group.Trim(),
-                    Number = parameters.Number.Trim(),
-                    Status = QuotaStatus.AwaitingContemplation
-                }, cancellation: cancellationToken);
+                var quota = new Quota()
+                    .SetStatus(QuotaStatus.AwaitingContemplation)
+                    .SetProposalId(proposal.Id.Trim())
+                    .SetNumber(parameters.Number.Trim())
+                    .SetGroup(parameters.Group.Trim());
 
-                persistedQuota.Proposal = proposal;
+                var persistedQuota = await repository.InsertAsync(quota, cancellation: cancellationToken);
 
-                return mapper.Map<QuotaScheme>(persistedQuota);
+                return mapper.Map<QuotaScheme>((persistedQuota, proposal));
             }
 
-            quota.Group = parameters.Group.Trim();
-            quota.Number = parameters.Number.Trim();
+            existingQuota.Group = parameters.Group.Trim();
+            existingQuota.Number = parameters.Number.Trim();
 
-            var updatedQuota = await repository.UpdateAsync(quota, cancellationToken);
+            var updatedQuota = await repository.UpdateAsync(existingQuota, cancellationToken);
 
             return mapper.Map<QuotaScheme>(updatedQuota);
         });
