@@ -24,7 +24,24 @@ public sealed class ProposalsService
 
         StageUpdateMutation = queryClient.CreateMutation(new MutationOptions<ProposalStageUpdateScheme, ProposalScheme>
         {
-            OnSuccess = (_, _) => Query.Refetch(),
+            OnSettled = () => Query.Refetch(),
+            OnMutate = scheme =>
+            {
+                var snapshot = Query.CurrentState.CurrentData;
+                if (snapshot is null)
+                {
+                    return;
+                }
+
+                var optimistic = snapshot with
+                {
+                    Items = [.. snapshot.Items.Select(proposal => proposal.Id == scheme.Id
+                        ? proposal with { Stage = scheme.Stage }
+                        : proposal)]
+                };
+
+                Query.SetData(optimistic);
+            },
             Mutator = async (scheme, cancellation) =>
             {
                 var result = await proposalsClient.UpdateProposalStageAsync(scheme, cancellation);

@@ -94,4 +94,34 @@ public sealed class ProposalContentTests : BunitContext
 
         Assert.NotNull(skeleton);
     }
+
+    [Fact(DisplayName = "[component] - when a refetch drops the data, the loaded proposals stay rendered instead of reverting to the skeleton")]
+    public void When_RefetchDropsData_Then_LoadedProposalsStayRendered()
+    {
+        /* arrange: a successful query state carrying a page of proposals */
+        var proposals = _fixture.Build<ProposalScheme>()
+            .With(proposal => proposal.CustomerName, "Maria Silva")
+            .With(proposal => proposal.Stage, Stage.Negotiation)
+            .CreateMany(2)
+            .ToList();
+
+        var page = _fixture.Build<Pagination<ProposalScheme>>()
+            .With(pagination => pagination.Items, proposals)
+            .Create();
+
+        var success = QueryState<Pagination<ProposalScheme>>.CreateSuccess(page, page);
+
+        /* act: render with data, then re-render with a refetch state that carries no data */
+        var content = Render<ProposalContent>(parameters => parameters
+            .Add(component => component.State, success));
+
+        content.Render(parameters => parameters
+            .Add(component => component.State, QueryState<Pagination<ProposalScheme>>.CreateIdle(default!)));
+
+        /* assert: the tabs still render the loaded proposals and the skeleton is not shown */
+        var table = content.FindComponent<ProposalsTable>();
+
+        Assert.Equal(proposals.Count, table.Instance.Proposals.Count);
+        Assert.Empty(content.FindComponents<ProposalsSkeleton>());
+    }
 }

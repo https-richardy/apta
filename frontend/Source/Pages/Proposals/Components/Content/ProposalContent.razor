@@ -1,35 +1,43 @@
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
-    @switch (State)
+    @if (State is { HasError: true } && _proposals is null)
     {
-        case { HasError: true }:
-            <FluentMessageBar Intent="MessageBarIntent.Error">
-                Não foi possível carregar as propostas, se o problema persistir, contate o suporte técnico.
-            </FluentMessageBar>
-            break;
-
-        case { CurrentData: { } proposals }:
-            <FluentTabs @bind-ActiveTabId="_view" Width="100%">
-                <FluentTab Id="list" Header="Lista" IconStart="@(new Size20.TextBulletListLtr())">
-                    <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
-                </FluentTab>
-                <FluentTab Id="kanban" Header="Kanban" IconStart="@(new Size20.GridKanban())">
-                    <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
-                </FluentTab>
-            </FluentTabs>
-            break;
-
-        default:
-            <ProposalsSkeleton />
-            break;
+        <FluentMessageBar Intent="MessageBarIntent.Error">
+            Não foi possível carregar as propostas, se o problema persistir, contate o suporte técnico.
+        </FluentMessageBar>
+    }
+    else if (_proposals is { } proposals)
+    {
+        <FluentTabs @bind-ActiveTabId="_view" Width="100%">
+            <FluentTab Id="list" Header="Lista" IconStart="@(new Size20.TextBulletListLtr())">
+                <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+            </FluentTab>
+            <FluentTab Id="kanban" Header="Kanban" IconStart="@(new Size20.GridKanban())">
+                <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+            </FluentTab>
+        </FluentTabs>
+    }
+    else
+    {
+        <ProposalsSkeleton />
     }
 </FluentStack>
 
 @code {
     private string _view = "list";
 
+    private Pagination<ProposalScheme>? _proposals;
+
     [Parameter]
     public QueryState<Pagination<ProposalScheme>> State { get; set; } = default!;
 
     [Parameter]
     public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (State.CurrentData is not null)
+        {
+            _proposals = State.CurrentData;
+        }
+    }
 }
