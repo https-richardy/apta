@@ -1,44 +1,83 @@
-<FluentCard Style="@(Highlight is not null ? "width: 100%; border: 2px solid var(--colorBrandBackground);" : "width: 100%;")">
+@{
+    var accent = Offer.Asset.ToAccentColor();
+}
+
+<FluentCard Style="@(Highlight is not null ? "width: 100%; border: 2px solid var(--colorBrandBackground);" : $"width: 100%; border-inline-start: 4px solid {accent};")">
     <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
-        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-            <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">@Offer.AdministratorName</FluentLabel>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="10" VerticalAlignment="VerticalAlignment.Center">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" Style="@($"flex: 0 0 auto; width: 32px; height: 32px; border-radius: 6px; background: {accent}1a;")">
+                <FluentIcon Value="@Offer.Asset.ToIcon()" Color="Color.Custom" CustomColor="@accent" />
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="0">
+                <FluentLabel Style="font-weight: 700; line-height: 1.2;">@Offer.AdministratorName</FluentLabel>
+                <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@Offer.Asset.ToDisplayName() · @Offer.TermInMonths meses</FluentLabel>
+            </FluentStack>
+
+            <FluentSpacer />
+
             @if (Highlight is not null)
             {
-                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">@Highlight</FluentBadge>
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success" Style="flex: 0 0 auto; white-space: nowrap;">@Highlight</FluentBadge>
             }
+        </FluentStack>
+
+        <FluentDivider Style="opacity: 0.35;" />
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" VerticalAlignment="VerticalAlignment.Center">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="0">
+                <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Parcela</FluentLabel>
+                <FluentLabel Style="font-size: 1.15rem; font-weight: 700; line-height: 1.1;">@Offer.Installment.ToString("C2")</FluentLabel>
+            </FluentStack>
+
             <FluentSpacer />
-            <FluentLabel Style="font-size: 1.25rem; font-weight: 700;">@Offer.Installment.ToString("C2")</FluentLabel>
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="0" HorizontalAlignment="HorizontalAlignment.End">
+                <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Custo total</FluentLabel>
+                <FluentLabel Style="font-weight: 700;">@Offer.TotalCost.ToString("C2")</FluentLabel>
+            </FluentStack>
         </FluentStack>
 
-        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
-            <FluentLabel>Carta: @Offer.CreditAmount.ToString("C2")</FluentLabel>
-            <FluentLabel>Prazo: @Offer.TermInMonths meses</FluentLabel>
-            <FluentLabel>Custo total: @Offer.TotalCost.ToString("C2")</FluentLabel>
-            <FluentLabel>Comissão: @Offer.Commission.ToString("C2")</FluentLabel>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="20" Wrap="true">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center" Style="flex: 0 0 auto;">
+                <FluentIcon Value="@(new Size20.Wallet())" Color="Color.Default" />
+                <FluentLabel Size="LabelSize.Small">Carta: @Offer.CreditAmount.ToString("C2")</FluentLabel>
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center" Style="flex: 0 0 auto;">
+                <FluentIcon Value="@(new Size20.ReceiptMoney())" Color="Color.Default" />
+                <FluentLabel Size="LabelSize.Small">Comissão: @Offer.Commission.ToString("C2")</FluentLabel>
+            </FluentStack>
         </FluentStack>
 
-        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16">
-            <FluentLabel Size="LabelSize.Small">Fundo comum: @Offer.CommonFund.ToString("C2")</FluentLabel>
-            <FluentLabel Size="LabelSize.Small">Taxa de administração: @Offer.AdministrationFee.ToString("C2")</FluentLabel>
-            <FluentLabel Size="LabelSize.Small">Fundo de reserva: @Offer.ReserveFund.ToString("C2")</FluentLabel>
-            <FluentLabel Size="LabelSize.Small">Seguro: @Offer.Insurance.ToString("C2")</FluentLabel>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Wrap="true">
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Fundo comum: @Offer.CommonFund.ToString("C2")</FluentLabel>
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Taxa de administração: @Offer.AdministrationFee.ToString("C2")</FluentLabel>
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Fundo de reserva: @Offer.ReserveFund.ToString("C2")</FluentLabel>
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Seguro: @Offer.Insurance.ToString("C2")</FluentLabel>
         </FluentStack>
 
         @if (Offer.AdvanceAdministrationFee > 0)
         {
-            <FluentLabel Size="LabelSize.Small">Taxa antecipada (início do plano): @Offer.AdvanceAdministrationFee.ToString("C2")</FluentLabel>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center">
+                <FluentIcon Value="@(new Size20.Warning())" Color="Color.Warning" />
+                <FluentLabel Size="LabelSize.Small">Taxa antecipada (início do plano): @Offer.AdvanceAdministrationFee.ToString("C2")</FluentLabel>
+            </FluentStack>
         }
 
-        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-            @foreach (var bid in Offer.Bids.ToFlags())
-            {
-                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
-            }
-            @if (!string.IsNullOrWhiteSpace(Offer.Description))
-            {
-                <FluentLabel Size="LabelSize.Small">@Offer.Description</FluentLabel>
-            }
-        </FluentStack>
+        @if (Offer.Bids.ToFlags().Count > 0 || !string.IsNullOrWhiteSpace(Offer.Description))
+        {
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center" Wrap="true">
+                @foreach (var bid in Offer.Bids.ToFlags())
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@bid.ToDisplayName()</FluentBadge>
+                }
+                @if (!string.IsNullOrWhiteSpace(Offer.Description))
+                {
+                    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@Offer.Description</FluentLabel>
+                }
+            </FluentStack>
+        }
     </FluentStack>
 </FluentCard>
 

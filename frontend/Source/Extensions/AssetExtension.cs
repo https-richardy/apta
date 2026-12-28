@@ -2,6 +2,18 @@ namespace Apta.WebUI.Extensions;
 
 public static class AssetExtension
 {
+    public static string ToAccentColor(this Assets asset) => asset switch
+    {
+        Assets.RealEstate => "#0f6cbd",
+        Assets.LightVehicle => "#107c10",
+        Assets.HeavyVehicle => "#0e7490",
+        Assets.Motorcycle => "#ca8a00",
+        Assets.DurableGoods => "#8764b8",
+        Assets.Services => "#c239b3",
+
+        _ => "#0f6cbd"
+    };
+
     public static Icon ToIcon(this Assets asset) => asset switch
     {
         Assets.RealEstate => new Size20.Building(),
