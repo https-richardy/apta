@@ -83,37 +83,6 @@ public sealed class ProposalMappingTests
         Assert.Equal(4000.00m, proposal.Commission);
     }
 
-    [Fact(DisplayName = "when proposal is mapped to the customer view, commission is absent from the serialized contract")]
-    public void When_Map_IsCalled_WithProposalToCustomerView_Then_CommissionIsAbsent()
-    {
-        /* arrange: create a proposal with internal commission values */
-        var proposal = _fixture.Build<Proposal>()
-            .With(entity => entity.CustomerName, "Maria Silva")
-            .With(entity => entity.AdministratorName, "Embracon")
-            .With(entity => entity.Stage, Stage.Negotiation)
-            .With(entity => entity.Commission, 10000m)
-            .With(entity => entity.CommissionRate, 4m)
-            .Create();
-
-        var serializer = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            Converters = { new JsonStringEnumConverter() }
-        };
-
-        /* act: map and serialize the customer view */
-        var customerView = _mapper.Map<ProposalCustomerViewScheme>(proposal);
-        var content = JsonSerializer.Serialize(customerView, serializer);
-
-        /* assert: verify customer-facing terms are present */
-        Assert.Equal("Maria Silva", customerView.CustomerName);
-        Assert.Contains("\"customerName\"", content);
-
-        /* assert: verify commission and stage are absent, not zeroed */
-        Assert.DoesNotContain("commission", content, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("\"stage\"", content);
-    }
-
     [Fact(DisplayName = "when proposal is mapped to the internal scheme, stage and commission are exposed")]
     public void When_Map_IsCalled_WithProposalToScheme_Then_StageAndCommissionAreExposed()
     {

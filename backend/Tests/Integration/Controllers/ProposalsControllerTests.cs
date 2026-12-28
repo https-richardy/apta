@@ -131,19 +131,6 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
         Assert.NotNull(moved);
         Assert.Equal(Stage.Approved, moved.Stage);
 
-        /* act: read the customer view of the proposal */
-        var customerResponse = await httpClient.GetAsync($"/api/v1/proposals/{result.Id}/customer", TestContext.Current.CancellationToken);
-        var customerContent = await customerResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-
-        /* assert: verify the customer view carries the quoted terms without commission */
-        Assert.Equal(HttpStatusCode.OK, customerResponse.StatusCode);
-        Assert.DoesNotContain("commission", customerContent, StringComparison.OrdinalIgnoreCase);
-
-        var customerView = JsonSerializer.Deserialize<ProposalCustomerViewScheme>(customerContent, _serializer);
-
-        Assert.NotNull(customerView);
-        Assert.Equal("Maria Silva", customerView.CustomerName);
-        Assert.Equal(1500m, customerView.Installment);
     }
 
     [Fact(DisplayName = "[e2e] - when POST /api/v1/proposals is called with an unknown customer, 404 is returned")]

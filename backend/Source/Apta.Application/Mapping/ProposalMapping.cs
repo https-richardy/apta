@@ -117,39 +117,5 @@ public sealed class ProposalMapping : Profile
                 options => options.MapFrom(source => source.CreatedAt))
             .ForMember(destination => destination.UpdatedAt,
                 options => options.MapFrom(source => source.UpdatedAt));
-
-        CreateMap<Proposal, ProposalCustomerViewScheme>()
-            .ForMember(destination => destination.Id,
-                options => options.MapFrom(source => source.Id))
-            .ForMember(destination => destination.CustomerName,
-                options => options.MapFrom(source => source.CustomerName))
-            .ForMember(destination => destination.AdministratorName,
-                options => options.MapFrom(source => source.AdministratorName))
-            .ForMember(destination => destination.Description,
-                options => options.MapFrom(source => source.Description ?? string.Empty))
-            .ForMember(destination => destination.Asset,
-                options => options.MapFrom(source => source.Asset))
-            .ForMember(destination => destination.Bids,
-                options => options.MapFrom(source => source.Bids))
-            .ForMember(destination => destination.TermInMonths,
-                options => options.MapFrom(source => source.TermInMonths))
-            .ForMember(destination => destination.CreditAmount,
-                options => options.MapFrom(source => source.CreditAmount))
-            .ForMember(destination => destination.CommonFund,
-                options => options.MapFrom(source => source.CommonFund))
-            .ForMember(destination => destination.AdministrationFee,
-                options => options.MapFrom(source => source.AdministrationFee))
-            .ForMember(destination => destination.AdvanceAdministrationFee,
-                options => options.MapFrom(source => source.AdvanceAdministrationFee))
-            .ForMember(destination => destination.ReserveFund,
-                options => options.MapFrom(source => source.ReserveFund))
-            .ForMember(destination => destination.Insurance,
-                options => options.MapFrom(source => source.Insurance))
-            .ForMember(destination => destination.Installment,
-                options => options.MapFrom(source => source.Installment))
-            .ForMember(destination => destination.TotalCost,
-                options => options.MapFrom(source => source.TotalCost))
-            .ForMember(destination => destination.CreatedAt,
-                options => options.MapFrom(source => source.CreatedAt));
     }
 }

@@ -22,10 +22,4 @@ public static class ProposalsMetadata
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
     public static void MoveProposalAsync(string id, ProposalMoveScheme request, CancellationToken cancellation) { }
-
-    [ApiConventionNameMatch(ApiConventionNameMatchBehavior.Prefix)]
-    [ProducesResponseType(typeof(ProposalCustomerViewScheme), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
-    public static void ProposalCustomerViewAsync(ProposalCustomerViewParameters request, CancellationToken cancellation) { }
 }

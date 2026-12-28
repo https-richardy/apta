@@ -24,6 +24,5 @@ internal static class ValidationExtension
         services.AddScoped<IValidator<ProposalCreationScheme>, ProposalCreationSchemeValidator>();
         services.AddScoped<IValidator<ProposalFiltersParameters>, ProposalFiltersParametersValidator>();
         services.AddScoped<IValidator<ProposalMoveScheme>, ProposalMoveSchemeValidator>();
-        services.AddScoped<IValidator<ProposalCustomerViewParameters>, ProposalCustomerViewParametersValidator>();
     }
 }

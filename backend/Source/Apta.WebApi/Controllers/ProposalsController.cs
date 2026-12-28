@@ -60,21 +60,4 @@ public sealed class ProposalsController(IDispatcher dispatcher) : ControllerBase
                 StatusCode(StatusCodes.Status404NotFound, result.Error),
         };
     }
-
-    [HttpGet("{id}/customer")]
-    [Authorize]
-    [EndpointDescription("returns the customer view of a proposal identified by its unique identifier, without the office commission")]
-    public async Task<IActionResult> ProposalCustomerViewAsync([FromRoute] ProposalCustomerViewParameters request, CancellationToken cancellation)
-    {
-        var result = await dispatcher.DispatchAsync(request, cancellation);
-
-        return result switch
-        {
-            { IsSuccess: true } when result.Data is not null =>
-                StatusCode(StatusCodes.Status200OK, result.Data),
-
-            { IsFailure: true } when result.Error == ProposalErrors.DoesNotExist =>
-                StatusCode(StatusCodes.Status404NotFound, result.Error),
-        };
-    }
 }

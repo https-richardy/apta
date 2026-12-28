@@ -74,28 +74,6 @@ public sealed class ProposalsControllerTests
         Assert.Equal(ProposalErrors.DoesNotExist, result.Value);
     }
 
-    [Fact(DisplayName = "when proposal customer view is called and the proposal exists, 200 OK is returned with the customer view")]
-    public async Task When_ProposalCustomerViewAsync_IsCalled_WithExistingProposal_Then_OkIsReturned()
-    {
-        /* arrange: create the request and the dispatched success result */
-        var request = _fixture.Create<ProposalCustomerViewParameters>();
-        var scheme = _fixture.Create<ProposalCustomerViewScheme>();
-
-        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<ProposalCustomerViewScheme>>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<ProposalCustomerViewScheme>.Success(scheme));
-
-        var controller = new ProposalsController(_dispatcher.Object);
-
-        /* act: invoke the customer view endpoint */
-        var response = await controller.ProposalCustomerViewAsync(request, TestContext.Current.CancellationToken);
-
-        /* assert: verify the response is 200 OK carrying the customer view */
-        var result = Assert.IsType<ObjectResult>(response);
-
-        Assert.Equal(StatusCodes.Status200OK, result.StatusCode);
-        Assert.Equal(scheme, result.Value);
-    }
-
     [Fact(DisplayName = "when filter proposals is called, 200 OK is returned with the paginated proposals")]
     public async Task When_FilterProposalsAsync_IsCalled_Then_OkIsReturned()
     {
