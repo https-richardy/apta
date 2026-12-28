@@ -6,6 +6,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
     public DbSet<Customer> Customers { get; private set; }
     public DbSet<Offer> Offers { get; private set; }
     public DbSet<Proposal> Proposals { get; private set; }
+    public DbSet<Quota> Quotas { get; private set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

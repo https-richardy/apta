@@ -1,0 +1,43 @@
+@page "/portfolio"
+@attribute [Authorize]
+
+@implements IDisposable
+@inject QuotasService QuotasService
+
+<PageTitle>Carteira | Apta™</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" Style="width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
+            <Presentation Title="Carteira" Description="Acompanhe as cotas formalizadas do escritório, do grupo e número da cota ao status de contemplação." />
+            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" />
+        </FluentStack>
+    </FluentStack>
+</FluentStack>
+
+@code {
+    private QuotaFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
+    private IDisposable? _subscription;
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized()
+    {
+        _subscription = QuotasService.Query.State
+            .Subscribe(_ => InvokeAsync(StateHasChanged));
+
+        QuotasService.Query
+            .SetArgs(_filters);
+    }
+
+    private Task UpdateStatusAsync((QuotaScheme Quota, QuotaStatus Status) update)
+    {
+        QuotasService.StatusUpdateMutation.Execute(new QuotaStatusUpdateScheme
+        {
+            Id = update.Quota.Id,
+            Status = update.Status
+        });
+
+        return Task.CompletedTask;
+    }
+}

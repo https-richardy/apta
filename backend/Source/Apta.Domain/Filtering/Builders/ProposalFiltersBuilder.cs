@@ -3,6 +3,14 @@ namespace Apta.Domain.Filtering.Builders;
 public sealed class ProposalFiltersBuilder :
     FiltersBuilderBase<ProposalFilters, ProposalFiltersBuilder>
 {
+    public ProposalFiltersBuilder WithIdentifiers(IReadOnlyCollection<string> identifiers)
+    {
+        if (identifiers.Count > 0)
+            _filters.Identifiers = [.. identifiers.Where(identifier => !string.IsNullOrWhiteSpace(identifier)).Select(identifier => identifier.Trim())];
+
+        return this;
+    }
+
     public ProposalFiltersBuilder WithCustomerId(string? customerId)
     {
         if (!string.IsNullOrWhiteSpace(customerId))

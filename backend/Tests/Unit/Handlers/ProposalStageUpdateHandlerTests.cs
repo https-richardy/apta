@@ -63,6 +63,7 @@ public sealed class ProposalStageUpdateHandlerTests
         _repository.Setup(repository => repository.UpdateAsync(proposal, It.IsAny<CancellationToken>()))
             .ReturnsAsync(proposal);
 
+
         _mapper.Setup(mapper => mapper.Map<ProposalScheme>(proposal))
             .Returns(scheme);
 

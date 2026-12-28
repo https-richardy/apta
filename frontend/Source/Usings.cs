@@ -33,6 +33,7 @@ global using Apta.WebUI.Transport.Authentication;
 global using Apta.WebUI.Transport.Customers;
 global using Apta.WebUI.Transport.Offers;
 global using Apta.WebUI.Transport.Proposals;
+global using Apta.WebUI.Transport.Quotas;
 global using Apta.WebUI.Transport.Simulations;
 global using Apta.WebUI.Interceptors;
 global using Apta.WebUI.Services;

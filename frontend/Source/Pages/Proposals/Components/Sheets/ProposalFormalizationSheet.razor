@@ -1,0 +1,29 @@
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Style="padding: 24px; width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+        <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">Formalizar proposta</FluentLabel>
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Informe o grupo e o número da cota atribuídos pela administradora. A cota nasce na carteira do escritório, ligada a esta proposta.</FluentLabel>
+    </FluentStack>
+
+    <ProposalFormalizationForm Model="_model" OnValidSubmit="SubmitAsync" OnCancel="CancelAsync" />
+</FluentStack>
+
+@code {
+    private QuotaCreationScheme _model = new();
+
+    [CascadingParameter]
+    public IDialogInstance Instance { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        if (Instance.Options.Data is QuotaCreationScheme model)
+        {
+            _model = model;
+        }
+    }
+
+    private async Task SubmitAsync() =>
+        await Instance.CloseAsync(DialogResult.Ok(_model));
+
+    private async Task CancelAsync() =>
+        await Instance.CancelAsync();
+}

@@ -4,6 +4,7 @@ public sealed class ProposalPageTests : BunitContext
 {
     private readonly Fixture _fixture = new();
     private readonly Mock<IProposalsClient> _client = new();
+    private readonly Mock<IQuotasClient> _quotasClient = new();
 
     public ProposalPageTests()
     {
@@ -18,7 +19,9 @@ public sealed class ProposalPageTests : BunitContext
         });
 
         Services.AddSingleton(_client.Object);
+        Services.AddSingleton(_quotasClient.Object);
         Services.AddScoped<ProposalsService>();
+        Services.AddScoped<QuotasService>();
     }
 
     [Fact(DisplayName = "[component] - when rendered, the loaded proposals are shown through the content")]

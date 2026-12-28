@@ -15,7 +15,7 @@
 
             @foreach (var proposal in Proposals.Where(proposal => proposal.Stage == stage))
             {
-                <ProposalCard Proposal="proposal" OnStageUpdate="OnStageUpdate" />
+                <ProposalCard Proposal="proposal" OnStageUpdate="OnStageUpdate" OnOpen="OnOpen" />
             }
 
             @if (!Proposals.Any(proposal => proposal.Stage == stage))
@@ -35,4 +35,7 @@
 
     [Parameter]
     public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+
+    [Parameter]
+    public EventCallback<ProposalScheme> OnOpen { get; set; }
 }

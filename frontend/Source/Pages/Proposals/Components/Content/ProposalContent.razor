@@ -9,10 +9,10 @@
     {
         <FluentTabs @bind-ActiveTabId="_view" Width="100%">
             <FluentTab Id="list" Header="Lista" IconStart="@(new Size20.TextBulletListLtr())">
-                <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+                <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" OnOpen="OnOpen" />
             </FluentTab>
             <FluentTab Id="kanban" Header="Kanban" IconStart="@(new Size20.GridKanban())">
-                <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+                <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" OnOpen="OnOpen" />
             </FluentTab>
         </FluentTabs>
     }
@@ -32,6 +32,9 @@
 
     [Parameter]
     public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+
+    [Parameter]
+    public EventCallback<ProposalScheme> OnOpen { get; set; }
 
     protected override void OnParametersSet()
     {
