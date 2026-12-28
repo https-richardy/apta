@@ -1,9 +1,4 @@
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
-    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-        <FluentButton Appearance="@(_kanban ? ButtonAppearance.Default : ButtonAppearance.Primary)" OnClick="@(() => _kanban = false)">Lista</FluentButton>
-        <FluentButton Appearance="@(_kanban ? ButtonAppearance.Primary : ButtonAppearance.Default)" OnClick="@(() => _kanban = true)">Kanban</FluentButton>
-    </FluentStack>
-
     @switch (State)
     {
         case { HasError: true }:
@@ -12,12 +7,15 @@
             </FluentMessageBar>
             break;
 
-        case { CurrentData: { } proposals } when _kanban:
-            <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
-            break;
-
         case { CurrentData: { } proposals }:
-            <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+            <FluentTabs @bind-ActiveTabId="_view" Width="100%">
+                <FluentTab Id="list" Header="Lista" IconStart="@(new Size20.TextBulletListLtr())">
+                    <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+                </FluentTab>
+                <FluentTab Id="kanban" Header="Kanban" IconStart="@(new Size20.GridKanban())">
+                    <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
+                </FluentTab>
+            </FluentTabs>
             break;
 
         default:
@@ -27,7 +25,7 @@
 </FluentStack>
 
 @code {
-    private bool _kanban;
+    private string _view = "list";
 
     [Parameter]
     public QueryState<Pagination<ProposalScheme>> State { get; set; } = default!;

@@ -52,8 +52,8 @@ public sealed class ProposalContentTests : BunitContext
         Assert.Contains("Kanban", content.Markup);
     }
 
-    [Fact(DisplayName = "[component] - when kanban is selected, the same proposals are rendered as stage columns")]
-    public void When_KanbanSelected_Then_SameProposalsAreRenderedAsStageColumns()
+    [Fact(DisplayName = "[component] - when the content carries proposals, the kanban view receives the same proposals as stage columns")]
+    public void When_StateHasData_Then_KanbanViewReceivesTheSameProposals()
     {
         /* arrange: a successful query state carrying a page of proposals */
         var proposals = _fixture.Build<ProposalScheme>()
@@ -67,15 +67,12 @@ public sealed class ProposalContentTests : BunitContext
             .Create();
 
         var state = QueryState<Pagination<ProposalScheme>>.CreateSuccess(page, page);
+
+        /* act: render the content with the successful state */
         var content = Render<ProposalContent>(parameters => parameters
             .Add(component => component.State, state));
 
-        /* act: switch to the kanban visualization */
-        content.FindAll("fluent-button")
-            .First(button => button.TextContent.Contains("Kanban"))
-            .Click();
-
-        /* assert: the kanban received the same proposals from the page */
+        /* assert: the kanban received the same proposals and shows the stage columns */
         var kanban = content.FindComponent<ProposalsKanban>();
 
         Assert.Equal(proposals.Count, kanban.Instance.Proposals.Count);
