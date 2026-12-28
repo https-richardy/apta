@@ -85,4 +85,18 @@ public sealed class ConceptsTests
         Assert.Equal(proposal.Stage, result.Stage);
         Assert.Contains("\"Negotiation\"", content);
     }
+
+    [Fact(DisplayName = "when quota status values are listed, the four life cycle statuses are exposed in order")]
+    public void When_QuotaStatusValues_AreListed_Then_FourStatusesAreExposed()
+    {
+        /* arrange: list the quota status values */
+        var values = Enum.GetValues<QuotaStatus>();
+
+        /* act: collect the value names */
+        var names = values.Select(value => value.ToString()).ToArray();
+
+        /* assert: verify the life cycle statuses */
+        Assert.Equal(4, values.Length);
+        Assert.Equal(["AwaitingContemplation", "Contemplated", "CreditUsed", "Closed"], names);
+    }
 }

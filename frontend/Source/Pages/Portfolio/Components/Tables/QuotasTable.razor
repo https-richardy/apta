@@ -1,0 +1,21 @@
+<FluentDataGrid Items="@Quotas.AsQueryable()" TGridItem="QuotaScheme" GridTemplateColumns="1fr 1fr auto auto 1fr 1fr 1fr" Style="width: 100%;">
+    <PropertyColumn Property="@(quota => quota.CustomerName)" Title="Cliente" Sortable="true" />
+    <PropertyColumn Property="@(quota => quota.AdministratorName)" Title="Administradora" />
+    <PropertyColumn Property="@(quota => quota.Group)" Title="Grupo" />
+    <PropertyColumn Property="@(quota => quota.Number)" Title="Cota" />
+    <PropertyColumn Property="@(quota => quota.Asset.ToDisplayName())" Title="Tipo de bem" />
+
+    <TemplateColumn Title="Carta">@context.CreditAmount.ToString("C2")</TemplateColumn>
+
+    <TemplateColumn Title="Status">
+        <QuotaStatusSelect Value="@context.Status" OnChange="@(status => OnStatusUpdate.InvokeAsync((context, status)))" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<QuotaScheme> Quotas { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<(QuotaScheme Quota, QuotaStatus Status)> OnStatusUpdate { get; set; }
+}

@@ -1,0 +1,41 @@
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+    @if (State is { HasError: true } && _quotas is null)
+    {
+        <FluentMessageBar Intent="MessageBarIntent.Error">
+            Não foi possível carregar as cotas da carteira, se o problema persistir, contate o suporte técnico.
+        </FluentMessageBar>
+    }
+    else if (_quotas is { } quotas && quotas.Items.Count > 0)
+    {
+        <QuotasTable Quotas="quotas.Items" OnStatusUpdate="OnStatusUpdate" />
+    }
+    else if (_quotas is not null)
+    {
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" Style="padding: 32px 12px;">
+            <FluentIcon Value="@(new Size20.Wallet())" Color="Color.Default" />
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma cota na carteira ainda. Formalize uma proposta para a primeira cota nascer aqui.</FluentLabel>
+        </FluentStack>
+    }
+    else
+    {
+        <QuotasSkeleton />
+    }
+</FluentStack>
+
+@code {
+    private Pagination<QuotaScheme>? _quotas;
+
+    [Parameter]
+    public QueryState<Pagination<QuotaScheme>> State { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<(QuotaScheme Quota, QuotaStatus Status)> OnStatusUpdate { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (State.CurrentData is not null)
+        {
+            _quotas = State.CurrentData;
+        }
+    }
+}

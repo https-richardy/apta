@@ -12,6 +12,7 @@ global using Apta.Application.Transport.Administrators;
 global using Apta.Application.Transport.Customers;
 global using Apta.Application.Transport.Offers;
 global using Apta.Application.Transport.Proposals;
+global using Apta.Application.Transport.Quotas;
 global using Apta.Application.Transport.Simulations;
 
 global using Dispattchr.Contracts;

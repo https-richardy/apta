@@ -1,0 +1,57 @@
+namespace Apta.WebUI.Services;
+
+public sealed class QuotasService
+{
+    public IQuery<QuotaFiltersParameters, Pagination<QuotaScheme>> Query { get; private set; }
+    public IMutation<QuotaStatusUpdateScheme, QuotaScheme> StatusUpdateMutation { get; private set; }
+
+    public QuotasService(IQueryClient queryClient, IQuotasClient quotasClient)
+    {
+        Query = queryClient.CreateQuery(new QueryOptions<QuotaFiltersParameters, Pagination<QuotaScheme>>
+        {
+            KeyFactory = filters => QueryKey.From("quotas", filters),
+            Fetcher = async (filters, cancellation) =>
+            {
+                var result = await quotasClient.GetQuotasAsync(filters, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível carregar as cotas da carteira");
+                }
+
+                return result.Data;
+            }
+        });
+
+        StatusUpdateMutation = queryClient.CreateMutation(new MutationOptions<QuotaStatusUpdateScheme, QuotaScheme>
+        {
+            OnSettled = () => Query.Refetch(),
+            OnMutate = scheme =>
+            {
+                var snapshot = Query.CurrentState.CurrentData;
+                if (snapshot is null)
+                {
+                    return;
+                }
+
+                var optimistic = snapshot with
+                {
+                    Items = [.. snapshot.Items.Select(quota => quota.Id == scheme.Id
+                        ? quota with { Status = scheme.Status }
+                        : quota)]
+                };
+
+                Query.SetData(optimistic);
+            },
+            Mutator = async (scheme, cancellation) =>
+            {
+                var result = await quotasClient.UpdateQuotaStatusAsync(scheme, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível atualizar o status da cota");
+                }
+
+                return result.Data;
+            }
+        });
+    }
+}

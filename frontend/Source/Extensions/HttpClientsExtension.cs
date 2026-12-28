@@ -43,6 +43,12 @@ internal static class HttpClientsExtension
             client.Timeout = TimeSpan.Parse(settings.Gateway.Timeout);
         });
 
+        var quotasClient = services.AddHttpClient<IQuotasClient, QuotasClient>(client =>
+        {
+            client.BaseAddress = new Uri(settings.Gateway.Address);
+            client.Timeout = TimeSpan.Parse(settings.Gateway.Timeout);
+        });
+
         authenticationClient.AddHttpMessageHandler<HttpErrorInterceptor>();
         authenticationClient.AddHttpMessageHandler<AuthenticationInterceptor>();
 
@@ -60,5 +66,8 @@ internal static class HttpClientsExtension
 
         proposalsClient.AddHttpMessageHandler<HttpErrorInterceptor>();
         proposalsClient.AddHttpMessageHandler<AuthenticationInterceptor>();
+
+        quotasClient.AddHttpMessageHandler<HttpErrorInterceptor>();
+        quotasClient.AddHttpMessageHandler<AuthenticationInterceptor>();
     }
 }

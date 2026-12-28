@@ -1,0 +1,9 @@
+<FluentSelect TOption="QuotaStatus" TValue="QuotaStatus" Items="@(Enum.GetValues<QuotaStatus>())" OptionText="@(status => status.ToDisplayName())" OptionValue="@(status => status)" Value="@Value" ValueChanged="OnChange" Style="width: 100%;" />
+
+@code {
+    [Parameter]
+    public QuotaStatus Value { get; set; }
+
+    [Parameter]
+    public EventCallback<QuotaStatus> OnChange { get; set; }
+}

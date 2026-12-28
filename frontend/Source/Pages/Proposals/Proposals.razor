@@ -3,6 +3,7 @@
 
 @implements IDisposable
 @inject ProposalsService ProposalsService
+@inject IDialogService DialogService
 
 <PageTitle>Propostas | Apta™</PageTitle>
 
@@ -10,7 +11,7 @@
     <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <Presentation Title="Propostas" Description="Acompanhe as propostas pela esteira de estágios, em lista ou kanban, com os termos cotados congelados no ato da proposta." />
-            <ProposalContent State="ProposalsService.Query.CurrentState" OnStageUpdate="UpdateStageAsync" />
+            <ProposalContent State="ProposalsService.Query.CurrentState" OnStageUpdate="UpdateStageAsync" OnOpen="OpenProposalAsync" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
@@ -30,14 +31,41 @@
             .SetArgs(_filters);
     }
 
-    private Task UpdateStageAsync((ProposalScheme Proposal, Stage Stage) update)
+    private async Task UpdateStageAsync((ProposalScheme Proposal, Stage Stage) update)
     {
+        if (update.Stage == Stage.Formalized)
+        {
+            var sheet = await DialogService.ShowDrawerAsync<ProposalFormalizationSheet>(options =>
+            {
+                options.Data = new ProposalStageUpdateScheme { Id = update.Proposal.Id, Stage = Stage.Formalized };
+                options.Alignment = DialogAlignment.End;
+                options.Width = "560px";
+            });
+
+            if (sheet.Cancelled || sheet.GetValue<ProposalStageUpdateScheme>() is not { } formalization)
+            {
+                ProposalsService.Query.Refetch();
+                return;
+            }
+
+            ProposalsService.StageUpdateMutation.Execute(formalization);
+            return;
+        }
+
         ProposalsService.StageUpdateMutation.Execute(new ProposalStageUpdateScheme
         {
             Id = update.Proposal.Id,
             Stage = update.Stage
         });
+    }
 
-        return Task.CompletedTask;
+    private async Task OpenProposalAsync(ProposalScheme proposal)
+    {
+        await DialogService.ShowDrawerAsync<ProposalDetailsSheet>(options =>
+        {
+            options.Data = proposal;
+            options.Alignment = DialogAlignment.End;
+            options.Width = "560px";
+        });
     }
 }

@@ -30,6 +30,7 @@
             </FluentStack>
         </FluentStack>
         <StageSelect Value="@Proposal.Stage" OnChange="@(selected => OnStageUpdate.InvokeAsync((Proposal, selected)))" />
+        <FluentButton Appearance="ButtonAppearance.Transparent" IconStart="@(new Size20.Eye())" OnClick="@(() => OnOpen.InvokeAsync(Proposal))">Ver detalhes</FluentButton>
     </FluentStack>
 </FluentCard>
 
@@ -39,4 +40,7 @@
 
     [Parameter]
     public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+
+    [Parameter]
+    public EventCallback<ProposalScheme> OnOpen { get; set; }
 }

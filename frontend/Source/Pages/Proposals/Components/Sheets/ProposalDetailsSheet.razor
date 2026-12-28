@@ -1,0 +1,78 @@
+@inject QuotasService QuotasService
+@implements IDisposable
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Style="padding: 24px; width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+        <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">@_proposal.CustomerName</FluentLabel>
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@_proposal.AdministratorName · @_proposal.Asset.ToDisplayName() · @_proposal.Stage.ToDisplayName()</FluentLabel>
+    </FluentStack>
+
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+        <FluentLabel Style="font-weight: 700;">Proposta</FluentLabel>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Size20.Wallet())" Color="Color.Default" />
+            <FluentLabel Size="LabelSize.Small">Carta: @_proposal.CreditAmount.ToString("C2") · @_proposal.TermInMonths meses</FluentLabel>
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Size20.CreditCardClock())" Color="Color.Default" />
+            <FluentLabel Size="LabelSize.Small">Parcela: @_proposal.Installment.ToString("C2")</FluentLabel>
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Size20.ReceiptMoney())" Color="Color.Default" />
+            <FluentLabel Size="LabelSize.Small">Custo total: @_proposal.TotalCost.ToString("C2") · Comissão: @_proposal.Commission.ToString("C2")</FluentLabel>
+        </FluentStack>
+
+        @if (!string.IsNullOrWhiteSpace(_proposal.Description))
+        {
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@_proposal.Description</FluentLabel>
+        }
+    </FluentStack>
+
+    <FluentDivider Style="opacity: 0.35;" />
+
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+        <FluentLabel Style="font-weight: 700;">Cota</FluentLabel>
+
+        @if (Quota is { } quota)
+        {
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                <FluentIcon Value="@quota.Status.ToIcon()" Color="Color.Custom" CustomColor="@quota.Status.ToAccentColor()" />
+                <FluentLabel Size="LabelSize.Small">Grupo @quota.Group · Cota @quota.Number</FluentLabel>
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@quota.Status.ToDisplayName()</FluentBadge>
+            </FluentStack>
+        }
+        else
+        {
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Esta proposta ainda não foi formalizada, então não tem cota na carteira.</FluentLabel>
+        }
+    </FluentStack>
+</FluentStack>
+
+@code {
+    private ProposalScheme _proposal = new();
+    private IDisposable? _subscription;
+
+    private QuotaScheme? Quota =>
+        QuotasService.Query.CurrentState.CurrentData?.Items.FirstOrDefault(quota => quota.ProposalId == _proposal.Id);
+
+    [CascadingParameter]
+    public IDialogInstance Instance { get; set; } = default!;
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized()
+    {
+        if (Instance.Options.Data is ProposalScheme proposal)
+        {
+            _proposal = proposal;
+        }
+
+        _subscription = QuotasService.Query.State
+            .Subscribe(_ => InvokeAsync(StateHasChanged));
+
+        QuotasService.Query.SetArgs(new QuotaFiltersParameters { ProposalId = _proposal.Id, Page = 1, PageSize = 10 });
+    }
+}

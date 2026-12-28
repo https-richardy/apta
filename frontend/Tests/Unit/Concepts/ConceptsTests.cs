@@ -101,4 +101,18 @@ public sealed class ConceptsTests
         /* assert: verify the portuguese help text */
         Assert.Equal(expected, description);
     }
+
+    [Theory(DisplayName = "when quota statuses are displayed, the portuguese quota status display name is returned")]
+    [InlineData(QuotaStatus.AwaitingContemplation, "Aguardando contemplação")]
+    [InlineData(QuotaStatus.Contemplated, "Contemplada")]
+    [InlineData(QuotaStatus.CreditUsed, "Carta utilizada")]
+    [InlineData(QuotaStatus.Closed, "Encerrada")]
+    public void When_ToDisplayName_IsCalled_WithQuotaStatus_Then_PortugueseDisplayNameIsReturned(QuotaStatus status, string expected)
+    {
+        /* act: display the quota status */
+        var displayName = status.ToDisplayName();
+
+        /* assert: verify the portuguese display name */
+        Assert.Equal(expected, displayName);
+    }
 }
