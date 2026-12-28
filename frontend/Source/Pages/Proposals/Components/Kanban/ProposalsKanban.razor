@@ -1,0 +1,41 @@
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Top" Style="width: 100%; overflow-x: auto; padding-bottom: 8px;">
+    @foreach (var stage in Enum.GetValues<Stage>())
+    {
+        <FluentCard Style="flex: 0 0 260px; max-width: 260px;">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                    <FluentLabel Style="font-weight: 700;">@stage.ToDisplayName()</FluentLabel>
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@Proposals.Count(proposal => proposal.Stage == stage)</FluentBadge>
+                </FluentStack>
+                <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">@stage.ToDescription()</FluentLabel>
+
+                @foreach (var proposal in Proposals.Where(proposal => proposal.Stage == stage))
+                {
+                    <FluentCard Style="width: 100%;">
+                        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+                            <FluentLabel Style="font-weight: 700;">@proposal.CustomerName</FluentLabel>
+                            <FluentLabel Size="LabelSize.Small">@proposal.AdministratorName · @proposal.Asset.ToDisplayName()</FluentLabel>
+                            <FluentLabel Size="LabelSize.Small">Carta: @proposal.CreditAmount.ToString("C2") em @proposal.TermInMonths meses</FluentLabel>
+                            <FluentLabel Size="LabelSize.Small">Parcela: @proposal.Installment.ToString("C2")</FluentLabel>
+                            <FluentLabel Size="LabelSize.Small">Comissão: @proposal.Commission.ToString("C2")</FluentLabel>
+                            <StageSelect Value="@proposal.Stage" OnChange="@(selected => OnMove.InvokeAsync((proposal, selected)))" />
+                        </FluentStack>
+                    </FluentCard>
+                }
+
+                @if (!Proposals.Any(proposal => proposal.Stage == stage))
+                {
+                    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma proposta neste estágio.</FluentLabel>
+                }
+            </FluentStack>
+        </FluentCard>
+    }
+</FluentStack>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<ProposalScheme> Proposals { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnMove { get; set; }
+}
