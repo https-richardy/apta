@@ -33,11 +33,12 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
                 var persistedQuota = await repository.InsertAsync(new Quota
                 {
                     ProposalId = proposal.Id,
-                    Proposal = proposal,
                     Group = parameters.Group.Trim(),
                     Number = parameters.Number.Trim(),
                     Status = QuotaStatus.AwaitingContemplation
                 }, cancellation: cancellationToken);
+
+                persistedQuota.Proposal = proposal;
 
                 return mapper.Map<QuotaScheme>(persistedQuota);
             }
