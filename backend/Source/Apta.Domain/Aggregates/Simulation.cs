@@ -16,5 +16,5 @@ public sealed class Simulation : Aggregate
 
     public DateTime? ExpiresAt { get; set; }
 
-    public IReadOnlyCollection<SimulationOffer> Offers { get; set; } = [];
+    public ICollection<SimulationOffer> Offers { get; set; } = [];
 }
