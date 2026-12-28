@@ -12,15 +12,10 @@ public sealed class ProposalFiltersBuilderTests
             .WithStage(Stage.Analysis)
             .Build();
 
-        /* act: read the built filter values */
-        var customerId = filters.CustomerId;
-        var administratorId = filters.AdministratorId;
-        var stage = filters.Stage;
-
         /* assert: verify every value was kept */
-        Assert.Equal("customer_d3TjZUiCvu32Uq2LiapbNWjKa", customerId);
-        Assert.Equal("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", administratorId);
-        Assert.Equal(Stage.Analysis, stage);
+        Assert.Equal("customer_d3TjZUiCvu32Uq2LiapbNWjKa", filters.CustomerId);
+        Assert.Equal("administrator_d3TjZUiCvu32Uq2LiapbNWjKa", filters.AdministratorId);
+        Assert.Equal(Stage.Analysis, filters.Stage);
     }
 
     [Fact(DisplayName = "when customer, administrator and stage are not provided, filters stay empty")]
@@ -33,14 +28,9 @@ public sealed class ProposalFiltersBuilderTests
             .WithStage(null)
             .Build();
 
-        /* act: read the built filter values */
-        var customerId = filters.CustomerId;
-        var administratorId = filters.AdministratorId;
-        var stage = filters.Stage;
-
         /* assert: verify every value stayed empty */
-        Assert.Null(customerId);
-        Assert.Null(administratorId);
-        Assert.Null(stage);
+        Assert.Null(filters.CustomerId);
+        Assert.Null(filters.AdministratorId);
+        Assert.Null(filters.Stage);
     }
 }
