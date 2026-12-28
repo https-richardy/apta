@@ -17,9 +17,8 @@ public sealed class ProposalsControllerTests
         _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<ProposalScheme>>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ProposalScheme>.Success(scheme));
 
-        var controller = new ProposalsController(_dispatcher.Object);
-
         /* act: invoke the create endpoint */
+        var controller = new ProposalsController(_dispatcher.Object);
         var response = await controller.CreateProposalAsync(request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 201 Created carrying the proposal */
@@ -38,9 +37,8 @@ public sealed class ProposalsControllerTests
         _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<ProposalScheme>>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ProposalScheme>.Failure(ProposalErrors.CreditAmountOutsideOfferRange));
 
-        var controller = new ProposalsController(_dispatcher.Object);
-
         /* act: invoke the create endpoint */
+        var controller = new ProposalsController(_dispatcher.Object);
         var response = await controller.CreateProposalAsync(request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 422 Unprocessable Entity carrying the error */
@@ -62,9 +60,8 @@ public sealed class ProposalsControllerTests
         _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<ProposalScheme>>>(dispatchable => ((ProposalMoveScheme)dispatchable).Id == id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ProposalScheme>.Failure(ProposalErrors.DoesNotExist));
 
-        var controller = new ProposalsController(_dispatcher.Object);
-
         /* act: invoke the move endpoint */
+        var controller = new ProposalsController(_dispatcher.Object);
         var response = await controller.MoveProposalAsync(id, request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 404 Not Found carrying the error */
@@ -84,9 +81,8 @@ public sealed class ProposalsControllerTests
         _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<Pagination<ProposalScheme>>>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<Pagination<ProposalScheme>>.Success(page));
 
-        var controller = new ProposalsController(_dispatcher.Object);
-
         /* act: invoke the filter endpoint */
+        var controller = new ProposalsController(_dispatcher.Object);
         var response = await controller.FilterProposalsAsync(request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 200 OK carrying the page */
