@@ -9,6 +9,7 @@ internal static class ServicesExtension
         services.AddScoped<CustomersService>();
         services.AddScoped<OffersService>();
         services.AddScoped<SimulationsService>();
+        services.AddScoped<ProposalsService>();
         services.AddScoped<AuthenticationService>();
     }
 }

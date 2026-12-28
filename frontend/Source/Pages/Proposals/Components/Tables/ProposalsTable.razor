@@ -1,0 +1,22 @@
+<FluentDataGrid Items="@Proposals.AsQueryable()" TGridItem="ProposalScheme" GridTemplateColumns="1fr 1fr 1fr 1fr 1fr auto 1fr 1fr" Style="width: 100%;">
+    <PropertyColumn Property="@(proposal => proposal.CustomerName)" Title="Cliente" Sortable="true" />
+    <PropertyColumn Property="@(proposal => proposal.AdministratorName)" Title="Administradora" />
+    <PropertyColumn Property="@(proposal => proposal.Asset.ToDisplayName())" Title="Tipo de bem" />
+
+    <TemplateColumn Title="Carta">@context.CreditAmount.ToString("C2")</TemplateColumn>
+    <TemplateColumn Title="Parcela">@context.Installment.ToString("C2")</TemplateColumn>
+    <PropertyColumn Property="@(proposal => proposal.TermInMonths)" Title="Prazo (meses)" />
+    <TemplateColumn Title="Comissão">@context.Commission.ToString("C2")</TemplateColumn>
+
+    <TemplateColumn Title="Estágio">
+        <StageSelect Value="@context.Stage" OnChange="@(stage => OnStageUpdate.InvokeAsync((context, stage)))" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<ProposalScheme> Proposals { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+}

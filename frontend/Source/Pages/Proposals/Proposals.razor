@@ -1,0 +1,43 @@
+@page "/proposals"
+@attribute [Authorize]
+
+@implements IDisposable
+@inject ProposalsService ProposalsService
+
+<PageTitle>Propostas | Apta™</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" Style="width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
+            <Presentation Title="Propostas" Description="Acompanhe as propostas pela esteira de estágios, em lista ou kanban, com os termos cotados congelados no ato da proposta." />
+            <ProposalContent State="ProposalsService.Query.CurrentState" OnStageUpdate="UpdateStageAsync" />
+        </FluentStack>
+    </FluentStack>
+</FluentStack>
+
+@code {
+    private ProposalFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
+    private IDisposable? _subscription;
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized()
+    {
+        _subscription = ProposalsService.Query.State
+            .Subscribe(_ => InvokeAsync(StateHasChanged));
+
+        ProposalsService.Query
+            .SetArgs(_filters);
+    }
+
+    private Task UpdateStageAsync((ProposalScheme Proposal, Stage Stage) update)
+    {
+        ProposalsService.StageUpdateMutation.Execute(new ProposalStageUpdateScheme
+        {
+            Id = update.Proposal.Id,
+            Stage = update.Stage
+        });
+
+        return Task.CompletedTask;
+    }
+}

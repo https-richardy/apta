@@ -1,0 +1,9 @@
+<FluentSelect TOption="Stage" TValue="Stage" Items="@(Enum.GetValues<Stage>())" OptionText="@(stage => stage.ToDisplayName())" OptionValue="@(stage => stage)" Value="@Value" ValueChanged="OnChange" Style="width: 100%;" />
+
+@code {
+    [Parameter]
+    public Stage Value { get; set; }
+
+    [Parameter]
+    public EventCallback<Stage> OnChange { get; set; }
+}

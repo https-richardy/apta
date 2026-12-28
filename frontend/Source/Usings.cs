@@ -18,6 +18,7 @@ global using Microsoft.AspNetCore.Components.Web;
 global using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 global using Microsoft.AspNetCore.Components.Authorization;
 global using Microsoft.FluentUI.AspNetCore.Components;
+global using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 
 global using Apta.WebUI.Authentication;
 global using Apta.WebUI.Concepts;
@@ -31,6 +32,7 @@ global using Apta.WebUI.Transport.Administrators;
 global using Apta.WebUI.Transport.Authentication;
 global using Apta.WebUI.Transport.Customers;
 global using Apta.WebUI.Transport.Offers;
+global using Apta.WebUI.Transport.Proposals;
 global using Apta.WebUI.Transport.Simulations;
 global using Apta.WebUI.Interceptors;
 global using Apta.WebUI.Services;

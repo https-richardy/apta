@@ -1,0 +1,38 @@
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="14" VerticalAlignment="VerticalAlignment.Top" Style="width: 100%; overflow-x: auto; padding-bottom: 10px;">
+    @foreach (var stage in Enum.GetValues<Stage>())
+    {
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12" Style="flex: 0 0 288px; max-width: 288px;">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="6">
+                <FluentStack Orientation="Orientation.Horizontal" Style="@($"height: 3px; width: 100%; border-radius: 999px; background: {stage.ToAccentColor()};")" />
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                    <FluentIcon Value="@stage.ToIcon()" Color="Color.Custom" CustomColor="@stage.ToAccentColor()" />
+                    <FluentLabel Style="font-weight: 700; font-size: 0.95rem;">@stage.ToDisplayName()</FluentLabel>
+                    <FluentSpacer />
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@Proposals.Count(proposal => proposal.Stage == stage)</FluentBadge>
+                </FluentStack>
+                <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6; line-height: 1.35;">@stage.ToDescription()</FluentLabel>
+            </FluentStack>
+
+            @foreach (var proposal in Proposals.Where(proposal => proposal.Stage == stage))
+            {
+                <ProposalCard Proposal="proposal" OnStageUpdate="OnStageUpdate" />
+            }
+
+            @if (!Proposals.Any(proposal => proposal.Stage == stage))
+            {
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" Style="padding: 16px 12px;">
+                    <FluentIcon Value="@(new Size20.DocumentDismiss())" Color="Color.Default" />
+                    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma proposta neste estágio.</FluentLabel>
+                </FluentStack>
+            }
+        </FluentStack>
+    }
+</FluentStack>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<ProposalScheme> Proposals { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+}
