@@ -10,8 +10,8 @@ public sealed class ProposalCreationValidatorTests
     {
         /* arrange: create a complete proposal creation scheme */
         var scheme = _fixture.Build<ProposalCreationScheme>()
-            .With(proposal => proposal.CustomerId, "customer_abc123")
-            .With(proposal => proposal.OfferId, "offer_abc123")
+            .With(proposal => proposal.CustomerId, "customer_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(proposal => proposal.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(proposal => proposal.CreditAmount, 250000m)
             .Create();
 
@@ -29,7 +29,7 @@ public sealed class ProposalCreationValidatorTests
         /* arrange: create a proposal creation scheme without a customer */
         var scheme = _fixture.Build<ProposalCreationScheme>()
             .With(proposal => proposal.CustomerId, string.Empty)
-            .With(proposal => proposal.OfferId, "offer_abc123")
+            .With(proposal => proposal.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(proposal => proposal.CreditAmount, 250000m)
             .Create();
 

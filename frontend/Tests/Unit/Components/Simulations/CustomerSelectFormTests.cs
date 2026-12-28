@@ -48,8 +48,8 @@ public sealed class CustomerSelectFormTests : BunitContext
     {
         /* arrange: a proposal already carrying the selected customer */
         var model = _fixture.Build<ProposalCreationScheme>()
-            .With(proposal => proposal.CustomerId, "customer_abc123")
-            .With(proposal => proposal.OfferId, "offer_abc123")
+            .With(proposal => proposal.CustomerId, "customer_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(proposal => proposal.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(proposal => proposal.CreditAmount, 250000m)
             .Create();
 
@@ -71,7 +71,7 @@ public sealed class CustomerSelectFormTests : BunitContext
         /* arrange: a proposal without a customer, as an anonymous simulation leaves it */
         var model = _fixture.Build<ProposalCreationScheme>()
             .With(proposal => proposal.CustomerId, string.Empty)
-            .With(proposal => proposal.OfferId, "offer_abc123")
+            .With(proposal => proposal.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(proposal => proposal.CreditAmount, 250000m)
             .Create();
 

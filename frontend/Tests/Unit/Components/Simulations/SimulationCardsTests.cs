@@ -75,8 +75,8 @@ public sealed class SimulationCardsTests : BunitContext
     {
         /* arrange: result with a known offer and a callback capturing the choice */
         var offer = _fixture.Build<SimulationOfferScheme>()
-            .With(simulation => simulation.OfferId, "offer_abc123")
-            .With(simulation => simulation.AdministratorName, "Administradora Alfa")
+            .With(simulation => simulation.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(simulation => simulation.AdministratorName, "EMBRACON")
             .With(simulation => simulation.Bids, Bids.Free)
             .Create();
 
@@ -97,6 +97,6 @@ public sealed class SimulationCardsTests : BunitContext
 
         /* assert: the chosen offer was handed over */
         Assert.NotNull(chosen);
-        Assert.Equal("offer_abc123", chosen.OfferId);
+        Assert.Equal("offer_d3TjZUiCvu32Uq2LiapbNWjKa", chosen.OfferId);
     }
 }

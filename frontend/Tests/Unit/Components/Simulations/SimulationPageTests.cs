@@ -48,14 +48,14 @@ public sealed class SimulationPageTests : BunitContext
     {
         /* arrange: an identified simulation serving one offer and a proposals client accepting the creation */
         var offer = _fixture.Build<SimulationOfferScheme>()
-            .With(simulation => simulation.OfferId, "offer_abc123")
-            .With(simulation => simulation.AdministratorName, "Administradora Alfa")
+            .With(simulation => simulation.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(simulation => simulation.AdministratorName, "EMBRACON")
             .With(simulation => simulation.Bids, Bids.Free)
             .With(simulation => simulation.CreditAmount, 250000m)
             .Create();
 
         var result = _fixture.Build<SimulationResultScheme>()
-            .With(simulation => simulation.CustomerId, "customer_abc123")
+            .With(simulation => simulation.CustomerId, "customer_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(simulation => simulation.CustomerName, "Maria Silva")
             .With(simulation => simulation.Asset, Assets.RealEstate)
             .With(simulation => simulation.CreditAmount, 250000m)
@@ -66,7 +66,7 @@ public sealed class SimulationPageTests : BunitContext
             .ReturnsAsync(Result<SimulationResultScheme>.Success(result));
 
         var proposal = _fixture.Build<ProposalScheme>()
-            .With(created => created.CustomerId, "customer_abc123")
+            .With(created => created.CustomerId, "customer_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(created => created.CustomerName, "Maria Silva")
             .With(created => created.Stage, Stage.Negotiation)
             .Create();
@@ -84,14 +84,14 @@ public sealed class SimulationPageTests : BunitContext
             CreditAmount = 250000m
         });
 
-        component.WaitForAssertion(() => Assert.Contains("Administradora Alfa", component.Markup));
+        component.WaitForAssertion(() => Assert.Contains("EMBRACON", component.Markup));
         component.FindAll("fluent-button")
             .First(button => button.TextContent.Contains("Criar proposta"))
             .Click();
 
         /* assert: the proposal was created associating the identified customer, the chosen offer and the quoted amount */
         component.WaitForAssertion(() => _proposalsClient.Verify(client => client.CreateProposalAsync(It.Is<ProposalCreationScheme>(
-            scheme => scheme.CustomerId == "customer_abc123" && scheme.OfferId == "offer_abc123" && scheme.CreditAmount == 250000m), It.IsAny<CancellationToken>()), Times.Once));
+            scheme => scheme.CustomerId == "customer_d3TjZUiCvu32Uq2LiapbNWjKa" && scheme.OfferId == "offer_d3TjZUiCvu32Uq2LiapbNWjKa" && scheme.CreditAmount == 250000m), It.IsAny<CancellationToken>()), Times.Once));
     }
 
     [Fact(DisplayName = "[component] - when the simulation was anonymous and a card creates the proposal, the customer sheet opens before any proposal exists")]
@@ -99,8 +99,8 @@ public sealed class SimulationPageTests : BunitContext
     {
         /* arrange: an anonymous simulation serving one offer and a base with customers to select from */
         var offer = _fixture.Build<SimulationOfferScheme>()
-            .With(simulation => simulation.OfferId, "offer_abc123")
-            .With(simulation => simulation.AdministratorName, "Administradora Alfa")
+            .With(simulation => simulation.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(simulation => simulation.AdministratorName, "EMBRACON")
             .With(simulation => simulation.Bids, Bids.Free)
             .With(simulation => simulation.CreditAmount, 250000m)
             .Create();
@@ -134,7 +134,7 @@ public sealed class SimulationPageTests : BunitContext
             CreditAmount = 250000m
         });
 
-        component.WaitForAssertion(() => Assert.Contains("Administradora Alfa", component.Markup));
+        component.WaitForAssertion(() => Assert.Contains("EMBRACON", component.Markup));
         component.FindAll("fluent-button")
             .First(button => button.TextContent.Contains("Criar proposta"))
             .Click();
@@ -154,8 +154,8 @@ public sealed class SimulationPageTests : BunitContext
     {
         /* arrange: an anonymous simulation, a base to select from and clients accepting the new customer and the proposal */
         var offer = _fixture.Build<SimulationOfferScheme>()
-            .With(simulation => simulation.OfferId, "offer_abc123")
-            .With(simulation => simulation.AdministratorName, "Administradora Alfa")
+            .With(simulation => simulation.OfferId, "offer_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(simulation => simulation.AdministratorName, "EMBRACON")
             .With(simulation => simulation.Bids, Bids.Free)
             .With(simulation => simulation.CreditAmount, 250000m)
             .Create();
@@ -179,7 +179,7 @@ public sealed class SimulationPageTests : BunitContext
             .ReturnsAsync(Result<Pagination<CustomerScheme>>.Success(page));
 
         var customer = _fixture.Build<CustomerScheme>()
-            .With(created => created.Id, "customer_new123")
+            .With(created => created.Id, "customer_d3TjZUiCvu22Uf2LkapbNWjKa")
             .With(created => created.Name, "João da Silva")
             .Create();
 
@@ -187,7 +187,7 @@ public sealed class SimulationPageTests : BunitContext
             .ReturnsAsync(Result<CustomerScheme>.Success(customer));
 
         var proposal = _fixture.Build<ProposalScheme>()
-            .With(created => created.CustomerId, "customer_new123")
+            .With(created => created.CustomerId, "customer_d3TjZUiCvu22Uf2LkapbNWjKa")
             .With(created => created.CustomerName, "João da Silva")
             .With(created => created.Stage, Stage.Negotiation)
             .Create();
@@ -205,7 +205,7 @@ public sealed class SimulationPageTests : BunitContext
             CreditAmount = 250000m
         });
 
-        component.WaitForAssertion(() => Assert.Contains("Administradora Alfa", component.Markup));
+        component.WaitForAssertion(() => Assert.Contains("EMBRACON", component.Markup));
         component.FindAll("fluent-button")
             .First(button => button.TextContent.Contains("Criar proposta"))
             .Click();
@@ -228,8 +228,8 @@ public sealed class SimulationPageTests : BunitContext
 
         component.WaitForAssertion(() => _proposalsClient.Verify(client => client.CreateProposalAsync(
             It.Is<ProposalCreationScheme>(scheme =>
-                scheme.CustomerId == "customer_new123" &&
-                scheme.OfferId == "offer_abc123" &&
+                scheme.CustomerId == "customer_d3TjZUiCvu22Uf2LkapbNWjKa" &&
+                scheme.OfferId == "offer_d3TjZUiCvu32Uq2LiapbNWjKa" &&
                 scheme.CreditAmount == 250000m), It.IsAny<CancellationToken>()), Times.Once));
     }
 }
