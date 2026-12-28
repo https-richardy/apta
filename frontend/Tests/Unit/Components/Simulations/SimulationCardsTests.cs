@@ -37,8 +37,8 @@ public sealed class SimulationCardsTests : BunitContext
         Assert.Contains("Comissão", component.Markup);
     }
 
-    [Fact(DisplayName = "[component] - when commission ranking is selected, the best commission card comes first")]
-    public void When_CommissionRankingSelected_Then_BestCommissionComesFirst()
+    [Fact(DisplayName = "[component] - the commission tab ranks the offer paying the most commission as the best")]
+    public void When_CommissionTabRendered_Then_BestCommissionIsHighlighted()
     {
         /* arrange: cheaper offer pays less commission than the other */
         var cheaper = _fixture.Build<SimulationOfferScheme>()
@@ -60,15 +60,13 @@ public sealed class SimulationCardsTests : BunitContext
             .With(simulation => simulation.Offers, [cheaper, commission])
             .Create();
 
+        /* act: render the cards with both ranking tabs in place */
         var component = Render<SimulationCards>(parameters => parameters.Add(cards => cards.Result, result));
 
-        /* act: switch to the commission ranking */
-        component.FindAll("fluent-button")
-            .First(button => button.TextContent.Contains("Melhor comissão"))
-            .Click();
+        /* assert: the card highlighted as the best commission is the one paying the most */
+        var cards = component.FindComponents<SimulationOfferCard>();
+        var bestCommission = cards.Single(card => card.Instance.Highlight == "Melhor comissão");
 
-        /* assert: beta is highlighted first */
-        Assert.Contains("Melhor comissão", component.Markup);
-        Assert.True(component.Markup.IndexOf("Administradora Beta", StringComparison.Ordinal) < component.Markup.IndexOf("Administradora Alfa", StringComparison.Ordinal));
+        Assert.Equal("Administradora Beta", bestCommission.Instance.Offer.AdministratorName);
     }
 }
