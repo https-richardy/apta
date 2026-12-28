@@ -82,7 +82,7 @@ public sealed class ConceptsTests
 
         /* assert: verify string name and round trip */
         Assert.NotNull(result);
-        Assert.Contains("\"Negotiation\"", content);
         Assert.Equal(proposal.Stage, result.Stage);
+        Assert.Contains("\"Negotiation\"", content);
     }
 }

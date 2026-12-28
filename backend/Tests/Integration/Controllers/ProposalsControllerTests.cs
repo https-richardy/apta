@@ -18,7 +18,6 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
     {
         /* arrange: persist the administrator, customer and active offer the proposal snapshot comes from */
         var httpClient = factory.HttpClient;
-
         var administrator = _fixture.Build<Administrator>()
             .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(entity => entity.Name, "Embracon")
@@ -83,9 +82,10 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
         /* assert: validate the frozen snapshot born in negotiation */
         Assert.NotNull(result);
         Assert.Equal(customer.Id, result.CustomerId);
+        Assert.Equal(Stage.Negotiation, result.Stage);
+
         Assert.Equal("Maria Silva", result.CustomerName);
         Assert.Equal("Embracon", result.AdministratorName);
-        Assert.Equal(Stage.Negotiation, result.Stage);
 
         /* assert: verify installment composition, total cost and internal commission */
         Assert.Equal(1500m, result.Installment);
@@ -111,6 +111,7 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
 
         Assert.NotNull(page);
         Assert.Single(page.Items);
+
         Assert.Equal(18.5m, page.Items.First().AdministrationFeeRate);
         Assert.Equal(4000m, page.Items.First().Commission);
 
