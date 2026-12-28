@@ -34,4 +34,23 @@ public sealed class SimulationsClient(HttpClient httpClient, INotificationServic
             ? Result<SimulationResultScheme>.Success(result)
             : Result<SimulationResultScheme>.Failure(Error.Unknown);
     }
+
+    public async Task<Result<Pagination<SimulationResultScheme>>> GetSimulationsAsync(SimulationFiltersParameters parameters, CancellationToken cancellation = default)
+    {
+        var queryString = QueryParametersParser.ToQueryString(parameters);
+
+        var response = await _httpClient.GetAsync($"/api/v1/simulations?{queryString}", cancellation);
+        var content = await response.Content.ReadAsStringAsync(cancellation);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<Pagination<SimulationResultScheme>>.Failure(Error.Unknown);
+        }
+
+        var simulations = JsonSerializer.Deserialize<Pagination<SimulationResultScheme>>(content, _serializer);
+
+        return simulations is null
+            ? Result<Pagination<SimulationResultScheme>>.Failure(Error.Unknown)
+            : Result<Pagination<SimulationResultScheme>>.Success(simulations);
+    }
 }

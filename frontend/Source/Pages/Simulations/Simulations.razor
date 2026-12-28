@@ -19,18 +19,30 @@
                     <SimulationContent State="SimulationsService.Query.CurrentState" />
                 </FluentStack>
             </FluentStack>
+            <SimulationHistoryContent State="SimulationsService.HistoryQuery.CurrentState" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
 
 @code {
     private readonly SimulationScheme _model = new();
+    private readonly SimulationFiltersParameters _historyFilters = new();
     private IDisposable? _subscription;
+    private IDisposable? _historySubscription;
 
-    public void Dispose() => _subscription?.Dispose();
+    public void Dispose()
+    {
+        _subscription?.Dispose();
+        _historySubscription?.Dispose();
+    }
 
-    protected override void OnInitialized() =>
+    protected override void OnInitialized()
+    {
         _subscription = SimulationsService.Query.State.Subscribe(_ => InvokeAsync(StateHasChanged));
+        _historySubscription = SimulationsService.HistoryQuery.State.Subscribe(_ => InvokeAsync(StateHasChanged));
+
+        SimulationsService.HistoryQuery.SetArgs(_historyFilters);
+    }
 
     private void Simulate() =>
         SimulationsService.Query.SetArgs(_model with { });

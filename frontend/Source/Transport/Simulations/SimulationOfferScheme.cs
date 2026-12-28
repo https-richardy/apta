@@ -13,6 +13,11 @@ public sealed record SimulationOfferScheme
     public int TermInMonths { get; init; }
 
     public decimal CreditAmount { get; init; }
+    public decimal AdministrationFeeRate { get; init; }
+    public decimal AdvanceAdministrationFeeRate { get; init; }
+    public decimal ReserveFundRate { get; init; }
+    public decimal InsuranceRate { get; init; }
+    public decimal CommissionRate { get; init; }
     public decimal CommonFund { get; init; }
     public decimal AdministrationFee { get; init; }
     public decimal AdvanceAdministrationFee { get; init; }

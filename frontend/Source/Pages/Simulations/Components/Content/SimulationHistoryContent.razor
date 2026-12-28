@@ -1,0 +1,52 @@
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+        <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">Histórico de simulações</FluentLabel>
+        <FluentLabel Size="LabelSize.Small">O que foi cotado fica registrado aqui, com os termos da época. Simulação sem cliente é exploratória e sai do histórico depois de 30 dias.</FluentLabel>
+    </FluentStack>
+
+    @switch (State)
+    {
+        case { HasError: true }:
+            <FluentMessageBar Intent="MessageBarIntent.Error">
+                Não foi possível carregar o histórico de simulações, se o problema persistir, contate o suporte técnico.
+            </FluentMessageBar>
+            break;
+
+        case { CurrentData: { Items.Count: > 0 } history }:
+            <SimulationHistoryTable Simulations="history.Items" OnSelect="Select" />
+            break;
+
+        case { CurrentData: { } }:
+            <FluentMessageBar Intent="MessageBarIntent.Info">
+                Nenhuma simulação registrada ainda. Realize uma simulação para ela aparecer no histórico.
+            </FluentMessageBar>
+            break;
+
+        default:
+            <FluentMessageBar Intent="MessageBarIntent.Info">
+                Carregando o histórico de simulações.
+            </FluentMessageBar>
+            break;
+    }
+
+    @if (_selected is { Offers.Count: > 0 })
+    {
+        <SimulationCards Result="_selected" />
+    }
+    else if (_selected is not null)
+    {
+        <FluentMessageBar Intent="MessageBarIntent.Warning">
+            Nenhuma oferta ativa atendia a esse objetivo na época da simulação.
+        </FluentMessageBar>
+    }
+</FluentStack>
+
+@code {
+    private SimulationResultScheme? _selected;
+
+    [Parameter]
+    public QueryState<Pagination<SimulationResultScheme>> State { get; set; } = default!;
+
+    private void Select(SimulationResultScheme simulation) =>
+        _selected = simulation;
+}

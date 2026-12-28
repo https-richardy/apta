@@ -1,0 +1,22 @@
+<FluentDataGrid Items="@Simulations.AsQueryable()" TGridItem="SimulationResultScheme" GridTemplateColumns="1fr 1fr 1fr 1fr 1fr 1fr auto" Style="width: 100%;">
+    <TemplateColumn Title="Data">@context.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</TemplateColumn>
+    <TemplateColumn Title="Cliente">@(context.CustomerName ?? "Sem cliente")</TemplateColumn>
+    <PropertyColumn Property="@(simulation => simulation.Asset.ToDisplayName())" Title="Tipo de bem" />
+    <TemplateColumn Title="Carta">@context.CreditAmount.ToString("C2")</TemplateColumn>
+    <TemplateColumn Title="Ofertas">@context.Offers.Count</TemplateColumn>
+    <TemplateColumn Title="Melhor parcela">@(context.Offers.Count > 0 ? context.Offers.Min(offer => offer.Installment).ToString("C2") : "—")</TemplateColumn>
+
+    <TemplateColumn Title="Ações">
+        <FluentButton Appearance="ButtonAppearance.Transparent" IconStart="@ViewIcon" Title="Ver ofertas cotadas" OnClick="@(() => OnSelect.InvokeAsync(context))" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    private static readonly Icon ViewIcon = new Size20.Eye();
+
+    [Parameter]
+    public IReadOnlyCollection<SimulationResultScheme> Simulations { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<SimulationResultScheme> OnSelect { get; set; }
+}

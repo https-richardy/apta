@@ -6,4 +6,9 @@ public interface ISimulationsClient
         SimulationScheme parameters,
         CancellationToken cancellation = default
     );
+
+    public Task<Result<Pagination<SimulationResultScheme>>> GetSimulationsAsync(
+        SimulationFiltersParameters parameters,
+        CancellationToken cancellation = default
+    );
 }

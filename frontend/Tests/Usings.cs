@@ -25,6 +25,7 @@ global using Apta.WebUI.Pages.Offers.Components.Forms;
 global using Apta.WebUI.Pages.Simulations.Components.Content;
 global using Apta.WebUI.Pages.Simulations.Components.Cards;
 global using Apta.WebUI.Pages.Simulations.Components.Forms;
+global using Apta.WebUI.Pages.Simulations.Components.Tables;
 global using Apta.WebUI.Utilities;
 global using Apta.WebUI.Clients.Interfaces;
 global using Apta.WebUI.Services;

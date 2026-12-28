@@ -22,15 +22,25 @@ public sealed class SimulationPageTests : BunitContext
         Services.AddScoped<IValidator<SimulationScheme>, SimulationValidator>();
     }
 
-    [Fact(DisplayName = "[component] - when rendered, the simulation form is shown")]
-    public void When_Rendered_Then_SimulationFormIsShown()
+    [Fact(DisplayName = "[component] - when rendered, the simulation form and the empty history are shown")]
+    public void When_Rendered_Then_SimulationFormAndEmptyHistoryAreShown()
     {
-        /* arrange: page renders without any simulation yet */
+        /* arrange: history query returns no recorded simulation yet */
+        _client.Setup(client => client.GetSimulationsAsync(It.IsAny<SimulationFiltersParameters>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<Pagination<SimulationResultScheme>>.Success(new Pagination<SimulationResultScheme>()));
+
         var component = Render<Pages.Simulations.Simulations>();
 
-        /* assert: form fields and empty state are displayed */
+        /* assert: form fields are displayed */
         Assert.Contains("Tipo de bem", component.Markup);
         Assert.Contains("Valor da carta", component.Markup);
         Assert.Contains("Realizar simulação", component.Markup);
+
+        /* assert: history section shows the empty state */
+        component.WaitForAssertion(() =>
+        {
+            Assert.Contains("Histórico de simulações", component.Markup);
+            Assert.Contains("Nenhuma simulação registrada ainda", component.Markup);
+        });
     }
 }
