@@ -1,0 +1,42 @@
+<FluentCard Style="@($"width: 100%; border-inline-start: 4px solid {Proposal.Stage.ToAccentColor()};")">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="10" VerticalAlignment="VerticalAlignment.Center">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" Style="@($"flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; background: {Proposal.Stage.ToAccentColor()}1a;")">
+                <FluentIcon Value="@Proposal.Asset.ToIcon()" Color="Color.Custom" CustomColor="@Proposal.Stage.ToAccentColor()" />
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                <FluentLabel Style="font-weight: 700; line-height: 1.2;">@Proposal.CustomerName</FluentLabel>
+                <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@Proposal.AdministratorName · @Proposal.Asset.ToDisplayName()</FluentLabel>
+            </FluentStack>
+        </FluentStack>
+
+        <FluentDivider Style="opacity: 0.35;" />
+
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="6">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                <FluentIcon Value="@(new Size20.Wallet())" Color="Color.Default" />
+                <FluentLabel Size="LabelSize.Small">@Proposal.CreditAmount.ToString("C2") · @Proposal.TermInMonths meses</FluentLabel>
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                <FluentIcon Value="@(new Size20.CreditCardClock())" Color="Color.Default" />
+                <FluentLabel Size="LabelSize.Small">Parcela: @Proposal.Installment.ToString("C2")</FluentLabel>
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+                <FluentIcon Value="@(new Size20.ReceiptMoney())" Color="Color.Default" />
+                <FluentLabel Size="LabelSize.Small">Comissão: @Proposal.Commission.ToString("C2")</FluentLabel>
+            </FluentStack>
+        </FluentStack>
+        <StageSelect Value="@Proposal.Stage" OnChange="@(selected => OnStageUpdate.InvokeAsync((Proposal, selected)))" />
+    </FluentStack>
+</FluentCard>
+
+@code {
+    [Parameter]
+    public ProposalScheme Proposal { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
+}
