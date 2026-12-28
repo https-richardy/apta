@@ -18,6 +18,7 @@ global using Microsoft.AspNetCore.Components.Web;
 global using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 global using Microsoft.AspNetCore.Components.Authorization;
 global using Microsoft.FluentUI.AspNetCore.Components;
+global using Microsoft.FluentUI.AspNetCore.Components.Icons.Regular;
 
 global using Apta.WebUI.Authentication;
 global using Apta.WebUI.Concepts;
