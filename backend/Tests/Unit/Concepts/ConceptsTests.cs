@@ -54,4 +54,35 @@ public sealed class ConceptsTests
         Assert.Equal(offer.Asset, result.Asset);
         Assert.Equal(offer.Bids, result.Bids);
     }
+
+    [Fact(DisplayName = "when stage values are listed, the seven proposal stages are exposed in pipeline order")]
+    public void When_StageValues_AreListed_Then_SevenStagesAreExposed()
+    {
+        /* arrange: list the stage values */
+        var values = Enum.GetValues<Stage>();
+
+        /* act: collect the value names */
+        var names = values.Select(value => value.ToString()).ToArray();
+
+        /* assert: verify the proposal stages */
+        Assert.Equal(7, values.Length);
+        Assert.Equal(["Negotiation", "Submission", "Analysis", "Approved", "Formalized", "Lost", "Refused"], names);
+    }
+
+    [Fact(DisplayName = "when stage is serialized as json, the stage travels as string")]
+    public void When_Stage_IsSerializedAsJson_Then_StageTravelsAsString()
+    {
+        /* arrange: configure string enum serialization */
+        var serializer = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
+        var proposal = new ProposalScheme { Stage = Stage.Negotiation };
+
+        /* act: serialize and deserialize the proposal scheme */
+        var content = JsonSerializer.Serialize(proposal, serializer);
+        var result = JsonSerializer.Deserialize<ProposalScheme>(content, serializer);
+
+        /* assert: verify string name and round trip */
+        Assert.NotNull(result);
+        Assert.Contains("\"Negotiation\"", content);
+        Assert.Equal(proposal.Stage, result.Stage);
+    }
 }

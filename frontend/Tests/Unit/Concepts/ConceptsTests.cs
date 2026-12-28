@@ -70,4 +70,35 @@ public sealed class ConceptsTests
         /* assert: verify the list is empty */
         Assert.Empty(flags);
     }
+
+    [Theory(DisplayName = "when stages are displayed, the portuguese stage display name is returned")]
+    [InlineData(Stage.Negotiation, "Em negociação")]
+    [InlineData(Stage.Submission, "Digitação")]
+    [InlineData(Stage.Analysis, "Em análise")]
+    [InlineData(Stage.Approved, "Aprovada")]
+    [InlineData(Stage.Formalized, "Formalizada")]
+    [InlineData(Stage.Lost, "Perdida")]
+    [InlineData(Stage.Refused, "Recusada")]
+    public void When_ToDisplayName_IsCalled_WithStage_Then_PortugueseDisplayNameIsReturned(Stage stage, string expected)
+    {
+        /* act: display the proposal stage */
+        var displayName = stage.ToDisplayName();
+
+        /* assert: verify the portuguese display name */
+        Assert.Equal(expected, displayName);
+    }
+
+    [Theory(DisplayName = "when stages are described, the portuguese help text is returned")]
+    [InlineData(Stage.Negotiation, "Proposta em negociação com o cliente.")]
+    [InlineData(Stage.Submission, "Proposta submetida e lançada na administradora.")]
+    [InlineData(Stage.Formalized, "Proposta formalizada, com grupo e cota atribuídos.")]
+    [InlineData(Stage.Refused, "Proposta de adesão recusada pela administradora.")]
+    public void When_ToDescription_IsCalled_WithStage_Then_PortugueseHelpTextIsReturned(Stage stage, string expected)
+    {
+        /* act: describe the proposal stage */
+        var description = stage.ToDescription();
+
+        /* assert: verify the portuguese help text */
+        Assert.Equal(expected, description);
+    }
 }
