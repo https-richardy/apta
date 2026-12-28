@@ -18,7 +18,6 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
     {
         /* arrange: persist the administrator, customer and active offer the proposal snapshot comes from */
         var httpClient = factory.HttpClient;
-
         var administrator = _fixture.Build<Administrator>()
             .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(entity => entity.Name, "Embracon")
