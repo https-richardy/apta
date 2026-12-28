@@ -3,9 +3,10 @@ namespace Apta.WebUI.Services;
 public sealed class ProposalsService
 {
     public IQuery<ProposalFiltersParameters, Pagination<ProposalScheme>> Query { get; private set; }
+    public IMutation<ProposalCreationScheme, ProposalScheme> CreateMutation { get; private set; }
     public IMutation<ProposalStageUpdateScheme, ProposalScheme> StageUpdateMutation { get; private set; }
 
-    public ProposalsService(IQueryClient queryClient, IProposalsClient proposalsClient)
+    public ProposalsService(IQueryClient queryClient, IProposalsClient proposalsClient, INotificationService notification)
     {
         Query = queryClient.CreateQuery(new QueryOptions<ProposalFiltersParameters, Pagination<ProposalScheme>>
         {
@@ -16,6 +17,25 @@ public sealed class ProposalsService
                 if (result.IsFailure || result.Data is null)
                 {
                     throw new InvalidOperationException("não foi possível carregar as propostas");
+                }
+
+                return result.Data;
+            }
+        });
+
+        CreateMutation = queryClient.CreateMutation(new MutationOptions<ProposalCreationScheme, ProposalScheme>
+        {
+            OnSuccess = (_, proposal) =>
+            {
+                Query.Refetch();
+                notification.ShowSuccessToastAsync("Proposta criada", $"A proposta de {proposal.CustomerName} nasceu em Em negociação, com os termos cotados congelados.");
+            },
+            Mutator = async (scheme, cancellation) =>
+            {
+                var result = await proposalsClient.CreateProposalAsync(scheme, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível criar a proposta");
                 }
 
                 return result.Data;

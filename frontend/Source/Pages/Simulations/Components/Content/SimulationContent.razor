@@ -7,7 +7,7 @@
         break;
 
     case { CurrentData: { Offers.Count: > 0 } result }:
-        <SimulationCards Result="result" />
+        <SimulationCards Result="result" OnCreateProposal="OnCreateProposal" />
         break;
 
     case { CurrentData: { } }:
@@ -26,4 +26,7 @@
 @code {
     [Parameter]
     public QueryState<SimulationResultScheme> State { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<SimulationOfferScheme> OnCreateProposal { get; set; }
 }

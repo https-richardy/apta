@@ -78,6 +78,10 @@
                 }
             </FluentStack>
         }
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.End">
+            <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Size20.DocumentCheckmark())" OnClick="@(() => OnCreateProposal.InvokeAsync(Offer))">Criar proposta</FluentButton>
+        </FluentStack>
     </FluentStack>
 </FluentCard>
 
@@ -87,4 +91,7 @@
 
     [Parameter]
     public string? Highlight { get; set; }
+
+    [Parameter]
+    public EventCallback<SimulationOfferScheme> OnCreateProposal { get; set; }
 }

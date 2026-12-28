@@ -1,0 +1,45 @@
+@inject CustomersService CustomersService
+@implements IDisposable
+
+<EditForm Model="Model" OnValidSubmit="OnValidSubmit">
+    <FluentValidationValidator />
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
+            <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Cliente</FluentLabel>
+            <CustomerSelect Customers="@Customers" Value="@Model.CustomerId" OnChange="@(value => Model.CustomerId = value ?? string.Empty)" />
+            <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Cliente da base que vai receber a proposta.</FluentLabel>
+            <FluentValidationMessage For="@(() => Model.CustomerId)" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Criar proposta</FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Default" OnClick="OnCancel">Cancelar</FluentButton>
+        </FluentStack>
+    </FluentStack>
+</EditForm>
+
+@code {
+    private readonly CustomerFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
+    private IDisposable? _subscription;
+
+    private IReadOnlyCollection<CustomerScheme> Customers =>
+        CustomersService.Query.CurrentState.CurrentData?.Items ?? [];
+
+    [Parameter]
+    public ProposalCreationScheme Model { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnValidSubmit { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized()
+    {
+        _subscription = CustomersService.Query.State.Subscribe(_ => InvokeAsync(StateHasChanged));
+
+        CustomersService.Query.SetArgs(_filters);
+    }
+}

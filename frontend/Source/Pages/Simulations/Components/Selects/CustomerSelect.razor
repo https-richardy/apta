@@ -1,0 +1,12 @@
+<FluentSelect TOption="CustomerScheme" TValue="string" Items="@Customers" OptionText="@(customer => customer.Name)" OptionValue="@(customer => customer.Id)" Value="@Value" ValueChanged="OnChange" Placeholder="Selecione o cliente" Style="width: 100%;" />
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<CustomerScheme> Customers { get; set; } = [];
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> OnChange { get; set; }
+}
