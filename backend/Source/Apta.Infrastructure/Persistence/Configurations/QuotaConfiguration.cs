@@ -36,14 +36,18 @@ public sealed class QuotaConfiguration : IEntityTypeConfiguration<Quota>
             .IsRequired()
             .HasDefaultValue(false);
 
-        builder.HasOne<Proposal>()
+        builder.HasOne(quota => quota.Proposal)
             .WithMany()
             .HasForeignKey(quota => quota.ProposalId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(quota => quota.ProposalId)
             .IsUnique();
+
         builder.HasIndex(quota => quota.Status);
         builder.HasIndex(quota => quota.CreatedAt);
+
+        builder.Navigation(quota => quota.Proposal)
+            .AutoInclude();
     }
 }

@@ -3,6 +3,7 @@
 
 @implements IDisposable
 @inject ProposalsService ProposalsService
+@inject QuotasService QuotasService
 @inject IDialogService DialogService
 
 <PageTitle>Propostas | Apta™</PageTitle>
@@ -19,8 +20,13 @@
 @code {
     private ProposalFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
     private IDisposable? _subscription;
+    private IDisposable? _quotaSubscription;
 
-    public void Dispose() => _subscription?.Dispose();
+    public void Dispose()
+    {
+        _subscription?.Dispose();
+        _quotaSubscription?.Dispose();
+    }
 
     protected override void OnInitialized()
     {
@@ -37,18 +43,36 @@
         {
             var sheet = await DialogService.ShowDrawerAsync<ProposalFormalizationSheet>(options =>
             {
-                options.Data = new ProposalStageUpdateScheme { Id = update.Proposal.Id, Stage = Stage.Formalized };
+                options.Data = new QuotaCreationScheme { ProposalId = update.Proposal.Id };
                 options.Alignment = DialogAlignment.End;
                 options.Width = "560px";
             });
 
-            if (sheet.Cancelled || sheet.GetValue<ProposalStageUpdateScheme>() is not { } formalization)
+            if (sheet.Cancelled || sheet.GetValue<QuotaCreationScheme>() is not { } formalization)
             {
                 ProposalsService.Query.Refetch();
                 return;
             }
 
-            ProposalsService.StageUpdateMutation.Execute(formalization);
+            _quotaSubscription?.Dispose();
+            _quotaSubscription = QuotasService.CreateMutation.Settled.Subscribe(state =>
+            {
+                if (state.IsSuccess)
+                {
+                    ProposalsService.StageUpdateMutation.Execute(new ProposalStageUpdateScheme
+                    {
+                        Id = update.Proposal.Id,
+                        Stage = Stage.Formalized
+                    });
+                }
+
+                if (state.IsFailure)
+                {
+                    ProposalsService.Query.Refetch();
+                }
+            });
+
+            QuotasService.CreateMutation.Execute(formalization);
             return;
         }
 

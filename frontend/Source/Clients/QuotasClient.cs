@@ -30,6 +30,30 @@ public sealed class QuotasClient(HttpClient httpClient, INotificationService not
             : Result<Pagination<QuotaScheme>>.Success(quotas);
     }
 
+    public async Task<Result<QuotaScheme>> CreateQuotaAsync(QuotaCreationScheme parameters, CancellationToken cancellation = default)
+    {
+        var response = await _httpClient.PostAsJsonAsync("/api/v1/quotas", parameters, _serializer, cancellation);
+        var content = await response.Content.ReadAsStringAsync(cancellation);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = JsonSerializer.Deserialize<Error>(content, _serializer)!;
+
+            await _notificationService.CloseAllMessageBarsAsync();
+            await _notificationService.ShowErrorToastAsync(error.Code, error.Description);
+
+            return error is not null
+                ? Result<QuotaScheme>.Failure(error)
+                : Result<QuotaScheme>.Failure(Error.Unknown);
+        }
+
+        var quota = JsonSerializer.Deserialize<QuotaScheme>(content, _serializer);
+
+        return quota is not null
+            ? Result<QuotaScheme>.Success(quota)
+            : Result<QuotaScheme>.Failure(Error.Unknown);
+    }
+
     public async Task<Result<QuotaScheme>> UpdateQuotaStatusAsync(QuotaStatusUpdateScheme parameters, CancellationToken cancellation = default)
     {
         var response = await _httpClient.PatchAsJsonAsync($"/api/v1/quotas/{parameters.Id}/status", parameters, _serializer, cancellation);

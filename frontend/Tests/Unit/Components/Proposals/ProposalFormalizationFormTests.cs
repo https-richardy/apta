@@ -8,17 +8,17 @@ public sealed class ProposalFormalizationFormTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddFluentUIComponents();
-        Services.AddScoped<IValidator<ProposalStageUpdateScheme>, ProposalStageUpdateValidator>();
+        Services.AddScoped<IValidator<QuotaCreationScheme>, QuotaCreationValidator>();
     }
 
     [Fact(DisplayName = "[component] - when rendered, group and quota fields with help text are shown")]
     public void When_Rendered_Then_GroupAndQuotaFieldsAreShown()
     {
         /* arrange: create the formalization model */
-        var model = _fixture.Build<ProposalStageUpdateScheme>()
-            .With(proposal => proposal.Stage, Stage.Formalized)
-            .With(proposal => proposal.QuotaGroup, "1234")
-            .With(proposal => proposal.QuotaNumber, "087")
+        var model = _fixture.Build<QuotaCreationScheme>()
+            .With(quota => quota.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(quota => quota.Group, "1234")
+            .With(quota => quota.Number, "087")
             .Create();
 
         /* act: render the form */

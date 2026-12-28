@@ -81,12 +81,22 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
         await factory.Context.Proposals.AddAsync(proposal, TestContext.Current.CancellationToken);
         await factory.Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
-        /* act: formalize the proposal informing group and quota number */
+        /* act: create the quota informing group and quota number, then formalize the proposal */
+        var quotaCreation = _fixture.Build<QuotaCreationScheme>()
+            .With(scheme => scheme.ProposalId, proposal.Id)
+            .With(scheme => scheme.Group, "1234")
+            .With(scheme => scheme.Number, "087")
+            .Create();
+
+        var quotaResponse = await httpClient.PostAsJsonAsync("/api/v1/quotas", quotaCreation, _serializer, TestContext.Current.CancellationToken);
+        var quotaContent = await quotaResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Created, quotaResponse.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(quotaContent));
+
         var formalize = _fixture.Build<ProposalStageUpdateScheme>()
             .With(scheme => scheme.Id, proposal.Id)
             .With(scheme => scheme.Stage, Stage.Formalized)
-            .With(scheme => scheme.QuotaGroup, "1234")
-            .With(scheme => scheme.QuotaNumber, "087")
             .Create();
 
         var formalizeResponse = await httpClient.PatchAsJsonAsync($"/api/v1/proposals/{proposal.Id}/stage", formalize, _serializer, TestContext.Current.CancellationToken);
@@ -124,8 +134,6 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
         var back = _fixture.Build<ProposalStageUpdateScheme>()
             .With(scheme => scheme.Id, proposal.Id)
             .With(scheme => scheme.Stage, Stage.Approved)
-            .With(scheme => scheme.QuotaGroup, string.Empty)
-            .With(scheme => scheme.QuotaNumber, string.Empty)
             .Create();
 
         var backResponse = await httpClient.PatchAsJsonAsync($"/api/v1/proposals/{proposal.Id}/stage", back, _serializer, TestContext.Current.CancellationToken);
@@ -133,6 +141,12 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
 
         Assert.Equal(HttpStatusCode.OK, backResponse.StatusCode);
         Assert.False(string.IsNullOrWhiteSpace(backContent));
+
+        var quotaAgainResponse = await httpClient.PostAsJsonAsync("/api/v1/quotas", quotaCreation, _serializer, TestContext.Current.CancellationToken);
+        var quotaAgainContent = await quotaAgainResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Created, quotaAgainResponse.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(quotaAgainContent));
 
         var againResponse = await httpClient.PatchAsJsonAsync($"/api/v1/proposals/{proposal.Id}/stage", formalize, _serializer, TestContext.Current.CancellationToken);
         var againContent = await againResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
@@ -171,19 +185,19 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
         Assert.Equal(QuotaStatus.Contemplated, updated.Status);
     }
 
-    [Fact(DisplayName = "[e2e] - when a proposal is formalized without group and quota number, 400 is returned")]
-    public async Task When_FormalizeProposal_IsCalled_WithoutGroupAndNumber_Then_400BadRequestIsReturned()
+    [Fact(DisplayName = "[e2e] - when a quota is created without group and quota number, 400 is returned")]
+    public async Task When_CreateQuota_IsCalled_WithoutGroupAndNumber_Then_400BadRequestIsReturned()
     {
-        /* arrange: create a formalization request without group and quota number */
+        /* arrange: create a quota creation request without group and quota number */
         var httpClient = factory.HttpClient;
-        var request = _fixture.Build<ProposalStageUpdateScheme>()
-            .With(scheme => scheme.Stage, Stage.Formalized)
-            .With(scheme => scheme.QuotaGroup, string.Empty)
-            .With(scheme => scheme.QuotaNumber, string.Empty)
+        var request = _fixture.Build<QuotaCreationScheme>()
+            .With(scheme => scheme.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(scheme => scheme.Group, string.Empty)
+            .With(scheme => scheme.Number, string.Empty)
             .Create();
 
-        /* act: send PATCH request to the proposal stage endpoint */
-        var response = await httpClient.PatchAsJsonAsync("/api/v1/proposals/proposal_d3TjZUiCvu32Uq2LiapbNWjKa/stage", request, _serializer, TestContext.Current.CancellationToken);
+        /* act: send POST request to the quotas endpoint */
+        var response = await httpClient.PostAsJsonAsync("/api/v1/quotas", request, _serializer, TestContext.Current.CancellationToken);
         var content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         /* assert: verify the request was rejected by validation */

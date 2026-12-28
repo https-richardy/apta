@@ -1,6 +1,6 @@
 namespace Apta.Application.Handlers.Quotas;
 
-public sealed class QuotaStatusUpdateHandler(IQuotaRepository repository, IProposalRepository proposalRepository, IUnitOfWork unitOfWork, IMapper mapper) :
+public sealed class QuotaStatusUpdateHandler(IQuotaRepository repository, IUnitOfWork unitOfWork, IMapper mapper) :
     IDispatchHandler<QuotaStatusUpdateScheme, Result<QuotaScheme>>
 {
     public async Task<Result<QuotaScheme>> HandleAsync(QuotaStatusUpdateScheme parameters, CancellationToken cancellation = default)
@@ -18,26 +18,13 @@ public sealed class QuotaStatusUpdateHandler(IQuotaRepository repository, IPropo
             return Result<QuotaScheme>.Failure(QuotaErrors.DoesNotExist);
         }
 
-        var proposalFilters = ProposalFilters.AsBuilder()
-            .WithIdentifier(quota.ProposalId)
-            .WithIsDeleted(false)
-            .Build();
-
-        var proposals = await proposalRepository.FilterProposalsAsync(proposalFilters, cancellation);
-        var proposal = proposals.FirstOrDefault();
-
-        if (proposal is null)
-        {
-            return Result<QuotaScheme>.Failure(ProposalErrors.DoesNotExist);
-        }
-
         quota.Status = parameters.Status;
 
         var details = await unitOfWork.TransactionAsync(cancellation, async cancellationToken =>
         {
             var persistedQuota = await repository.UpdateAsync(quota, cancellationToken);
 
-            return mapper.Map<QuotaScheme>((persistedQuota, proposal));
+            return mapper.Map<QuotaScheme>(persistedQuota);
         });
 
         return Result<QuotaScheme>.Success(details);

@@ -1,6 +1,6 @@
 namespace Apta.Application.Handlers.Quotas;
 
-public sealed class FilterQuotasHandler(IQuotaRepository repository, IProposalRepository proposalRepository, IMapper mapper) :
+public sealed class FilterQuotasHandler(IQuotaRepository repository, IMapper mapper) :
     IDispatchHandler<QuotaFiltersParameters, Result<Pagination<QuotaScheme>>>
 {
     public async Task<Result<Pagination<QuotaScheme>>> HandleAsync(QuotaFiltersParameters parameters, CancellationToken cancellation = default)
@@ -20,19 +20,8 @@ public sealed class FilterQuotasHandler(IQuotaRepository repository, IProposalRe
         var quotas = await repository.FilterQuotasAsync(filters, cancellation);
         var total = await repository.CountQuotasAsync(filters, cancellation);
 
-        var proposalFilters = ProposalFilters.AsBuilder()
-            .WithIdentifiers([.. quotas.Select(quota => quota.ProposalId)])
-            .WithPagination(PaginationFilters.From(1, 100))
-            .WithIsDeleted(false)
-            .Build();
-
-        var proposals = await proposalRepository.FilterProposalsAsync(proposalFilters, cancellation);
-        var proposalsById = proposals.ToDictionary(proposal => proposal.Id);
-
         var result = new Pagination<QuotaScheme>()
-            .WithItems([.. quotas
-                .Where(quota => proposalsById.ContainsKey(quota.ProposalId))
-                .Select(quota => mapper.Map<QuotaScheme>((quota, proposalsById[quota.ProposalId])))])
+            .WithItems([.. quotas.Select(quota => mapper.Map<QuotaScheme>(quota))])
             .WithTotal((int)total)
             .WithPageNumber(parameters.Page)
             .WithPageSize(parameters.PageSize);

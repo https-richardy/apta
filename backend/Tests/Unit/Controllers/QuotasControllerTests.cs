@@ -75,4 +75,58 @@ public sealed class QuotasControllerTests
         Assert.Equal(StatusCodes.Status404NotFound, result.StatusCode);
         Assert.Equal(QuotaErrors.DoesNotExist, result.Value);
     }
+
+    [Fact(DisplayName = "when create quota is called and the creation succeeds, 201 Created is returned with the quota")]
+    public async Task When_CreateQuotaAsync_IsCalled_WithSuccessfulCreation_Then_CreatedIsReturned()
+    {
+        /* arrange: create the request body and the dispatched success result */
+        var request = _fixture.Build<QuotaCreationScheme>()
+            .With(quota => quota.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(quota => quota.Group, "1234")
+            .With(quota => quota.Number, "087")
+            .Create();
+
+        var scheme = _fixture.Build<QuotaScheme>()
+            .With(quota => quota.ProposalId, request.ProposalId)
+            .With(quota => quota.Group, "1234")
+            .With(quota => quota.Number, "087")
+            .Create();
+
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<QuotaScheme>>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<QuotaScheme>.Success(scheme));
+
+        /* act: invoke the create endpoint */
+        var controller = new QuotasController(_dispatcher.Object);
+        var response = await controller.CreateQuotaAsync(request, TestContext.Current.CancellationToken);
+
+        /* assert: verify the response is 201 Created carrying the quota */
+        var result = Assert.IsType<ObjectResult>(response);
+
+        Assert.Equal(StatusCodes.Status201Created, result.StatusCode);
+        Assert.Equal(scheme, result.Value);
+    }
+
+    [Fact(DisplayName = "when create quota is called and the proposal does not exist, 404 Not Found is returned with the error")]
+    public async Task When_CreateQuotaAsync_IsCalled_WithUnknownProposal_Then_NotFoundIsReturned()
+    {
+        /* arrange: create the request body and the dispatched failure result */
+        var request = _fixture.Build<QuotaCreationScheme>()
+            .With(quota => quota.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(quota => quota.Group, "1234")
+            .With(quota => quota.Number, "087")
+            .Create();
+
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<QuotaScheme>>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<QuotaScheme>.Failure(ProposalErrors.DoesNotExist));
+
+        /* act: invoke the create endpoint */
+        var controller = new QuotasController(_dispatcher.Object);
+        var response = await controller.CreateQuotaAsync(request, TestContext.Current.CancellationToken);
+
+        /* assert: verify the response is 404 Not Found carrying the error */
+        var result = Assert.IsType<ObjectResult>(response);
+
+        Assert.Equal(StatusCodes.Status404NotFound, result.StatusCode);
+        Assert.Equal(ProposalErrors.DoesNotExist, result.Value);
+    }
 }

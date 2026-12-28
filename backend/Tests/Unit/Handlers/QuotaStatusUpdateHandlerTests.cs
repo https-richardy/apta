@@ -4,7 +4,6 @@ public sealed class QuotaStatusUpdateHandlerTests
 {
     private readonly Fixture _fixture = new();
     private readonly Mock<IQuotaRepository> _repository = new();
-    private readonly Mock<IProposalRepository> _proposalRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMapper> _mapper = new();
 
@@ -19,7 +18,7 @@ public sealed class QuotaStatusUpdateHandlerTests
         _repository.Setup(repository => repository.FilterQuotasAsync(It.IsAny<QuotaFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
-        var handler = new QuotaStatusUpdateHandler(_repository.Object, _proposalRepository.Object, _unitOfWork.Object, _mapper.Object);
+        var handler = new QuotaStatusUpdateHandler(_repository.Object, _unitOfWork.Object, _mapper.Object);
 
         /* act: handle the status update request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -47,6 +46,7 @@ public sealed class QuotaStatusUpdateHandlerTests
 
         var quota = _fixture.Build<Quota>()
             .With(entity => entity.ProposalId, proposal.Id)
+            .With(entity => entity.Proposal, proposal)
             .With(entity => entity.Status, QuotaStatus.AwaitingContemplation)
             .With(entity => entity.IsDeleted, false)
             .Create();
@@ -67,16 +67,14 @@ public sealed class QuotaStatusUpdateHandlerTests
         _repository.Setup(repository => repository.UpdateAsync(quota, It.IsAny<CancellationToken>()))
             .ReturnsAsync(quota);
 
-        _proposalRepository.Setup(repository => repository.FilterProposalsAsync(It.IsAny<ProposalFilters>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([proposal]);
 
-        _mapper.Setup(mapper => mapper.Map<QuotaScheme>(It.IsAny<(Quota, Proposal)>()))
+        _mapper.Setup(mapper => mapper.Map<QuotaScheme>(It.IsAny<Quota>()))
             .Returns(scheme);
 
         _unitOfWork.Setup(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task<QuotaScheme>>>()))
             .Returns((CancellationToken token, Func<CancellationToken, Task<QuotaScheme>> action) => action(token));
 
-        var handler = new QuotaStatusUpdateHandler(_repository.Object, _proposalRepository.Object, _unitOfWork.Object, _mapper.Object);
+        var handler = new QuotaStatusUpdateHandler(_repository.Object, _unitOfWork.Object, _mapper.Object);
 
         /* act: handle the status update request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);

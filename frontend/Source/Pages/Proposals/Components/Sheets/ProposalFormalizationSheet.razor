@@ -8,14 +8,14 @@
 </FluentStack>
 
 @code {
-    private ProposalStageUpdateScheme _model = new() { Stage = Stage.Formalized };
+    private QuotaCreationScheme _model = new();
 
     [CascadingParameter]
     public IDialogInstance Instance { get; set; } = default!;
 
     protected override void OnInitialized()
     {
-        if (Instance.Options.Data is ProposalStageUpdateScheme model)
+        if (Instance.Options.Data is QuotaCreationScheme model)
         {
             _model = model;
         }

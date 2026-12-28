@@ -7,6 +7,11 @@ public interface IQuotasClient
         CancellationToken cancellation = default
     );
 
+    public Task<Result<QuotaScheme>> CreateQuotaAsync(
+        QuotaCreationScheme parameters,
+        CancellationToken cancellation = default
+    );
+
     public Task<Result<QuotaScheme>> UpdateQuotaStatusAsync(
         QuotaStatusUpdateScheme parameters,
         CancellationToken cancellation = default

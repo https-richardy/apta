@@ -3,6 +3,7 @@ namespace Apta.WebUI.Services;
 public sealed class QuotasService
 {
     public IQuery<QuotaFiltersParameters, Pagination<QuotaScheme>> Query { get; private set; }
+    public IMutation<QuotaCreationScheme, QuotaScheme> CreateMutation { get; private set; }
     public IMutation<QuotaStatusUpdateScheme, QuotaScheme> StatusUpdateMutation { get; private set; }
 
     public QuotasService(IQueryClient queryClient, IQuotasClient quotasClient)
@@ -16,6 +17,21 @@ public sealed class QuotasService
                 if (result.IsFailure || result.Data is null)
                 {
                     throw new InvalidOperationException("não foi possível carregar as cotas da carteira");
+                }
+
+                return result.Data;
+            }
+        });
+
+        CreateMutation = queryClient.CreateMutation(new MutationOptions<QuotaCreationScheme, QuotaScheme>
+        {
+            OnSettled = () => Query.Refetch(),
+            Mutator = async (scheme, cancellation) =>
+            {
+                var result = await quotasClient.CreateQuotaAsync(scheme, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível criar a cota");
                 }
 
                 return result.Data;

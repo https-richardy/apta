@@ -4,16 +4,16 @@
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Width="100%">
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Grupo</FluentLabel>
-                <FluentTextInput Value="@Model.QuotaGroup" ValueChanged="@(value => Model.QuotaGroup = value)" Placeholder="1234" Style="width: 100%;" />
+                <FluentTextInput Value="@Model.Group" ValueChanged="@(value => Model.Group = value)" Placeholder="1234" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Grupo atribuído pela administradora na formalização.</FluentLabel>
-                <FluentValidationMessage For="@(() => Model.QuotaGroup)" />
+                <FluentValidationMessage For="@(() => Model.Group)" />
             </FluentStack>
 
             <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
                 <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Cota</FluentLabel>
-                <FluentTextInput Value="@Model.QuotaNumber" ValueChanged="@(value => Model.QuotaNumber = value)" Placeholder="087" Style="width: 100%;" />
+                <FluentTextInput Value="@Model.Number" ValueChanged="@(value => Model.Number = value)" Placeholder="087" Style="width: 100%;" />
                 <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Número da cota do cliente dentro do grupo.</FluentLabel>
-                <FluentValidationMessage For="@(() => Model.QuotaNumber)" />
+                <FluentValidationMessage For="@(() => Model.Number)" />
             </FluentStack>
         </FluentStack>
 
@@ -26,7 +26,7 @@
 
 @code {
     [Parameter]
-    public ProposalStageUpdateScheme Model { get; set; } = new();
+    public QuotaCreationScheme Model { get; set; } = new();
 
     [Parameter]
     public EventCallback OnValidSubmit { get; set; }
