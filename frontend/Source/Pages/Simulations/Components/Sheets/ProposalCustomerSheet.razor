@@ -20,7 +20,6 @@
 
 @code {
     private string _view = "existing";
-    private bool _creating;
 
     private ProposalCreationScheme _model = new();
     private CustomerCreationScheme _customer = new();
@@ -47,26 +46,13 @@
 
     private Task CreateCustomerAsync()
     {
-        _creating = false;
         _subscription?.Dispose();
-
-        _subscription = CustomersService.CreateMutation.State.Subscribe(state =>
+        _subscription = CustomersService.CreateMutation.Settled.Subscribe(state =>
         {
-            if (state.IsRunning)
+            if (state.IsSuccess && state.CurrentData is { } customer)
             {
-                _creating = true;
-            }
-
-            if (_creating && state.IsSuccess && state.CurrentData is { } customer)
-            {
-                _creating = false;
                 _model.CustomerId = customer.Id;
                 _ = InvokeAsync(SubmitAsync);
-            }
-
-            if (_creating && state.IsFailure)
-            {
-                _creating = false;
             }
         });
 
