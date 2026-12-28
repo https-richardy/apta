@@ -45,8 +45,8 @@ public sealed class ProposalPageTests : BunitContext
         var component = Render<Pages.Proposals.Proposals>();
 
         /* assert: once the query settles, the proposals and both visualizations are displayed */
-        component.WaitForAssertion(() =>
-            Assert.Contains("Maria Silva", component.Markup));
+        component.WaitForAssertion(() => Assert.Contains("Maria Silva", component.Markup));
+
         Assert.Contains("Lista", component.Markup);
         Assert.Contains("Kanban", component.Markup);
     }
