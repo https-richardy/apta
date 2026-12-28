@@ -21,4 +21,18 @@ public sealed class SimulationsController(IDispatcher dispatcher) : ControllerBa
                 StatusCode(StatusCodes.Status404NotFound, result.Error),
         };
     }
+
+    [HttpGet]
+    [Authorize]
+    [EndpointDescription("searches recorded simulations based on the provided filters")]
+    public async Task<IActionResult> FilterSimulationsAsync([FromQuery] SimulationFiltersParameters request, CancellationToken cancellation)
+    {
+        var result = await dispatcher.DispatchAsync(request, cancellation);
+
+        return result switch
+        {
+            { IsSuccess: true } when result.Data is not null =>
+                StatusCode(StatusCodes.Status200OK, result.Data),
+        };
+    }
 }

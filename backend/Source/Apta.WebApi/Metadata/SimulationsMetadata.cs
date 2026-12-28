@@ -10,4 +10,9 @@ public static class SimulationsMetadata
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
     public static void SimulateAsync(SimulationScheme request, CancellationToken cancellation) { }
+
+    [ApiConventionNameMatch(ApiConventionNameMatchBehavior.Prefix)]
+    [ProducesResponseType(typeof(Pagination<SimulationResultScheme>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public static void FilterSimulationsAsync(SimulationFiltersParameters request, CancellationToken cancellation) { }
 }

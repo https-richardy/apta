@@ -18,6 +18,7 @@ global using FluentValidation;
 
 global using HttpsRichardy.Mapping;
 global using HttpsRichardy.Internal.Essentials.Contracts;
+global using HttpsRichardy.Internal.Essentials.Contracts.Behaviors;
 global using HttpsRichardy.Internal.Essentials.Extensions;
 global using HttpsRichardy.Internal.Essentials.Filtering;
 global using HttpsRichardy.Internal.Essentials.Patterns;

@@ -26,6 +26,21 @@ public sealed record SimulationOfferScheme
     [Description("the simulated credit letter amount, for example, 250000.00")]
     public decimal CreditAmount { get; init; }
 
+    [Description("the administration fee rate over the credit letter amount, in percent, for example, 18.5")]
+    public decimal AdministrationFeeRate { get; init; }
+
+    [Description("the advance administration fee rate over the credit letter amount, in percent, for example, 2")]
+    public decimal AdvanceAdministrationFeeRate { get; init; }
+
+    [Description("the reserve fund rate over the credit letter amount, in percent, for example, 1")]
+    public decimal ReserveFundRate { get; init; }
+
+    [Description("the credit life insurance rate over the credit letter amount, in percent, for example, 0.5")]
+    public decimal InsuranceRate { get; init; }
+
+    [Description("the commission rate paid to the office over the credit letter amount, in percent, for example, 4")]
+    public decimal CommissionRate { get; init; }
+
     [Description("the monthly common fund amount, the part of the installment that becomes the credit letter, for example, 3125.00")]
     public decimal CommonFund { get; init; }
 

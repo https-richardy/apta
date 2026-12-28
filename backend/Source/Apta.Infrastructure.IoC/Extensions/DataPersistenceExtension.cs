@@ -29,5 +29,6 @@ internal static class DataPersistenceExtension
         services.AddScoped<IAdministratorRepository, AdministratorRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOfferRepository, OfferRepository>();
+        services.AddScoped<ISimulationRepository, SimulationRepository>();
     }
 }

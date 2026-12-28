@@ -1,6 +1,6 @@
 namespace Apta.Application.Handlers.Simulations;
 
-public sealed class SimulationHandler(IOfferRepository offerRepository, IAdministratorRepository administratorRepository, ICustomerRepository customerRepository, IMapper mapper) :
+public sealed class SimulationHandler(IOfferRepository offerRepository, IAdministratorRepository administratorRepository, ICustomerRepository customerRepository, ISimulationRepository simulationRepository, IUnitOfWork unitOfWork, IMapper mapper) :
     IDispatchHandler<SimulationScheme, Result<SimulationResultScheme>>
 {
     public async Task<Result<SimulationResultScheme>> HandleAsync(SimulationScheme parameters, CancellationToken cancellation = default)
@@ -22,6 +22,12 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
             .WithAsset(parameters.Asset)
             .WithCreditAmount(parameters.CreditAmount)
             .WithIsActive(true)
+            .WithIsDeleted(false)
+            .Build();
+
+        var expiredFilters = SimulationFilters.AsBuilder()
+            .WithIsExpired(true)
+            .WithPagination(PaginationFilters.From(1, 1000))
             .WithIsDeleted(false)
             .Build();
 
@@ -49,14 +55,37 @@ public sealed class SimulationHandler(IOfferRepository offerRepository, IAdminis
             .ThenBy(offer => offer.OfferId, StringComparer.Ordinal)
             .ToList();
 
-        var result = new SimulationResultScheme
+        var simulation = new Simulation
         {
             CustomerId = customer?.Id,
             CustomerName = customer?.Name,
             Asset = parameters.Asset,
+            TermInMonths = parameters.TermInMonths,
             CreditAmount = parameters.CreditAmount,
-            Offers = offers
+            MaximumInstallment = parameters.MaximumInstallment,
+            ExpiresAt = customer is null ? DateTime.UtcNow.AddDays(Simulation.AnonymousRetentionInDays) : null,
+            Offers = [.. offers.Select((offer, position) =>
+            {
+                var snapshot = mapper.Map<SimulationOffer>(offer);
+                snapshot.Position = position;
+
+                return snapshot;
+            })]
         };
+
+        var result = await unitOfWork.TransactionAsync(cancellation, async cancellationToken =>
+        {
+            var expired = await simulationRepository.FilterSimulationsAsync(expiredFilters, cancellationToken);
+
+            foreach (var expiredSimulation in expired)
+            {
+                await simulationRepository.DeleteAsync(expiredSimulation, DeletionBehavior.Hard, cancellationToken);
+            }
+
+            var persisted = await simulationRepository.InsertAsync(simulation, cancellation: cancellationToken);
+
+            return mapper.Map<SimulationResultScheme>(persisted);
+        });
 
         return Result<SimulationResultScheme>.Success(result);
     }
