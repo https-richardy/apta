@@ -30,7 +30,7 @@ public sealed class ProposalsClient(HttpClient httpClient, INotificationService 
             : Result<Pagination<ProposalScheme>>.Success(proposals);
     }
 
-    public async Task<Result<ProposalScheme>> MoveProposalAsync(ProposalMoveScheme parameters, CancellationToken cancellation = default)
+    public async Task<Result<ProposalScheme>> UpdateProposalStageAsync(ProposalStageUpdateScheme parameters, CancellationToken cancellation = default)
     {
         var response = await _httpClient.PatchAsJsonAsync($"/api/v1/proposals/{parameters.Id}/stage", parameters, _serializer, cancellation);
         var content = await response.Content.ReadAsStringAsync(cancellation);

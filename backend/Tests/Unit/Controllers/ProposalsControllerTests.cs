@@ -48,21 +48,21 @@ public sealed class ProposalsControllerTests
         Assert.Equal(ProposalErrors.CreditAmountOutsideOfferRange, result.Value);
     }
 
-    [Fact(DisplayName = "when move proposal is called and the proposal does not exist, 404 Not Found is returned with the error")]
-    public async Task When_MoveProposalAsync_IsCalled_WithUnknownProposal_Then_NotFoundIsReturned()
+    [Fact(DisplayName = "when update proposal stage is called and the proposal does not exist, 404 Not Found is returned with the error")]
+    public async Task When_UpdateProposalStageAsync_IsCalled_WithUnknownProposal_Then_NotFoundIsReturned()
     {
         /* arrange: create the route identifier, request body and the dispatched failure result */
         var id = _fixture.Create<string>();
-        var request = _fixture.Build<ProposalMoveScheme>()
+        var request = _fixture.Build<ProposalStageUpdateScheme>()
             .With(proposal => proposal.Stage, Stage.Submission)
             .Create();
 
-        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<ProposalScheme>>>(dispatchable => ((ProposalMoveScheme)dispatchable).Id == id), It.IsAny<CancellationToken>()))
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<ProposalScheme>>>(dispatchable => ((ProposalStageUpdateScheme)dispatchable).Id == id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ProposalScheme>.Failure(ProposalErrors.DoesNotExist));
 
-        /* act: invoke the move endpoint */
+        /* act: invoke the update stage endpoint */
         var controller = new ProposalsController(_dispatcher.Object);
-        var response = await controller.MoveProposalAsync(id, request, TestContext.Current.CancellationToken);
+        var response = await controller.UpdateProposalStageAsync(id, request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 404 Not Found carrying the error */
         var result = Assert.IsType<ObjectResult>(response);

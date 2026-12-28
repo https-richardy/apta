@@ -46,8 +46,8 @@ public sealed class ProposalsController(IDispatcher dispatcher) : ControllerBase
 
     [HttpPatch("{id}/stage")]
     [Authorize]
-    [EndpointDescription("moves a proposal identified by its unique identifier to the provided stage")]
-    public async Task<IActionResult> MoveProposalAsync([FromRoute] string id, [FromBody] ProposalMoveScheme request, CancellationToken cancellation)
+    [EndpointDescription("updates the stage of a proposal identified by its unique identifier to the provided stage")]
+    public async Task<IActionResult> UpdateProposalStageAsync([FromRoute] string id, [FromBody] ProposalStageUpdateScheme request, CancellationToken cancellation)
     {
         var result = await dispatcher.DispatchAsync(request with { Id = id }, cancellation);
 

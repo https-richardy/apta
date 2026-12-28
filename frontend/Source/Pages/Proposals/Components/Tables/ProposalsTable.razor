@@ -9,7 +9,7 @@
     <TemplateColumn Title="Comissão">@context.Commission.ToString("C2")</TemplateColumn>
 
     <TemplateColumn Title="Estágio">
-        <StageSelect Value="@context.Stage" OnChange="@(stage => OnMove.InvokeAsync((context, stage)))" />
+        <StageSelect Value="@context.Stage" OnChange="@(stage => OnStageUpdate.InvokeAsync((context, stage)))" />
     </TemplateColumn>
 </FluentDataGrid>
 
@@ -18,5 +18,5 @@
     public IReadOnlyCollection<ProposalScheme> Proposals { get; set; } = [];
 
     [Parameter]
-    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnMove { get; set; }
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
 }

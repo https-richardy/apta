@@ -11,7 +11,7 @@
     <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <Presentation Title="Propostas" Description="Acompanhe as propostas pela esteira de estágios, em lista ou kanban, com os termos cotados congelados no ato da proposta." />
-            <ProposalContent State="ProposalsService.Query.CurrentState" OnMove="MoveAsync" />
+            <ProposalContent State="ProposalsService.Query.CurrentState" OnStageUpdate="UpdateStageAsync" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
@@ -31,12 +31,12 @@
             .SetArgs(_filters);
     }
 
-    private Task MoveAsync((ProposalScheme Proposal, Stage Stage) move)
+    private Task UpdateStageAsync((ProposalScheme Proposal, Stage Stage) update)
     {
-        ProposalsService.MoveMutation.Execute(new ProposalMoveScheme
+        ProposalsService.StageUpdateMutation.Execute(new ProposalStageUpdateScheme
         {
-            Id = move.Proposal.Id,
-            Stage = move.Stage
+            Id = update.Proposal.Id,
+            Stage = update.Stage
         });
 
         return Task.CompletedTask;

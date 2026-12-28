@@ -7,8 +7,8 @@ public interface IProposalsClient
         CancellationToken cancellation = default
     );
 
-    public Task<Result<ProposalScheme>> MoveProposalAsync(
-        ProposalMoveScheme parameters,
+    public Task<Result<ProposalScheme>> UpdateProposalStageAsync(
+        ProposalStageUpdateScheme parameters,
         CancellationToken cancellation = default
     );
 }

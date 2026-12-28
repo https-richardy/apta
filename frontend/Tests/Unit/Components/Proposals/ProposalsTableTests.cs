@@ -40,7 +40,7 @@ public sealed class ProposalsTableTests : BunitContext
         Assert.Contains("Embracon", component.Markup);
         Assert.Contains("Imóvel", component.Markup);
 
-        /* assert: verify every stage is offered to move the proposal */
+        /* assert: verify every stage is offered to update the proposal stage */
         Assert.Contains("Em negociação", component.Markup);
         Assert.Contains("Digitação", component.Markup);
         Assert.Contains("Formalizada", component.Markup);

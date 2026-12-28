@@ -18,6 +18,7 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
     {
         /* arrange: persist the administrator, customer and active offer the proposal snapshot comes from */
         var httpClient = factory.HttpClient;
+
         var administrator = _fixture.Build<Administrator>()
             .With(entity => entity.Id, "administrator_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(entity => entity.Name, "Embracon")
@@ -82,10 +83,9 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
         /* assert: validate the frozen snapshot born in negotiation */
         Assert.NotNull(result);
         Assert.Equal(customer.Id, result.CustomerId);
-        Assert.Equal(Stage.Negotiation, result.Stage);
-
         Assert.Equal("Maria Silva", result.CustomerName);
         Assert.Equal("Embracon", result.AdministratorName);
+        Assert.Equal(Stage.Negotiation, result.Stage);
 
         /* assert: verify installment composition, total cost and internal commission */
         Assert.Equal(1500m, result.Installment);
@@ -111,26 +111,25 @@ public sealed class ProposalsControllerTests(ApplicationFixture factory) :
 
         Assert.NotNull(page);
         Assert.Single(page.Items);
-
         Assert.Equal(18.5m, page.Items.First().AdministrationFeeRate);
         Assert.Equal(4000m, page.Items.First().Commission);
 
-        /* act: move the proposal to the approved stage */
-        var move = _fixture.Build<ProposalMoveScheme>()
+        /* act: update the proposal stage to approved */
+        var update = _fixture.Build<ProposalStageUpdateScheme>()
             .With(proposal => proposal.Id, result.Id)
             .With(proposal => proposal.Stage, Stage.Approved)
             .Create();
 
-        var moveResponse = await httpClient.PatchAsJsonAsync($"/api/v1/proposals/{result.Id}/stage", move, _serializer, TestContext.Current.CancellationToken);
-        var moveContent = await moveResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var updateResponse = await httpClient.PatchAsJsonAsync($"/api/v1/proposals/{result.Id}/stage", update, _serializer, TestContext.Current.CancellationToken);
+        var updateContent = await updateResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
-        /* assert: verify the proposal moved stage */
-        Assert.Equal(HttpStatusCode.OK, moveResponse.StatusCode);
+        /* assert: verify the proposal stage was updated */
+        Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
 
-        var moved = JsonSerializer.Deserialize<ProposalScheme>(moveContent, _serializer);
+        var updated = JsonSerializer.Deserialize<ProposalScheme>(updateContent, _serializer);
 
-        Assert.NotNull(moved);
-        Assert.Equal(Stage.Approved, moved.Stage);
+        Assert.NotNull(updated);
+        Assert.Equal(Stage.Approved, updated.Stage);
 
     }
 

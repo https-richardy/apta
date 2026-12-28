@@ -18,7 +18,7 @@
                             <FluentLabel Size="LabelSize.Small">Carta: @proposal.CreditAmount.ToString("C2") em @proposal.TermInMonths meses</FluentLabel>
                             <FluentLabel Size="LabelSize.Small">Parcela: @proposal.Installment.ToString("C2")</FluentLabel>
                             <FluentLabel Size="LabelSize.Small">Comissão: @proposal.Commission.ToString("C2")</FluentLabel>
-                            <StageSelect Value="@proposal.Stage" OnChange="@(selected => OnMove.InvokeAsync((proposal, selected)))" />
+                            <StageSelect Value="@proposal.Stage" OnChange="@(selected => OnStageUpdate.InvokeAsync((proposal, selected)))" />
                         </FluentStack>
                     </FluentCard>
                 }
@@ -37,5 +37,5 @@
     public IReadOnlyCollection<ProposalScheme> Proposals { get; set; } = [];
 
     [Parameter]
-    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnMove { get; set; }
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
 }

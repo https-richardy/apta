@@ -21,5 +21,5 @@ public static class ProposalsMetadata
     [ProducesResponseType(typeof(ProposalScheme), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(Error), StatusCodes.Status404NotFound)]
-    public static void MoveProposalAsync(string id, ProposalMoveScheme request, CancellationToken cancellation) { }
+    public static void UpdateProposalStageAsync(string id, ProposalStageUpdateScheme request, CancellationToken cancellation) { }
 }

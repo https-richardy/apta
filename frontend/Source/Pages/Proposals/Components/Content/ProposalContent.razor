@@ -13,11 +13,11 @@
             break;
 
         case { CurrentData: { } proposals } when _kanban:
-            <ProposalsKanban Proposals="proposals.Items" OnMove="OnMove" />
+            <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
             break;
 
         case { CurrentData: { } proposals }:
-            <ProposalsTable Proposals="proposals.Items" OnMove="OnMove" />
+            <ProposalsTable Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" />
             break;
 
         default:
@@ -33,5 +33,5 @@
     public QueryState<Pagination<ProposalScheme>> State { get; set; } = default!;
 
     [Parameter]
-    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnMove { get; set; }
+    public EventCallback<(ProposalScheme Proposal, Stage Stage)> OnStageUpdate { get; set; }
 }
