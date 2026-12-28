@@ -40,6 +40,7 @@ public sealed class PostgresDatabase : IAsyncLifetime
     {
         Context.ChangeTracker.Clear();
 
+        await Context.Simulations.ExecuteDeleteAsync();
         await Context.Offers.ExecuteDeleteAsync();
         await Context.Administrators.ExecuteDeleteAsync();
         await Context.Customers.ExecuteDeleteAsync();
