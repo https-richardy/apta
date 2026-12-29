@@ -8,7 +8,7 @@
     else if (_offers is { } offers)
     {
         <OffersTable Offers="offers.Items" OnUpdate="OnUpdate" OnToggleActivation="OnToggleActivation" OnDelete="OnDelete" />
-        <PaginationControls PageNumber="offers.PageNumber" PageSize="offers.PageSize" Total="offers.Total" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+        <PaginationControls PageNumber="offers.PageNumber" PageSize="offers.PageSize" Total="offers.Total" TotalPages="offers.TotalPages" HasPreviousPage="offers.HasPreviousPage" HasNextPage="offers.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     }
     else
     {

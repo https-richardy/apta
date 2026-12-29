@@ -8,7 +8,7 @@
     else if (_administrators is { } administrators)
     {
         <AdministratorsTable Administrators="administrators.Items" OnUpdate="OnUpdate" OnDelete="OnDelete" />
-        <PaginationControls PageNumber="administrators.PageNumber" PageSize="administrators.PageSize" Total="administrators.Total" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+        <PaginationControls PageNumber="administrators.PageNumber" PageSize="administrators.PageSize" Total="administrators.Total" TotalPages="administrators.TotalPages" HasPreviousPage="administrators.HasPreviousPage" HasNextPage="administrators.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     }
     else
     {

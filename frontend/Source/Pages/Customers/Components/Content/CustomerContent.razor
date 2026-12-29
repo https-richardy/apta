@@ -8,7 +8,7 @@
     else if (_customers is { } customers)
     {
         <CustomersTable Customers="customers.Items" OnUpdate="OnUpdate" OnDelete="OnDelete" />
-        <PaginationControls PageNumber="customers.PageNumber" PageSize="customers.PageSize" Total="customers.Total" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+        <PaginationControls PageNumber="customers.PageNumber" PageSize="customers.PageSize" Total="customers.Total" TotalPages="customers.TotalPages" HasPreviousPage="customers.HasPreviousPage" HasNextPage="customers.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     }
     else
     {

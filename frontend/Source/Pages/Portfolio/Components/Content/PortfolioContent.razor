@@ -14,7 +14,7 @@
             <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Lista completa das cotas formalizadas.</FluentLabel>
         </FluentStack>
         <QuotasTable Quotas="quotas.Items" OnStatusUpdate="OnStatusUpdate" OnOpenInstallments="OnOpenInstallments" OnOpenAssemblies="OnOpenAssemblies" />
-        <PaginationControls PageNumber="quotas.PageNumber" PageSize="quotas.PageSize" Total="quotas.Total" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+        <PaginationControls PageNumber="quotas.PageNumber" PageSize="quotas.PageSize" Total="quotas.Total" TotalPages="quotas.TotalPages" HasPreviousPage="quotas.HasPreviousPage" HasNextPage="quotas.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     }
     else if (_quotas is not null)
     {

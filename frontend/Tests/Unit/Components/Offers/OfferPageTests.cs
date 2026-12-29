@@ -56,6 +56,7 @@ public sealed class OfferPageTests : BunitContext
         /* assert: once the query settles, every offer is displayed, without filter fields */
         component.WaitForAssertion(() =>
             Assert.All(offers, offer => Assert.Contains(offer.Asset.ToDisplayName(), component.Markup)));
+
         Assert.DoesNotContain("Somente ativas", component.Markup);
         Assert.DoesNotContain("Filtrar", component.Markup);
     }
@@ -108,17 +109,15 @@ public sealed class OfferPageTests : BunitContext
             .ReturnsAsync(Result<Pagination<OfferScheme>>.Success(page));
 
         var component = Render<Pages.Offers.Offers>();
+
         component.WaitForAssertion(() => Assert.Contains("Página 1 de 3", component.Markup));
 
         /* act: click the next page action in the pagination controls */
         var controls = component.FindComponent<PaginationControls>();
+
         controls.FindAll("fluent-button")[1].Click();
 
         /* assert: the client was called again asking for the second page */
-        component.WaitForAssertion(() => _client.Verify(
-            client => client.GetOffersAsync(
-                It.Is<OfferFiltersParameters>(parameters => parameters.Page == 2),
-                It.IsAny<CancellationToken>()),
-            Times.Once));
+        component.WaitForAssertion(() => _client.Verify(client => client.GetOffersAsync(It.Is<OfferFiltersParameters>(parameters => parameters.Page == 2), It.IsAny<CancellationToken>()), Times.Once));
     }
 }

@@ -6,7 +6,7 @@ public sealed record Pagination<TItem>
     public int PageNumber { get; init; }
     public int PageSize { get; init; }
 
-    public int TotalPages => (int)Math.Ceiling((double)Total / PageSize);
+    public int TotalPages => Total > 0 ? (int)Math.Ceiling((double)Total / PageSize) : 1;
 
     public bool HasPreviousPage => PageNumber > 1;
     public bool HasNextPage => PageNumber < TotalPages;

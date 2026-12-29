@@ -15,7 +15,10 @@ public sealed class PaginationControlsTests : BunitContext
         var content = Render<PaginationControls>(parameters => parameters
             .Add(component => component.PageNumber, 2)
             .Add(component => component.PageSize, 10)
-            .Add(component => component.Total, 25));
+            .Add(component => component.Total, 25)
+            .Add(component => component.TotalPages, 3)
+            .Add(component => component.HasPreviousPage, true)
+            .Add(component => component.HasNextPage, true));
 
         /* assert: the operator sees where he is and how much there is */
         Assert.Contains("Página 2 de 3", content.Markup);
@@ -32,10 +35,14 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.PageNumber, 2)
             .Add(component => component.PageSize, 10)
             .Add(component => component.Total, 25)
+            .Add(component => component.TotalPages, 3)
+            .Add(component => component.HasPreviousPage, true)
+            .Add(component => component.HasNextPage, true)
             .Add(component => component.OnPageChanged, page => requested.Add(page)));
 
         /* act: click previous and then next */
         var buttons = content.FindAll("fluent-button");
+
         buttons[0].Click();
         buttons[1].Click();
 
@@ -50,12 +57,16 @@ public sealed class PaginationControlsTests : BunitContext
         var first = Render<PaginationControls>(parameters => parameters
             .Add(component => component.PageNumber, 1)
             .Add(component => component.PageSize, 10)
-            .Add(component => component.Total, 25));
+            .Add(component => component.Total, 25)
+            .Add(component => component.TotalPages, 3)
+            .Add(component => component.HasNextPage, true));
 
         var last = Render<PaginationControls>(parameters => parameters
             .Add(component => component.PageNumber, 3)
             .Add(component => component.PageSize, 10)
-            .Add(component => component.Total, 25));
+            .Add(component => component.Total, 25)
+            .Add(component => component.TotalPages, 3)
+            .Add(component => component.HasPreviousPage, true));
 
         /* assert: only the unavailable direction is disabled on each edge */
         Assert.NotNull(first.FindAll("fluent-button")[0].GetAttribute("disabled"));
@@ -75,10 +86,13 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.PageNumber, 1)
             .Add(component => component.PageSize, 10)
             .Add(component => component.Total, 25)
+            .Add(component => component.TotalPages, 3)
+            .Add(component => component.HasNextPage, true)
             .Add(component => component.OnPageSizeChanged, size => requested = size));
 
         /* act: choose a bigger page size in the select */
         var select = content.FindComponent<FluentSelect<int, int>>();
+
         await content.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync(50));
 
         /* assert: the new size was requested */
@@ -92,7 +106,8 @@ public sealed class PaginationControlsTests : BunitContext
         var content = Render<PaginationControls>(parameters => parameters
             .Add(component => component.PageNumber, 1)
             .Add(component => component.PageSize, 10)
-            .Add(component => component.Total, 0));
+            .Add(component => component.Total, 0)
+            .Add(component => component.TotalPages, 1));
 
         /* assert: the empty state reads as one page with nothing to navigate */
         Assert.Contains("Página 1 de 1", content.Markup);
@@ -109,7 +124,8 @@ public sealed class PaginationControlsTests : BunitContext
         var content = Render<PaginationControls>(parameters => parameters
             .Add(component => component.PageNumber, 1)
             .Add(component => component.PageSize, 10)
-            .Add(component => component.Total, 1));
+            .Add(component => component.Total, 1)
+            .Add(component => component.TotalPages, 1));
 
         /* assert: the count uses the singular form */
         Assert.Contains("1 registro", content.Markup);
