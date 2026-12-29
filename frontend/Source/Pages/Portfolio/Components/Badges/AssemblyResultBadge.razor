@@ -1,0 +1,9 @@
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center">
+    <FluentIcon Value="@Result.ToIcon()" Color="Color.Custom" CustomColor="@Result.ToAccentColor()" />
+    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@Result.ToDisplayName()</FluentBadge>
+</FluentStack>
+
+@code {
+    [Parameter]
+    public AssemblyResult Result { get; set; }
+}

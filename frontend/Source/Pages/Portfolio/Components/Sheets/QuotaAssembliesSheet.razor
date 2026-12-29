@@ -1,0 +1,68 @@
+@inject QuotasService QuotasService
+@implements IDisposable
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Style="padding: 24px; width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+        <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">Assembleias da cota</FluentLabel>
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@_quota.CustomerName · @_quota.AdministratorName · Grupo @_quota.Group · Cota @_quota.Number</FluentLabel>
+    </FluentStack>
+
+    @if (_quota.Status == QuotaStatus.AwaitingContemplation)
+    {
+        <AssemblyCreationForm Model="_model" OnValidSubmit="RegisterAsync" />
+    }
+
+    @if (_assemblies is { } assemblies && assemblies.Items.Count > 0)
+    {
+        <AssembliesTable Assemblies="assemblies.Items" />
+    }
+    else if (_assemblies is not null)
+    {
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma assembleia registrada para esta cota ainda.</FluentLabel>
+    }
+    else
+    {
+        <QuotasSkeleton />
+    }
+</FluentStack>
+
+@code {
+    private QuotaScheme _quota = new();
+    private AssemblyCreationScheme _model = new();
+    private Pagination<AssemblyScheme>? _assemblies;
+    private IDisposable? _subscription;
+
+    [CascadingParameter]
+    public IDialogInstance Instance { get; set; } = default!;
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized()
+    {
+        if (Instance.Options.Data is QuotaScheme quota)
+        {
+            _quota = quota;
+            _model = new AssemblyCreationScheme { QuotaId = quota.Id };
+        }
+
+        _subscription = QuotasService.AssembliesQuery.State.Subscribe(state =>
+            {
+                if (state.CurrentData is not null)
+                {
+                    _assemblies = state.CurrentData;
+                }
+
+                _ = InvokeAsync(StateHasChanged);
+            });
+
+        QuotasService.AssembliesQuery.SetArgs(new AssemblyFiltersParameters { QuotaId = _quota.Id, Page = 1, PageSize = 100 });
+    }
+
+    private Task RegisterAsync()
+    {
+        QuotasService.AssemblyCreationMutation.Execute(_model);
+        _model = new AssemblyCreationScheme { QuotaId = _quota.Id };
+
+        return Task.CompletedTask;
+    }
+}

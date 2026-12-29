@@ -15,5 +15,6 @@ internal static class ValidationExtension
         services.AddScoped<IValidator<SimulationScheme>, SimulationValidator>();
         services.AddScoped<IValidator<ProposalCreationScheme>, ProposalCreationValidator>();
         services.AddScoped<IValidator<QuotaCreationScheme>, QuotaCreationValidator>();
+        services.AddScoped<IValidator<AssemblyCreationScheme>, AssemblyCreationValidator>();
     }
 }

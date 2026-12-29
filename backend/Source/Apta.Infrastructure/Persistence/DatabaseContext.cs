@@ -8,6 +8,7 @@ public sealed class DatabaseContext(DbContextOptions<DatabaseContext> options) :
     public DbSet<Proposal> Proposals { get; private set; }
     public DbSet<Quota> Quotas { get; private set; }
     public DbSet<Installment> Installments { get; private set; }
+    public DbSet<Assembly> Assemblies { get; private set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

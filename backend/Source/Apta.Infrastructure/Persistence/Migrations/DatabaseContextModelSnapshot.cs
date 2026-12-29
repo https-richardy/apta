@@ -61,6 +61,47 @@ namespace Apta.Infrastructure.Persistence.Migrations
                     b.ToTable("Administrators");
                 });
 
+            modelBuilder.Entity("Apta.Domain.Aggregates.Assembly", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal?>("BidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("QuotaId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuotaId", "Date");
+
+                    b.ToTable("Assemblies");
+                });
+
             modelBuilder.Entity("Apta.Domain.Aggregates.Customer", b =>
                 {
                     b.Property<string>("Id")
@@ -423,6 +464,17 @@ namespace Apta.Infrastructure.Persistence.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("Quotas");
+                });
+
+            modelBuilder.Entity("Apta.Domain.Aggregates.Assembly", b =>
+                {
+                    b.HasOne("Apta.Domain.Aggregates.Quota", "Quota")
+                        .WithMany()
+                        .HasForeignKey("QuotaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Quota");
                 });
 
             modelBuilder.Entity("Apta.Domain.Aggregates.Installment", b =>

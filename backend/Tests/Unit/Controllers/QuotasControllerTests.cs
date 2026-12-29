@@ -235,4 +235,113 @@ public sealed class QuotasControllerTests
         Assert.Equal(StatusCodes.Status404NotFound, result.StatusCode);
         Assert.Equal(InstallmentErrors.DoesNotExist, result.Value);
     }
+
+    [Fact(DisplayName = "when create assembly is called and the registration succeeds, 201 Created is returned with the assembly")]
+    public async Task When_CreateAssemblyAsync_IsCalled_WithSuccessfulRegistration_Then_CreatedIsReturned()
+    {
+        /* arrange: create the request body and the dispatched success result */
+        var request = _fixture.Build<AssemblyCreationScheme>()
+            .With(assembly => assembly.QuotaId, "quota_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(assembly => assembly.Date, DateOnly.FromDateTime(DateTime.UtcNow))
+            .With(assembly => assembly.BidAmount, 105000m)
+            .With(assembly => assembly.Result, AssemblyResult.ContemplatedByBid)
+            .Create();
+
+        var scheme = _fixture.Build<AssemblyScheme>()
+            .With(assembly => assembly.QuotaId, request.QuotaId)
+            .With(assembly => assembly.Date, request.Date)
+            .With(assembly => assembly.BidAmount, 105000m)
+            .With(assembly => assembly.Result, AssemblyResult.ContemplatedByBid)
+            .Create();
+
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<AssemblyScheme>>>(dispatchable => ((AssemblyCreationScheme)dispatchable).QuotaId == request.QuotaId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<AssemblyScheme>.Success(scheme));
+
+        /* act: invoke the create assembly endpoint */
+        var controller = new QuotasController(_dispatcher.Object);
+        var response = await controller.CreateAssemblyAsync(request.QuotaId, request, TestContext.Current.CancellationToken);
+
+        /* assert: verify the response is 201 Created carrying the assembly */
+        var result = Assert.IsType<ObjectResult>(response);
+
+        Assert.Equal(StatusCodes.Status201Created, result.StatusCode);
+        Assert.Equal(scheme, result.Value);
+    }
+
+    [Fact(DisplayName = "when create assembly is called and the quota does not exist, 404 Not Found is returned with the error")]
+    public async Task When_CreateAssemblyAsync_IsCalled_WithUnknownQuota_Then_NotFoundIsReturned()
+    {
+        /* arrange: create the request body and the dispatched failure result */
+        var request = _fixture.Build<AssemblyCreationScheme>()
+            .With(assembly => assembly.QuotaId, "quota_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(assembly => assembly.Date, DateOnly.FromDateTime(DateTime.UtcNow))
+            .With(assembly => assembly.BidAmount, (decimal?)null)
+            .With(assembly => assembly.Result, AssemblyResult.NotContemplated)
+            .Create();
+
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<AssemblyScheme>>>(dispatchable => ((AssemblyCreationScheme)dispatchable).QuotaId == request.QuotaId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<AssemblyScheme>.Failure(QuotaErrors.DoesNotExist));
+
+        /* act: invoke the create assembly endpoint */
+        var controller = new QuotasController(_dispatcher.Object);
+        var response = await controller.CreateAssemblyAsync(request.QuotaId, request, TestContext.Current.CancellationToken);
+
+        /* assert: verify the response is 404 Not Found carrying the error */
+        var result = Assert.IsType<ObjectResult>(response);
+
+        Assert.Equal(StatusCodes.Status404NotFound, result.StatusCode);
+        Assert.Equal(QuotaErrors.DoesNotExist, result.Value);
+    }
+
+    [Fact(DisplayName = "when create assembly is called and the quota is not awaiting contemplation, 422 Unprocessable Entity is returned with the error")]
+    public async Task When_CreateAssemblyAsync_IsCalled_WithContemplatedQuota_Then_UnprocessableEntityIsReturned()
+    {
+        /* arrange: create the request body and the dispatched failure result */
+        var request = _fixture.Build<AssemblyCreationScheme>()
+            .With(assembly => assembly.QuotaId, "quota_d3TjZUiCvu32Uq2LiapbNWjKa")
+            .With(assembly => assembly.Date, DateOnly.FromDateTime(DateTime.UtcNow))
+            .With(assembly => assembly.BidAmount, (decimal?)null)
+            .With(assembly => assembly.Result, AssemblyResult.NotContemplated)
+            .Create();
+
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<AssemblyScheme>>>(dispatchable => ((AssemblyCreationScheme)dispatchable).QuotaId == request.QuotaId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<AssemblyScheme>.Failure(AssemblyErrors.QuotaNotAwaitingContemplation));
+
+        /* act: invoke the create assembly endpoint */
+        var controller = new QuotasController(_dispatcher.Object);
+        var response = await controller.CreateAssemblyAsync(request.QuotaId, request, TestContext.Current.CancellationToken);
+
+        /* assert: verify the response is 422 Unprocessable Entity carrying the error */
+        var result = Assert.IsType<ObjectResult>(response);
+
+        Assert.Equal(StatusCodes.Status422UnprocessableEntity, result.StatusCode);
+        Assert.Equal(AssemblyErrors.QuotaNotAwaitingContemplation, result.Value);
+    }
+
+    [Fact(DisplayName = "when filter assemblies is called, 200 OK is returned with the paginated history")]
+    public async Task When_FilterAssembliesAsync_IsCalled_Then_OkIsReturned()
+    {
+        /* arrange: create the request and the dispatched success result */
+        var request = _fixture.Create<AssemblyFiltersParameters>();
+        var page = _fixture.Build<Pagination<AssemblyScheme>>()
+            .With(pagination => pagination.Items, [_fixture.Build<AssemblyScheme>()
+            .With(assembly => assembly.Date, new DateOnly(2027, 1, 10))
+            .With(assembly => assembly.BidAmount, 105000m)
+            .With(assembly => assembly.Result, AssemblyResult.ContemplatedByBid)
+            .Create()])
+            .Create();
+
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<Pagination<AssemblyScheme>>>>(dispatchable => ((AssemblyFiltersParameters)dispatchable).QuotaId == request.QuotaId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<Pagination<AssemblyScheme>>.Success(page));
+
+        /* act: invoke the assembly history endpoint */
+        var controller = new QuotasController(_dispatcher.Object);
+        var response = await controller.FilterAssembliesAsync(request.QuotaId, request, TestContext.Current.CancellationToken);
+
+        /* assert: verify the response is 200 OK carrying the page */
+        var result = Assert.IsType<ObjectResult>(response);
+
+        Assert.Equal(StatusCodes.Status200OK, result.StatusCode);
+        Assert.Equal(page, result.Value);
+    }
 }

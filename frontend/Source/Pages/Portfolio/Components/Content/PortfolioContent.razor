@@ -7,7 +7,7 @@
     }
     else if (_quotas is { } quotas && quotas.Items.Count > 0)
     {
-        <QuotasTable Quotas="quotas.Items" OnStatusUpdate="OnStatusUpdate" OnOpenInstallments="OnOpenInstallments" />
+        <QuotasTable Quotas="quotas.Items" OnStatusUpdate="OnStatusUpdate" OnOpenInstallments="OnOpenInstallments" OnOpenAssemblies="OnOpenAssemblies" />
     }
     else if (_quotas is not null)
     {
@@ -33,6 +33,9 @@
 
     [Parameter]
     public EventCallback<QuotaScheme> OnOpenInstallments { get; set; }
+
+    [Parameter]
+    public EventCallback<QuotaScheme> OnOpenAssemblies { get; set; }
 
     protected override void OnParametersSet()
     {

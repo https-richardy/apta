@@ -1,0 +1,12 @@
+<FluentDataGrid Items="@Assemblies.AsQueryable()" TGridItem="AssemblyScheme" GridTemplateColumns="1fr 1fr 1fr" Style="width: 100%;">
+    <TemplateColumn Title="Data">@context.Date.ToString("dd/MM/yyyy")</TemplateColumn>
+    <TemplateColumn Title="Lance ofertado">@(context.BidAmount is { } bidAmount ? bidAmount.ToString("C2") : "Sem lance")</TemplateColumn>
+    <TemplateColumn Title="Resultado">
+        <AssemblyResultBadge Result="@context.Result" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<AssemblyScheme> Assemblies { get; set; } = [];
+}

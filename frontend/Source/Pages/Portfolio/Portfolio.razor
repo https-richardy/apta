@@ -12,7 +12,7 @@
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <Presentation Title="Carteira" Description="Acompanhe as cotas formalizadas do escritório, do grupo e número da cota ao status de contemplação." />
             <DueInstallmentsContent State="QuotasService.DueInstallmentsQuery.CurrentState" />
-            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" OnOpenInstallments="OpenInstallmentsAsync" />
+            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" OnOpenInstallments="OpenInstallmentsAsync" OnOpenAssemblies="OpenAssembliesAsync" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
@@ -47,6 +47,16 @@
     private async Task OpenInstallmentsAsync(QuotaScheme quota)
     {
         await DialogService.ShowDrawerAsync<QuotaInstallmentsSheet>(options =>
+        {
+            options.Data = quota;
+            options.Alignment = DialogAlignment.End;
+            options.Width = "640px";
+        });
+    }
+
+    private async Task OpenAssembliesAsync(QuotaScheme quota)
+    {
+        await DialogService.ShowDrawerAsync<QuotaAssembliesSheet>(options =>
         {
             options.Data = quota;
             options.Alignment = DialogAlignment.End;
