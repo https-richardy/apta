@@ -1,0 +1,44 @@
+<EditForm Model="Model" OnValidSubmit="OnValidSubmit">
+    <FluentValidationValidator />
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Width="100%">
+            <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
+                <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Data da assembleia</FluentLabel>
+                <FluentDatePicker TValue="DateOnly?" Value="@Model.Date" ValueChanged="@((DateOnly? value) => Model.Date = value)" Style="width: 100%;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Data da assembleia conferida na ata da administradora.</FluentLabel>
+                <FluentValidationMessage For="@(() => Model.Date)" />
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
+                <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Lance ofertado</FluentLabel>
+                <FluentTextInput Value="@_bidAmount" Immediate="true" ValueChanged="@(value => { _bidAmount = Masks.Currency(value); Model.BidAmount = Masks.ParseCurrency(value); })" Placeholder="0,00" Style="width: 100%;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Valor do lance combinado com o cliente, quando houve lance.</FluentLabel>
+                <FluentValidationMessage For="@(() => Model.BidAmount)" />
+            </FluentStack>
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Width="100%">
+            <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
+                <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Resultado</FluentLabel>
+                <AssemblyResultSelect Value="@Model.Result" OnChange="@(result => Model.Result = result)" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Resultado da cota nesta assembleia, conforme a ata.</FluentLabel>
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;" />
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+            <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Registrar assembleia</FluentButton>
+        </FluentStack>
+    </FluentStack>
+</EditForm>
+
+@code {
+    private string _bidAmount = string.Empty;
+
+    [Parameter]
+    public AssemblyCreationScheme Model { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnValidSubmit { get; set; }
+}

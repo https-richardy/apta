@@ -31,4 +31,14 @@ public interface IQuotasClient
         InstallmentPaymentScheme parameters,
         CancellationToken cancellation = default
     );
+
+    public Task<Result<Pagination<AssemblyScheme>>> GetAssembliesAsync(
+        AssemblyFiltersParameters parameters,
+        CancellationToken cancellation = default
+    );
+
+    public Task<Result<AssemblyScheme>> CreateAssemblyAsync(
+        AssemblyCreationScheme parameters,
+        CancellationToken cancellation = default
+    );
 }

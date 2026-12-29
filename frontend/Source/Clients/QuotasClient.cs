@@ -139,4 +139,47 @@ public sealed class QuotasClient(HttpClient httpClient, INotificationService not
             ? Result<InstallmentScheme>.Success(installment)
             : Result<InstallmentScheme>.Failure(Error.Unknown);
     }
+    public async Task<Result<Pagination<AssemblyScheme>>> GetAssembliesAsync(AssemblyFiltersParameters parameters, CancellationToken cancellation = default)
+    {
+        var queryString = QueryParametersParser.ToQueryString(parameters);
+
+        var response = await _httpClient.GetAsync($"/api/v1/quotas/{parameters.QuotaId}/assemblies?{queryString}", cancellation);
+        var content = await response.Content.ReadAsStringAsync(cancellation);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<Pagination<AssemblyScheme>>.Failure(Error.Unknown);
+        }
+
+        var assemblies = JsonSerializer.Deserialize<Pagination<AssemblyScheme>>(content, _serializer);
+
+        return assemblies is null
+            ? Result<Pagination<AssemblyScheme>>.Failure(Error.Unknown)
+            : Result<Pagination<AssemblyScheme>>.Success(assemblies);
+    }
+
+    public async Task<Result<AssemblyScheme>> CreateAssemblyAsync(AssemblyCreationScheme parameters, CancellationToken cancellation = default)
+    {
+        var response = await _httpClient.PostAsJsonAsync($"/api/v1/quotas/{parameters.QuotaId}/assemblies", parameters, _serializer, cancellation);
+        var content = await response.Content.ReadAsStringAsync(cancellation);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = JsonSerializer.Deserialize<Error>(content, _serializer)!;
+
+            await _notificationService.CloseAllMessageBarsAsync();
+            await _notificationService.ShowErrorToastAsync(error.Code, error.Description);
+
+            return error is not null
+                ? Result<AssemblyScheme>.Failure(error)
+                : Result<AssemblyScheme>.Failure(Error.Unknown);
+        }
+
+        var assembly = JsonSerializer.Deserialize<AssemblyScheme>(content, _serializer);
+
+        return assembly is not null
+            ? Result<AssemblyScheme>.Success(assembly)
+            : Result<AssemblyScheme>.Failure(Error.Unknown);
+    }
 }
+

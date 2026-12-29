@@ -32,5 +32,6 @@ internal static class DataPersistenceExtension
         services.AddScoped<IProposalRepository, ProposalRepository>();
         services.AddScoped<IQuotaRepository, QuotaRepository>();
         services.AddScoped<IInstallmentRepository, InstallmentRepository>();
+        services.AddScoped<IAssemblyRepository, AssemblyRepository>();
     }
 }

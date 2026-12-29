@@ -8,6 +8,8 @@ public sealed class QuotasService
     public IQuery<InstallmentFiltersParameters, Pagination<InstallmentScheme>> InstallmentsQuery { get; private set; }
     public IQuery<DueInstallmentsParameters, Pagination<InstallmentScheme>> DueInstallmentsQuery { get; private set; }
     public IMutation<InstallmentPaymentScheme, InstallmentScheme> PaymentMutation { get; private set; }
+    public IQuery<AssemblyFiltersParameters, Pagination<AssemblyScheme>> AssembliesQuery { get; private set; }
+    public IMutation<AssemblyCreationScheme, AssemblyScheme> AssemblyCreationMutation { get; private set; }
 
     public QuotasService(IQueryClient queryClient, IQuotasClient quotasClient)
     {
@@ -116,6 +118,40 @@ public sealed class QuotasService
                 if (result.IsFailure || result.Data is null)
                 {
                     throw new InvalidOperationException("não foi possível marcar a parcela como paga");
+                }
+
+                return result.Data;
+            }
+        });
+
+        AssembliesQuery = queryClient.CreateQuery(new QueryOptions<AssemblyFiltersParameters, Pagination<AssemblyScheme>>
+        {
+            KeyFactory = filters => QueryKey.From("assemblies", filters),
+            Fetcher = async (filters, cancellation) =>
+            {
+                var result = await quotasClient.GetAssembliesAsync(filters, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível carregar as assembleias da cota");
+                }
+
+                return result.Data;
+            }
+        });
+
+        AssemblyCreationMutation = queryClient.CreateMutation(new MutationOptions<AssemblyCreationScheme, AssemblyScheme>
+        {
+            OnSettled = () =>
+            {
+                AssembliesQuery.Refetch();
+                Query.Refetch();
+            },
+            Mutator = async (scheme, cancellation) =>
+            {
+                var result = await quotasClient.CreateAssemblyAsync(scheme, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível registrar a assembleia da cota");
                 }
 
                 return result.Data;

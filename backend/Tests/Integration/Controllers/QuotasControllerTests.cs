@@ -234,22 +234,79 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
         Assert.NotNull(dueAgain);
         Assert.DoesNotContain(dueAgain.Items, installment => installment.Id == firstInstallment.Id);
 
-        /* act: update the quota status to contemplated */
-        var statusUpdate = _fixture.Build<QuotaStatusUpdateScheme>()
-            .With(scheme => scheme.Id, quota.Id)
-            .With(scheme => scheme.Status, QuotaStatus.Contemplated)
+        /* act: register the monthly assembly where the quota is not contemplated, with a bid */
+        var assemblyDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(-1);
+
+        var assembly = _fixture.Build<AssemblyCreationScheme>()
+            .With(scheme => scheme.QuotaId, quota.Id)
+            .With(scheme => scheme.Date, assemblyDate)
+            .With(scheme => scheme.BidAmount, 75000m)
+            .With(scheme => scheme.Result, AssemblyResult.NotContemplated)
             .Create();
 
-        var statusResponse = await httpClient.PatchAsJsonAsync($"/api/v1/quotas/{quota.Id}/status", statusUpdate, _serializer, TestContext.Current.CancellationToken);
-        var statusContent = await statusResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var assemblyResponse = await httpClient.PostAsJsonAsync($"/api/v1/quotas/{quota.Id}/assemblies", assembly, _serializer, TestContext.Current.CancellationToken);
+        var assemblyContent = await assemblyResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
-        /* assert: verify the quota status was updated */
-        Assert.Equal(HttpStatusCode.OK, statusResponse.StatusCode);
+        /* assert: verify the assembly was registered with the bid and the result */
+        Assert.Equal(HttpStatusCode.Created, assemblyResponse.StatusCode);
 
-        var updated = JsonSerializer.Deserialize<QuotaScheme>(statusContent, _serializer);
+        var registered = JsonSerializer.Deserialize<AssemblyScheme>(assemblyContent, _serializer);
 
-        Assert.NotNull(updated);
-        Assert.Equal(QuotaStatus.Contemplated, updated.Status);
+        Assert.NotNull(registered);
+        Assert.Equal(quota.Id, registered.QuotaId);
+        Assert.Equal(75000m, registered.BidAmount);
+        Assert.Equal(AssemblyResult.NotContemplated, registered.Result);
+        Assert.Equal("Maria Silva", registered.CustomerName);
+        Assert.Equal("087", registered.QuotaNumber);
+
+        /* act: register the next assembly where the quota contemplates by bid */
+        var contemplation = _fixture.Build<AssemblyCreationScheme>()
+            .With(scheme => scheme.QuotaId, quota.Id)
+            .With(scheme => scheme.Date, DateOnly.FromDateTime(DateTime.UtcNow))
+            .With(scheme => scheme.BidAmount, 105000m)
+            .With(scheme => scheme.Result, AssemblyResult.ContemplatedByBid)
+            .Create();
+
+        var contemplationResponse = await httpClient.PostAsJsonAsync($"/api/v1/quotas/{quota.Id}/assemblies", contemplation, _serializer, TestContext.Current.CancellationToken);
+        var contemplationContent = await contemplationResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the contemplation assembly was registered */
+        Assert.Equal(HttpStatusCode.Created, contemplationResponse.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(contemplationContent));
+
+        /* act: list the assembly history of the quota */
+        var historyResponse = await httpClient.GetAsync($"/api/v1/quotas/{quota.Id}/assemblies?page=1&pageSize=100", TestContext.Current.CancellationToken);
+        var historyContent = await historyResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the history carries both assemblies, most recent first */
+        Assert.Equal(HttpStatusCode.OK, historyResponse.StatusCode);
+
+        var history = JsonSerializer.Deserialize<Pagination<AssemblyScheme>>(historyContent, _serializer);
+
+        Assert.NotNull(history);
+        Assert.Equal(2, history.Total);
+        Assert.Equal(AssemblyResult.ContemplatedByBid, history.Items.First().Result);
+        Assert.Equal(AssemblyResult.NotContemplated, history.Items.Last().Result);
+
+        /* act: list the quotas again after the contemplation */
+        var contemplatedResponse = await httpClient.GetAsync($"/api/v1/quotas?proposalId={proposal.Id}&page=1&pageSize=100", TestContext.Current.CancellationToken);
+        var contemplatedContent = await contemplatedResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the quota status became contemplated with the assembly */
+        Assert.Equal(HttpStatusCode.OK, contemplatedResponse.StatusCode);
+
+        var contemplated = JsonSerializer.Deserialize<Pagination<QuotaScheme>>(contemplatedContent, _serializer);
+
+        Assert.NotNull(contemplated);
+        Assert.Equal(QuotaStatus.Contemplated, contemplated.Items.First().Status);
+
+        /* act: register another assembly for the contemplated quota */
+        var rejectedResponse = await httpClient.PostAsJsonAsync($"/api/v1/quotas/{quota.Id}/assemblies", assembly, _serializer, TestContext.Current.CancellationToken);
+        var rejectedContent = await rejectedResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify a contemplated quota refuses a new assembly */
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, rejectedResponse.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(rejectedContent));
     }
 
     [Fact(DisplayName = "[e2e] - when a quota is created without group and quota number, 400 is returned")]

@@ -31,5 +31,7 @@ internal static class ValidationExtension
         services.AddScoped<IValidator<InstallmentFiltersParameters>, InstallmentFiltersParametersValidator>();
         services.AddScoped<IValidator<DueInstallmentsParameters>, DueInstallmentsParametersValidator>();
         services.AddScoped<IValidator<InstallmentPaymentScheme>, InstallmentPaymentSchemeValidator>();
+        services.AddScoped<IValidator<AssemblyCreationScheme>, AssemblyCreationSchemeValidator>();
+        services.AddScoped<IValidator<AssemblyFiltersParameters>, AssemblyFiltersParametersValidator>();
     }
 }

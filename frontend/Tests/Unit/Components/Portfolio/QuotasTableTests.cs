@@ -48,5 +48,7 @@ public sealed class QuotasTableTests : BunitContext
         Assert.Contains("Contemplada", component.Markup);
         Assert.Contains("Carta utilizada", component.Markup);
         Assert.Contains("Encerrada", component.Markup);
+        Assert.Contains("Parcelas", component.Markup);
+        Assert.Contains("Assembleias", component.Markup);
     }
 }

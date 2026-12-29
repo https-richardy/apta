@@ -1,0 +1,9 @@
+<FluentSelect TOption="AssemblyResult" TValue="AssemblyResult" Items="@(Enum.GetValues<AssemblyResult>())" OptionText="@(result => result.ToDisplayName())" OptionValue="@(result => result)" Value="@Value" ValueChanged="OnChange" Style="width: 100%;" />
+
+@code {
+    [Parameter]
+    public AssemblyResult Value { get; set; }
+
+    [Parameter]
+    public EventCallback<AssemblyResult> OnChange { get; set; }
+}

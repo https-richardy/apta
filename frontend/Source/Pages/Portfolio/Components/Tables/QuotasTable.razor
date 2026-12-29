@@ -1,4 +1,4 @@
-<FluentDataGrid Items="@Quotas.AsQueryable()" TGridItem="QuotaScheme" GridTemplateColumns="1fr 1fr auto auto 1fr 1fr 1fr auto" Style="width: 100%;">
+<FluentDataGrid Items="@Quotas.AsQueryable()" TGridItem="QuotaScheme" GridTemplateColumns="1fr 1fr auto auto 1fr 1fr 1fr auto auto" Style="width: 100%;">
     <PropertyColumn Property="@(quota => quota.CustomerName)" Title="Cliente" Sortable="true" />
     <PropertyColumn Property="@(quota => quota.AdministratorName)" Title="Administradora" />
     <PropertyColumn Property="@(quota => quota.Group)" Title="Grupo" />
@@ -14,6 +14,10 @@
     <TemplateColumn Title="">
         <FluentButton Appearance="ButtonAppearance.Outline" OnClick="@(() => OnOpenInstallments.InvokeAsync(context))">Parcelas</FluentButton>
     </TemplateColumn>
+
+    <TemplateColumn Title="">
+        <FluentButton Appearance="ButtonAppearance.Outline" OnClick="@(() => OnOpenAssemblies.InvokeAsync(context))">Assembleias</FluentButton>
+    </TemplateColumn>
 </FluentDataGrid>
 
 @code {
@@ -25,4 +29,7 @@
 
     [Parameter]
     public EventCallback<QuotaScheme> OnOpenInstallments { get; set; }
+
+    [Parameter]
+    public EventCallback<QuotaScheme> OnOpenAssemblies { get; set; }
 }
