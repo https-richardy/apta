@@ -5,11 +5,11 @@ public sealed class InstallmentFiltersParametersValidator : AbstractValidator<In
     public InstallmentFiltersParametersValidator()
     {
         RuleFor(parameters => parameters.QuotaId)
-            .NotEmpty()
-            .WithMessage("quota identifier is required.")
             .MaximumLength(80)
+            .When(parameters => !string.IsNullOrWhiteSpace(parameters.QuotaId))
             .WithMessage("quota identifier is invalid.")
             .Matches(@"^quota_[A-Za-z0-9]+$")
+            .When(parameters => !string.IsNullOrWhiteSpace(parameters.QuotaId))
             .WithMessage("quota identifier format is invalid.");
 
         RuleFor(parameters => parameters.By)

@@ -27,15 +27,12 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
         var existingQuota = quotas.FirstOrDefault();
 
         var installmentFilters = InstallmentFilters.AsBuilder()
-            .WithQuotaId(existingQuota?.Id)
             .WithPagination(PaginationFilters.From(1, 1))
+            .WithQuotaId(existingQuota?.Id)
             .WithIsDeleted(false)
             .Build();
 
-        var existingInstallments = existingQuota is null
-            ? []
-            : await installmentRepository.FilterInstallmentsAsync(installmentFilters, cancellation);
-
+        var existingInstallments = existingQuota is null ? [] : await installmentRepository.FilterInstallmentsAsync(installmentFilters, cancellation);
         var details = await unitOfWork.TransactionAsync(cancellation, async cancellationToken =>
         {
             if (existingQuota is null)
@@ -48,12 +45,11 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
 
                 var persistedQuota = await repository.InsertAsync(quota, cancellation: cancellationToken);
 
-                foreach (var installment in Enumerable.Range(1, proposal.TermInMonths)
-                        .Select(number => new Installment()
-                            .SetQuotaId(persistedQuota.Id)
-                            .SetNumber(number)
-                            .SetAmount(proposal.Installment)
-                            .SetDueDate(parameters.FirstDueDate.AddMonths(number - 1))))
+                foreach (var installment in Enumerable.Range(1, proposal.TermInMonths).Select(number => new Installment()
+                    .SetQuotaId(persistedQuota.Id)
+                    .SetNumber(number)
+                    .SetAmount(proposal.Installment)
+                    .SetDueDate(parameters.FirstDueDate.AddMonths(number - 1))))
                 {
                     await installmentRepository.InsertAsync(installment, cancellation: cancellationToken);
                 }
@@ -65,15 +61,13 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
             existingQuota.Number = parameters.Number.Trim();
 
             var updatedQuota = await repository.UpdateAsync(existingQuota, cancellationToken);
-
             if (existingInstallments.Count == 0)
             {
-                foreach (var installment in Enumerable.Range(1, proposal.TermInMonths)
-                        .Select(number => new Installment()
-                            .SetQuotaId(updatedQuota.Id)
-                            .SetNumber(number)
-                            .SetAmount(proposal.Installment)
-                            .SetDueDate(parameters.FirstDueDate.AddMonths(number - 1))))
+                foreach (var installment in Enumerable.Range(1, proposal.TermInMonths).Select(number => new Installment()
+                    .SetQuotaId(updatedQuota.Id)
+                    .SetNumber(number)
+                    .SetAmount(proposal.Installment)
+                    .SetDueDate(parameters.FirstDueDate.AddMonths(number - 1))))
                 {
                     await installmentRepository.InsertAsync(installment, cancellation: cancellationToken);
                 }

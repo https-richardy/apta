@@ -134,22 +134,21 @@ public sealed class QuotasControllerTests
     [Fact(DisplayName = "when filter installments is called, 200 OK is returned with the paginated schedule")]
     public async Task When_FilterInstallmentsAsync_IsCalled_Then_OkIsReturned()
     {
-        /* arrange: create the quota identifier, request and the dispatched success result */
-        var id = "quota_d3TjZUiCvu32Uq2LiapbNWjKa";
+        /* arrange: create the request and the dispatched success result */
         var request = _fixture.Create<InstallmentFiltersParameters>();
         var page = _fixture.Build<Pagination<InstallmentScheme>>()
             .With(pagination => pagination.Items, [_fixture.Build<InstallmentScheme>()
-                .With(installment => installment.DueDate, new DateOnly(2027, 1, 10))
-                .With(installment => installment.PaidAt, (DateOnly?)null)
-                .Create()])
+            .With(installment => installment.DueDate, new DateOnly(2027, 1, 10))
+            .With(installment => installment.PaidAt, (DateOnly?)null)
+            .Create()])
             .Create();
 
-        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<Pagination<InstallmentScheme>>>>(dispatchable => ((InstallmentFiltersParameters)dispatchable).QuotaId == id), It.IsAny<CancellationToken>()))
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<Pagination<InstallmentScheme>>>>(dispatchable => ((InstallmentFiltersParameters)dispatchable).QuotaId == request.QuotaId), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<Pagination<InstallmentScheme>>.Success(page));
 
         /* act: invoke the schedule endpoint */
         var controller = new QuotasController(_dispatcher.Object);
-        var response = await controller.FilterInstallmentsAsync(id, request, TestContext.Current.CancellationToken);
+        var response = await controller.FilterInstallmentsAsync(request.QuotaId, request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 200 OK carrying the page */
         var result = Assert.IsType<ObjectResult>(response);
@@ -168,9 +167,9 @@ public sealed class QuotasControllerTests
 
         var page = _fixture.Build<Pagination<InstallmentScheme>>()
             .With(pagination => pagination.Items, [_fixture.Build<InstallmentScheme>()
-                .With(installment => installment.DueDate, new DateOnly(2027, 1, 10))
-                .With(installment => installment.PaidAt, (DateOnly?)null)
-                .Create()])
+            .With(installment => installment.DueDate, new DateOnly(2027, 1, 10))
+            .With(installment => installment.PaidAt, (DateOnly?)null)
+            .Create()])
             .Create();
 
         _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.IsAny<IDispatchable<Result<Pagination<InstallmentScheme>>>>(), It.IsAny<CancellationToken>()))
@@ -190,25 +189,23 @@ public sealed class QuotasControllerTests
     [Fact(DisplayName = "when pay installment is called and the payment succeeds, 200 OK is returned with the installment")]
     public async Task When_PayInstallmentAsync_IsCalled_WithSuccessfulPayment_Then_OkIsReturned()
     {
-        /* arrange: create the route identifier, request body and the dispatched success result */
-        var id = "installment_d3TjZUiCvu32Uq2LiapbNWjKa";
+        /* arrange: create the request body and the dispatched success result */
         var request = _fixture.Build<InstallmentPaymentScheme>()
             .With(payment => payment.PaidAt, DateOnly.FromDateTime(DateTime.UtcNow))
             .Create();
 
         var scheme = _fixture.Build<InstallmentScheme>()
-            .With(installment => installment.Id, id)
             .With(installment => installment.DueDate, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1))
             .With(installment => installment.PaidAt, DateOnly.FromDateTime(DateTime.UtcNow))
             .With(installment => installment.Status, InstallmentStatus.Paid)
             .Create();
 
-        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<InstallmentScheme>>>(dispatchable => ((InstallmentPaymentScheme)dispatchable).Id == id), It.IsAny<CancellationToken>()))
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<InstallmentScheme>>>(dispatchable => ((InstallmentPaymentScheme)dispatchable).Id == scheme.Id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<InstallmentScheme>.Success(scheme));
 
         /* act: invoke the payment endpoint */
         var controller = new QuotasController(_dispatcher.Object);
-        var response = await controller.PayInstallmentAsync(id, request, TestContext.Current.CancellationToken);
+        var response = await controller.PayInstallmentAsync(scheme.Id, request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 200 OK carrying the installment */
         var result = Assert.IsType<ObjectResult>(response);
@@ -221,17 +218,16 @@ public sealed class QuotasControllerTests
     public async Task When_PayInstallmentAsync_IsCalled_WithUnknownInstallment_Then_NotFoundIsReturned()
     {
         /* arrange: create the route identifier, request body and the dispatched failure result */
-        var id = "installment_d3TjZUiCvu32Uq2LiapbNWjKa";
         var request = _fixture.Build<InstallmentPaymentScheme>()
             .With(payment => payment.PaidAt, DateOnly.FromDateTime(DateTime.UtcNow))
             .Create();
 
-        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<InstallmentScheme>>>(dispatchable => ((InstallmentPaymentScheme)dispatchable).Id == id), It.IsAny<CancellationToken>()))
+        _dispatcher.Setup(dispatcher => dispatcher.DispatchAsync(It.Is<IDispatchable<Result<InstallmentScheme>>>(dispatchable => ((InstallmentPaymentScheme)dispatchable).Id == request.Id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<InstallmentScheme>.Failure(InstallmentErrors.DoesNotExist));
 
         /* act: invoke the payment endpoint */
         var controller = new QuotasController(_dispatcher.Object);
-        var response = await controller.PayInstallmentAsync(id, request, TestContext.Current.CancellationToken);
+        var response = await controller.PayInstallmentAsync(request.Id, request, TestContext.Current.CancellationToken);
 
         /* assert: verify the response is 404 Not Found carrying the error */
         var result = Assert.IsType<ObjectResult>(response);
