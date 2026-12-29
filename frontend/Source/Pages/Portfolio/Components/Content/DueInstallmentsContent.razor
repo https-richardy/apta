@@ -1,28 +1,73 @@
-<FluentStack Orientation="Orientation.Vertical" VerticalGap="12" Style="width: 100%;">
-    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
-        <FluentIcon Value="@(new Size20.CalendarClock())" Color="Color.Default" />
-        <FluentLabel Style="font-weight: 700;">Vencimentos</FluentLabel>
-        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Atrasadas e as que vencem nos próximos 7 dias, da mais urgente pra menos urgente.</FluentLabel>
-    </FluentStack>
+@{
+    var overdue = _installments?.Items?
+        .Where(installment => installment.Status == InstallmentStatus.Overdue)
+        .ToArray() ?? Array.Empty<InstallmentScheme>();
 
-    @if (_installments is { } installments && installments.Items.Count > 0)
-    {
-        <DueInstallmentsTable Installments="installments.Items" />
-    }
-    else if (_installments is not null)
-    {
-        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" Style="padding: 24px 12px;">
-            <FluentIcon Value="@(new Size20.CheckmarkCircle())" Color="Color.Default" />
-            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma parcela atrasada ou vencendo nos próximos 7 dias. Carteira em dia.</FluentLabel>
+    var upcoming = _installments?.Items?
+        .Where(installment => installment.Status != InstallmentStatus.Overdue)
+        .ToArray() ?? Array.Empty<InstallmentScheme>();
+
+    var hasDue = overdue.Length > 0 || upcoming.Length > 0;
+    var accent = overdue.Length > 0 ? "#d13438" : upcoming.Length > 0
+        ? "#ca8a00"
+        : "#107c10";
+}
+
+@if (_installments is null)
+{
+    <FluentSkeleton Shimmer="true" Width="100%" Height="84px" Style="border-radius: 8px;" />
+}
+else
+{
+    <FluentCard Style="@($"width: 100%; border-inline-start: 4px solid {accent};")">
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="20" VerticalAlignment="VerticalAlignment.Center" Wrap="true">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="10" VerticalAlignment="VerticalAlignment.Center" Style="flex: 1 1 240px;">
+                <FluentIcon Value="@(new Size24.CalendarClock())" Color="Color.Custom" CustomColor="@accent" />
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="0">
+                    <FluentLabel Style="font-weight: 700; line-height: 1.2;">Vencimentos</FluentLabel>
+                    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Urgência do dia: atrasadas e as que vencem nos próximos 7 dias.</FluentLabel>
+                </FluentStack>
+            </FluentStack>
+
+            @if (hasDue)
+            {
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="24" VerticalAlignment="VerticalAlignment.Center" Style="flex: 0 1 auto;">
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="0">
+                        <FluentLabel Style="font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: #d13438;">@overdue.Length</FluentLabel>
+                        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">atrasadas · @overdue.Sum(installment => installment.Amount).ToString("C2")</FluentLabel>
+                    </FluentStack>
+
+                    <FluentDivider Orientation="Orientation.Vertical" Style="height: 36px; opacity: 0.35;" />
+
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="0">
+                        <FluentLabel Style="font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: #ca8a00;">@upcoming.Length</FluentLabel>
+                        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">vencem em 7 dias · @upcoming.Sum(installment => installment.Amount).ToString("C2")</FluentLabel>
+                    </FluentStack>
+                </FluentStack>
+
+                <FluentSpacer />
+                <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Size20.Open())" OnClick="@(() => OnOpen.InvokeAsync(_installments?.Items ?? []))" Style="flex: 0 0 auto;">Ver vencimentos</FluentButton>
+            }
+            else
+            {
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center" Style="flex: 0 1 auto;">
+                    <FluentIcon Value="@(new Size20.CheckmarkCircle())" Color="Color.Custom" CustomColor="#107c10" />
+                    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.75;">Nenhuma parcela atrasada ou vencendo nos próximos 7 dias. Carteira em dia.</FluentLabel>
+                </FluentStack>
+                <FluentSpacer />
+            }
         </FluentStack>
-    }
-</FluentStack>
+    </FluentCard>
+}
 
 @code {
     private Pagination<InstallmentScheme>? _installments;
 
     [Parameter]
     public QueryState<Pagination<InstallmentScheme>> State { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<IReadOnlyCollection<InstallmentScheme>> OnOpen { get; set; }
 
     protected override void OnParametersSet()
     {

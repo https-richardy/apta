@@ -11,7 +11,7 @@
     <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <Presentation Title="Carteira" Description="Acompanhe as cotas formalizadas do escritório, do grupo e número da cota ao status de contemplação." />
-            <DueInstallmentsContent State="QuotasService.DueInstallmentsQuery.CurrentState" />
+            <DueInstallmentsContent State="QuotasService.DueInstallmentsQuery.CurrentState" OnOpen="OpenDueInstallmentsAsync" />
             <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" OnOpenInstallments="OpenInstallmentsAsync" OnOpenAssemblies="OpenAssembliesAsync" />
         </FluentStack>
     </FluentStack>
@@ -42,6 +42,16 @@
 
         QuotasService.DueInstallmentsQuery
             .SetArgs(_dueParameters);
+    }
+
+    private async Task OpenDueInstallmentsAsync(IReadOnlyCollection<InstallmentScheme> installments)
+    {
+        await DialogService.ShowDrawerAsync<DueInstallmentsSheet>(options =>
+        {
+            options.Data = installments;
+            options.Alignment = DialogAlignment.End;
+            options.Width = "760px";
+        });
     }
 
     private async Task OpenInstallmentsAsync(QuotaScheme quota)

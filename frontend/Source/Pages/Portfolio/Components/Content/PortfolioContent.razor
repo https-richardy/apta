@@ -7,6 +7,12 @@
     }
     else if (_quotas is { } quotas && quotas.Items.Count > 0)
     {
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Size20.Wallet())" Color="Color.Default" />
+            <FluentLabel Style="font-weight: 700;">Cotas</FluentLabel>
+            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@quotas.Items.Count</FluentBadge>
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Lista completa das cotas formalizadas.</FluentLabel>
+        </FluentStack>
         <QuotasTable Quotas="quotas.Items" OnStatusUpdate="OnStatusUpdate" OnOpenInstallments="OnOpenInstallments" OnOpenAssemblies="OnOpenAssemblies" />
     }
     else if (_quotas is not null)

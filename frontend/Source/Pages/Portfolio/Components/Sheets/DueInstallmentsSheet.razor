@@ -1,0 +1,33 @@
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Style="padding: 24px; width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+        <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">Vencimentos</FluentLabel>
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Atrasadas e as que vencem nos próximos 7 dias, da mais urgente pra menos urgente.</FluentLabel>
+    </FluentStack>
+
+    @if (_installments.Count > 0)
+    {
+        <DueInstallmentsTable Installments="_installments" />
+    }
+    else
+    {
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Size20.CheckmarkCircle())" Color="Color.Default" />
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma parcela atrasada ou vencendo nos próximos 7 dias. Carteira em dia.</FluentLabel>
+        </FluentStack>
+    }
+</FluentStack>
+
+@code {
+    private IReadOnlyCollection<InstallmentScheme> _installments = [];
+
+    [CascadingParameter]
+    public IDialogInstance Instance { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        if (Instance.Options.Data is IReadOnlyCollection<InstallmentScheme> installments)
+        {
+            _installments = installments;
+        }
+    }
+}
