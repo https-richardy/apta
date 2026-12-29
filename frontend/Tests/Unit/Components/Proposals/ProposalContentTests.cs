@@ -124,4 +124,31 @@ public sealed class ProposalContentTests : BunitContext
         Assert.Equal(proposals.Count, table.Instance.Proposals.Count);
         Assert.Empty(content.FindComponents<ProposalsSkeleton>());
     }
+
+    [Fact(DisplayName = "[component] - when the pagination controls request the next page, the page change is forwarded")]
+    public void When_PaginationRequestsNextPage_Then_PageChangeIsForwarded()
+    {
+        /* arrange: a successful query state on the first of three pages */
+        var page = _fixture.Build<Pagination<ProposalScheme>>()
+            .With(pagination => pagination.Items, _fixture.Build<ProposalScheme>().With(proposal => proposal.Stage, Stage.Negotiation).CreateMany(2).ToList())
+            .With(pagination => pagination.Total, 25)
+            .With(pagination => pagination.PageNumber, 1)
+            .With(pagination => pagination.PageSize, 10)
+            .Create();
+
+        var state = QueryState<Pagination<ProposalScheme>>.CreateSuccess(page, page);
+        var requested = 0;
+
+        /* act: render the content and click the next page action */
+        var content = Render<ProposalContent>(parameters => parameters
+            .Add(component => component.State, state)
+            .Add(component => component.OnPageChanged, requestedPage => requested = requestedPage));
+
+        var controls = content.FindComponent<PaginationControls>();
+        controls.FindAll("fluent-button")[1].Click();
+
+        /* assert: the second page was requested through the content */
+        Assert.Equal(2, requested);
+        Assert.Contains("Página 1 de 3", content.Markup);
+    }
 }

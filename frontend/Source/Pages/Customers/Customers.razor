@@ -23,7 +23,7 @@
                 </FluentButton>
                 <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="OpenSheetAsync" Style="white-space: nowrap;">Adicionar</FluentButton>
             </FluentStack>
-            <CustomerContent State="CustomersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnDelete="DeleteAsync" />
+            <CustomerContent State="CustomersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnDelete="DeleteAsync" OnPageChanged="ChangePage" OnPageSizeChanged="ChangePageSize" />
         </FluentStack>
     </div>
 </FluentStack>
@@ -41,6 +41,18 @@
         _subscription = CustomersService.Query.State
             .Subscribe(_ => InvokeAsync(StateHasChanged));
 
+        CustomersService.Query.SetArgs(_filters);
+    }
+
+    private void ChangePage(int page)
+    {
+        _filters = _filters with { Page = page };
+        CustomersService.Query.SetArgs(_filters);
+    }
+
+    private void ChangePageSize(int pageSize)
+    {
+        _filters = _filters with { Page = 1, PageSize = pageSize };
         CustomersService.Query.SetArgs(_filters);
     }
 

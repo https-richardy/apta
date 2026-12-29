@@ -15,6 +15,7 @@
                 <ProposalsKanban Proposals="proposals.Items" OnStageUpdate="OnStageUpdate" OnOpen="OnOpen" />
             </FluentTab>
         </FluentTabs>
+        <PaginationControls PageNumber="proposals.PageNumber" PageSize="proposals.PageSize" Total="proposals.Total" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     }
     else
     {
@@ -35,6 +36,12 @@
 
     [Parameter]
     public EventCallback<ProposalScheme> OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
 
     protected override void OnParametersSet()
     {

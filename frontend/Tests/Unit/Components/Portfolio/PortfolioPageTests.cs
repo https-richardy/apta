@@ -44,6 +44,7 @@ public sealed class PortfolioPageTests : BunitContext
 
         var duePage = _fixture.Build<Pagination<InstallmentScheme>>()
             .With(pagination => pagination.Items, [])
+            .With(pagination => pagination.Total, 0)
             .Create();
 
         _client.Setup(client => client.GetDueInstallmentsAsync(It.IsAny<DueInstallmentsParameters>(), It.IsAny<CancellationToken>()))

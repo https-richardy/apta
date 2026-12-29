@@ -1,0 +1,31 @@
+@{
+    var pageSize = PageSize > 0 ? PageSize : 10;
+    var totalPages = Total > 0 ? (int)Math.Ceiling((double)Total / pageSize) : 1;
+    var pageNumber = Math.Clamp(PageNumber, 1, totalPages);
+}
+
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center" Wrap="true" Style="width: 100%;">
+    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Página @pageNumber de @totalPages · @Total @(Total == 1 ? "registro" : "registros")</FluentLabel>
+    <FluentSpacer />
+    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Por página</FluentLabel>
+    <FluentSelect TOption="int" TValue="int" Items="@(new[] { 10, 25, 50, 100 })" OptionText="@(size => size.ToString())" OptionValue="@(size => size)" Value="@pageSize" ValueChanged="@(size => OnPageSizeChanged.InvokeAsync(size))" Style="width: 84px;" />
+    <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Size20.ChevronLeft())" Title="Página anterior" Disabled="@(pageNumber <= 1)" OnClick="@(() => OnPageChanged.InvokeAsync(pageNumber - 1))" />
+    <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Size20.ChevronRight())" Title="Próxima página" Disabled="@(pageNumber >= totalPages)" OnClick="@(() => OnPageChanged.InvokeAsync(pageNumber + 1))" />
+</FluentStack>
+
+@code {
+    [Parameter]
+    public int PageNumber { get; set; } = 1;
+
+    [Parameter]
+    public int PageSize { get; set; } = 10;
+
+    [Parameter]
+    public int Total { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+}

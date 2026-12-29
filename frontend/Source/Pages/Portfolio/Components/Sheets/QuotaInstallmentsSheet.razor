@@ -10,6 +10,7 @@
     @if (_installments is { } installments && installments.Items.Count > 0)
     {
         <InstallmentsTable Installments="installments.Items" OnPay="PayAsync" />
+        <PaginationControls PageNumber="installments.PageNumber" PageSize="installments.PageSize" Total="installments.Total" OnPageChanged="ChangePage" OnPageSizeChanged="ChangePageSize" />
     }
     else if (_installments is not null)
     {
@@ -23,6 +24,7 @@
 
 @code {
     private QuotaScheme _quota = new();
+    private InstallmentFiltersParameters _filters = new() { Page = 1, PageSize = 25 };
     private Pagination<InstallmentScheme>? _installments;
     private IDisposable? _subscription;
 
@@ -48,7 +50,20 @@
                 _ = InvokeAsync(StateHasChanged);
             });
 
-        QuotasService.InstallmentsQuery.SetArgs(new InstallmentFiltersParameters { QuotaId = _quota.Id, Page = 1, PageSize = 100 });
+        _filters = _filters with { QuotaId = _quota.Id };
+        QuotasService.InstallmentsQuery.SetArgs(_filters);
+    }
+
+    private void ChangePage(int page)
+    {
+        _filters = _filters with { Page = page };
+        QuotasService.InstallmentsQuery.SetArgs(_filters);
+    }
+
+    private void ChangePageSize(int pageSize)
+    {
+        _filters = _filters with { Page = 1, PageSize = pageSize };
+        QuotasService.InstallmentsQuery.SetArgs(_filters);
     }
 
     private Task PayAsync(InstallmentScheme installment)

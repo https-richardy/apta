@@ -85,4 +85,40 @@ public sealed class OfferPageTests : BunitContext
         component.Find("fluent-button[appearance='primary']").Click();
         providers.WaitForAssertion(() => Assert.Contains("Nova oferta", providers.Markup));
     }
+
+    [Fact(DisplayName = "[component] - when the next page is requested, the offers are loaded again with the second page")]
+    public void When_NextPageRequested_Then_OffersAreLoadedWithSecondPage()
+    {
+        /* arrange: the client serves the first page of a bigger catalog */
+        var offers = _fixture.Build<OfferScheme>()
+            .With(offer => offer.Asset, Assets.RealEstate)
+            .With(offer => offer.Bids, Bids.Free)
+            .With(offer => offer.IsActive, true)
+            .CreateMany(3)
+            .ToList();
+
+        var page = _fixture.Build<Pagination<OfferScheme>>()
+            .With(pagination => pagination.Items, offers)
+            .With(pagination => pagination.Total, 25)
+            .With(pagination => pagination.PageNumber, 1)
+            .With(pagination => pagination.PageSize, 10)
+            .Create();
+
+        _client.Setup(client => client.GetOffersAsync(It.IsAny<OfferFiltersParameters>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<Pagination<OfferScheme>>.Success(page));
+
+        var component = Render<Pages.Offers.Offers>();
+        component.WaitForAssertion(() => Assert.Contains("Página 1 de 3", component.Markup));
+
+        /* act: click the next page action in the pagination controls */
+        var controls = component.FindComponent<PaginationControls>();
+        controls.FindAll("fluent-button")[1].Click();
+
+        /* assert: the client was called again asking for the second page */
+        component.WaitForAssertion(() => _client.Verify(
+            client => client.GetOffersAsync(
+                It.Is<OfferFiltersParameters>(parameters => parameters.Page == 2),
+                It.IsAny<CancellationToken>()),
+            Times.Once));
+    }
 }

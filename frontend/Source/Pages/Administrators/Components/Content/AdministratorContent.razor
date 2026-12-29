@@ -1,21 +1,24 @@
-@switch (State)
-{
-    case { HasError: true }:
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+    @if (State is { HasError: true } && _administrators is null)
+    {
         <FluentMessageBar Intent="MessageBarIntent.Error">
             Não foi possível carregar as administradoras, se o problema persistir, contate o suporte técnico.
         </FluentMessageBar>
-        break;
-
-    case { CurrentData: { } administrators }:
+    }
+    else if (_administrators is { } administrators)
+    {
         <AdministratorsTable Administrators="administrators.Items" OnUpdate="OnUpdate" OnDelete="OnDelete" />
-        break;
-
-    default:
+        <PaginationControls PageNumber="administrators.PageNumber" PageSize="administrators.PageSize" Total="administrators.Total" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+    }
+    else
+    {
         <Skeleton />
-        break;
-}
+    }
+</FluentStack>
 
 @code {
+    private Pagination<AdministratorScheme>? _administrators;
+
     [Parameter]
     public QueryState<Pagination<AdministratorScheme>> State { get; set; } = default!;
 
@@ -24,4 +27,18 @@
 
     [Parameter]
     public EventCallback<AdministratorScheme> OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (State.CurrentData is not null)
+        {
+            _administrators = State.CurrentData;
+        }
+    }
 }
