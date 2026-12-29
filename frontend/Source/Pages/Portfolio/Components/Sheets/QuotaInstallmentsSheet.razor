@@ -38,8 +38,7 @@
             _quota = quota;
         }
 
-        _subscription = QuotasService.InstallmentsQuery.State
-            .Subscribe(state =>
+        _subscription = QuotasService.InstallmentsQuery.State.Subscribe(state =>
             {
                 if (state.CurrentData is not null)
                 {

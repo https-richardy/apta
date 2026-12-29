@@ -48,6 +48,7 @@ public sealed class FilterDueInstallmentsHandlerTests
 
         /* assert: verify the filters ask for unpaid installments due within seven days */
         var filters = Assert.Single(captured);
+
         Assert.Equal(false, filters.IsPaid);
         Assert.Equal(DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7), filters.DueUntil);
     }

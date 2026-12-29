@@ -5,7 +5,6 @@
     <PropertyColumn Property="@(installment => installment.QuotaNumber)" Title="Cota" />
 
     <TemplateColumn Title="Parcela">@context.Number · @context.Amount.ToString("C2")</TemplateColumn>
-
     <TemplateColumn Title="Vencimento">@context.DueDate.ToString("dd/MM/yyyy")</TemplateColumn>
 
     <TemplateColumn Title="Status">
