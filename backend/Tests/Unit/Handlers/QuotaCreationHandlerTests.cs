@@ -5,6 +5,7 @@ public sealed class QuotaCreationHandlerTests
     private readonly Fixture _fixture = new();
     private readonly Mock<IQuotaRepository> _repository = new();
     private readonly Mock<IProposalRepository> _proposalRepository = new();
+    private readonly Mock<IInstallmentRepository> _installmentRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMapper> _mapper = new();
 
@@ -16,12 +17,13 @@ public sealed class QuotaCreationHandlerTests
             .With(scheme => scheme.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(scheme => scheme.Group, "1234")
             .With(scheme => scheme.Number, "087")
+            .With(scheme => scheme.FirstDueDate, new DateOnly(2027, 1, 10))
             .Create();
 
         _proposalRepository.Setup(repository => repository.FilterProposalsAsync(It.IsAny<ProposalFilters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
-        var handler = new QuotaCreationHandler(_repository.Object, _proposalRepository.Object, _unitOfWork.Object, _mapper.Object);
+        var handler = new QuotaCreationHandler(_repository.Object, _proposalRepository.Object, _installmentRepository.Object, _unitOfWork.Object, _mapper.Object);
 
         /* act: handle the quota creation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -41,6 +43,8 @@ public sealed class QuotaCreationHandlerTests
         /* arrange: create a quota creation request for a formalized proposal */
         var proposal = _fixture.Build<Proposal>()
             .With(entity => entity.Stage, Stage.Formalized)
+            .With(entity => entity.TermInMonths, 80)
+            .With(entity => entity.Installment, 2373m)
             .With(entity => entity.IsDeleted, false)
             .Create();
 
@@ -48,6 +52,7 @@ public sealed class QuotaCreationHandlerTests
             .With(scheme => scheme.ProposalId, proposal.Id)
             .With(scheme => scheme.Group, "1234")
             .With(scheme => scheme.Number, "087")
+            .With(scheme => scheme.FirstDueDate, new DateOnly(2027, 1, 10))
             .Create();
 
         var scheme = _fixture.Build<QuotaScheme>()
@@ -66,13 +71,22 @@ public sealed class QuotaCreationHandlerTests
         _repository.Setup(repository => repository.InsertAsync(It.IsAny<Quota>(), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Quota quota, InsertionBehavior behavior, CancellationToken token) => quota);
 
+        var installments = new List<Installment>();
+
+        _installmentRepository.Setup(repository => repository.InsertAsync(It.IsAny<Installment>(), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Installment installment, InsertionBehavior behavior, CancellationToken token) =>
+            {
+                installments.Add(installment);
+                return installment;
+            });
+
         _mapper.Setup(mapper => mapper.Map<QuotaScheme>(It.IsAny<(Quota, Proposal)>()))
             .Returns(scheme);
 
         _unitOfWork.Setup(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task<QuotaScheme>>>()))
             .Returns((CancellationToken token, Func<CancellationToken, Task<QuotaScheme>> action) => action(token));
 
-        var handler = new QuotaCreationHandler(_repository.Object, _proposalRepository.Object, _unitOfWork.Object, _mapper.Object);
+        var handler = new QuotaCreationHandler(_repository.Object, _proposalRepository.Object, _installmentRepository.Object, _unitOfWork.Object, _mapper.Object);
 
         /* act: handle the quota creation request */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -84,6 +98,14 @@ public sealed class QuotaCreationHandlerTests
         /* assert: verify the quota was created linked to the proposal, awaiting contemplation */
         _repository.Verify(repository => repository.InsertAsync(It.Is<Quota>(quota => quota.ProposalId == proposal.Id && quota.Group == "1234" && quota.Number == "087" && quota.Status == QuotaStatus.AwaitingContemplation), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()), Times.Once);
         _repository.Verify(repository => repository.UpdateAsync(It.IsAny<Quota>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        /* assert: verify the schedule was generated from the snapshot, monthly from the first due date */
+        Assert.Equal(80, installments.Count);
+        Assert.Equal(1, installments.First().Number);
+        Assert.Equal(2373m, installments.First().Amount);
+        Assert.Equal(new DateOnly(2027, 1, 10), installments.First().DueDate);
+        Assert.Equal(80, installments.Last().Number);
+        Assert.Equal(new DateOnly(2033, 8, 10), installments.Last().DueDate);
     }
 
     [Fact(DisplayName = "when the proposal already has a quota, the existing quota is updated instead of duplicated")]
@@ -108,6 +130,16 @@ public sealed class QuotaCreationHandlerTests
             .With(scheme => scheme.ProposalId, proposal.Id)
             .With(scheme => scheme.Group, "5678")
             .With(scheme => scheme.Number, "042")
+            .With(scheme => scheme.FirstDueDate, new DateOnly(2027, 1, 10))
+            .Create();
+
+        var installment = _fixture.Build<Installment>()
+            .With(entity => entity.QuotaId, quota.Id)
+            .With(entity => entity.Number, 1)
+            .With(entity => entity.Amount, 2373m)
+            .With(entity => entity.DueDate, new DateOnly(2027, 1, 10))
+            .With(entity => entity.PaidAt, (DateOnly?)null)
+            .With(entity => entity.IsDeleted, false)
             .Create();
 
         var scheme = _fixture.Build<QuotaScheme>()
@@ -125,13 +157,16 @@ public sealed class QuotaCreationHandlerTests
         _repository.Setup(repository => repository.UpdateAsync(quota, It.IsAny<CancellationToken>()))
             .ReturnsAsync(quota);
 
+        _installmentRepository.Setup(repository => repository.FilterInstallmentsAsync(It.IsAny<InstallmentFilters>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([installment]);
+
         _mapper.Setup(mapper => mapper.Map<QuotaScheme>(It.IsAny<Quota>()))
             .Returns(scheme);
 
         _unitOfWork.Setup(unit => unit.TransactionAsync(It.IsAny<CancellationToken>(), It.IsAny<Func<CancellationToken, Task<QuotaScheme>>>()))
             .Returns((CancellationToken token, Func<CancellationToken, Task<QuotaScheme>> action) => action(token));
 
-        var handler = new QuotaCreationHandler(_repository.Object, _proposalRepository.Object, _unitOfWork.Object, _mapper.Object);
+        var handler = new QuotaCreationHandler(_repository.Object, _proposalRepository.Object, _installmentRepository.Object, _unitOfWork.Object, _mapper.Object);
 
         /* act: handle the quota creation request again */
         var result = await handler.HandleAsync(request, TestContext.Current.CancellationToken);
@@ -144,5 +179,8 @@ public sealed class QuotaCreationHandlerTests
         /* assert: verify no second quota was inserted */
         _repository.Verify(repository => repository.InsertAsync(It.IsAny<Quota>(), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()), Times.Never);
         _repository.Verify(repository => repository.UpdateAsync(quota, It.IsAny<CancellationToken>()), Times.Once);
+
+        /* assert: verify the schedule was not duplicated */
+        _installmentRepository.Verify(repository => repository.InsertAsync(It.IsAny<Installment>(), It.IsAny<InsertionBehavior>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

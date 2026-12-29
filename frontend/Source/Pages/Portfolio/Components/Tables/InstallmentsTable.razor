@@ -1,0 +1,28 @@
+<FluentDataGrid Items="@Installments.AsQueryable()" TGridItem="InstallmentScheme" GridTemplateColumns="auto 1fr 1fr 1fr auto" Style="width: 100%;">
+    <PropertyColumn Property="@(installment => installment.Number)" Title="Parcela" Sortable="true" />
+
+    <TemplateColumn Title="Valor">@context.Amount.ToString("C2")</TemplateColumn>
+    <TemplateColumn Title="Vencimento">@context.DueDate.ToString("dd/MM/yyyy")</TemplateColumn>
+    <TemplateColumn Title="Status">
+        <InstallmentStatusBadge Status="@context.Status" />
+    </TemplateColumn>
+
+    <TemplateColumn Title="">
+        @if (context.Status != InstallmentStatus.Paid)
+        {
+            <FluentButton Appearance="ButtonAppearance.Outline" OnClick="@(() => OnPay.InvokeAsync(context))">Marcar paga</FluentButton>
+        }
+        else if (context.PaidAt is { } paidAt)
+        {
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">@paidAt.ToString("dd/MM/yyyy")</FluentLabel>
+        }
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<InstallmentScheme> Installments { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<InstallmentScheme> OnPay { get; set; }
+}

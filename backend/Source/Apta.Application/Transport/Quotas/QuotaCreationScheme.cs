@@ -10,4 +10,7 @@ public sealed record QuotaCreationScheme : IDispatchable<Result<QuotaScheme>>
 
     [Description("the quota number inside the group, for example, '087'")]
     public string Number { get; init; } = default!;
+
+    [Description("the due date of the first installment of the quota schedule, for example, '2027-01-10'")]
+    public DateOnly FirstDueDate { get; init; }
 }

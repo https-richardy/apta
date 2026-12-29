@@ -1,0 +1,18 @@
+<FluentDataGrid Items="@Installments.AsQueryable()" TGridItem="InstallmentScheme" GridTemplateColumns="1fr 1fr auto auto 1fr 1fr auto" Style="width: 100%;">
+    <PropertyColumn Property="@(installment => installment.CustomerName)" Title="Cliente" Sortable="true" />
+    <PropertyColumn Property="@(installment => installment.AdministratorName)" Title="Administradora" />
+    <PropertyColumn Property="@(installment => installment.Group)" Title="Grupo" />
+    <PropertyColumn Property="@(installment => installment.QuotaNumber)" Title="Cota" />
+
+    <TemplateColumn Title="Parcela">@context.Number · @context.Amount.ToString("C2")</TemplateColumn>
+    <TemplateColumn Title="Vencimento">@context.DueDate.ToString("dd/MM/yyyy")</TemplateColumn>
+
+    <TemplateColumn Title="Status">
+        <InstallmentStatusBadge Status="@context.Status" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    [Parameter]
+    public IReadOnlyCollection<InstallmentScheme> Installments { get; set; } = [];
+}

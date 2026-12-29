@@ -70,6 +70,7 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
             .With(entity => entity.Stage, Stage.Approved)
             .With(entity => entity.TermInMonths, 80)
             .With(entity => entity.CreditAmount, 250000m)
+            .With(entity => entity.Installment, 2373m)
             .With(entity => entity.CreatedAt, DateTime.UtcNow)
             .With(entity => entity.UpdatedAt, DateTime.UtcNow)
             .With(entity => entity.IsDeleted, false)
@@ -82,10 +83,13 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
         await factory.Context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         /* act: create the quota informing group and quota number, then formalize the proposal */
+        var firstDueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+
         var quotaCreation = _fixture.Build<QuotaCreationScheme>()
             .With(scheme => scheme.ProposalId, proposal.Id)
             .With(scheme => scheme.Group, "1234")
             .With(scheme => scheme.Number, "087")
+            .With(scheme => scheme.FirstDueDate, firstDueDate)
             .Create();
 
         var quotaResponse = await httpClient.PostAsJsonAsync("/api/v1/quotas", quotaCreation, _serializer, TestContext.Current.CancellationToken);
@@ -167,6 +171,69 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
         Assert.Single(relisted.Items);
         Assert.Equal(quota.Id, relisted.Items.First().Id);
 
+        /* act: list the installment schedule of the quota */
+        var scheduleResponse = await httpClient.GetAsync($"/api/v1/quotas/{quota.Id}/installments?page=1&pageSize=100", TestContext.Current.CancellationToken);
+        var scheduleContent = await scheduleResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the schedule was generated from the snapshot and formalizing again did not duplicate it */
+        Assert.Equal(HttpStatusCode.OK, scheduleResponse.StatusCode);
+
+        var schedule = JsonSerializer.Deserialize<Pagination<InstallmentScheme>>(scheduleContent, _serializer);
+
+        Assert.NotNull(schedule);
+        Assert.Equal(80, schedule.Total);
+        Assert.Equal(80, schedule.Items.Count);
+
+        var firstInstallment = schedule.Items.First();
+
+        Assert.Equal(1, firstInstallment.Number);
+        Assert.Equal(2373m, firstInstallment.Amount);
+        Assert.Equal(firstDueDate, firstInstallment.DueDate);
+        Assert.Equal(InstallmentStatus.Overdue, firstInstallment.Status);
+        Assert.Equal(firstDueDate.AddMonths(79), schedule.Items.Last().DueDate);
+
+        /* act: list the due installments of the portfolio */
+        var dueResponse = await httpClient.GetAsync("/api/v1/quotas/installments/due?days=7&page=1&pageSize=100", TestContext.Current.CancellationToken);
+        var dueContent = await dueResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the overdue installment is listed for the operator to charge today */
+        Assert.Equal(HttpStatusCode.OK, dueResponse.StatusCode);
+
+        var due = JsonSerializer.Deserialize<Pagination<InstallmentScheme>>(dueContent, _serializer);
+
+        Assert.NotNull(due);
+        Assert.Contains(due.Items, installment => installment.Id == firstInstallment.Id && installment.Status == InstallmentStatus.Overdue);
+
+        /* act: mark the overdue installment as paid */
+        var payment = _fixture.Build<InstallmentPaymentScheme>()
+            .With(scheme => scheme.Id, firstInstallment.Id)
+            .With(scheme => scheme.PaidAt, DateOnly.FromDateTime(DateTime.UtcNow))
+            .Create();
+
+        var paymentResponse = await httpClient.PatchAsJsonAsync($"/api/v1/quotas/installments/{firstInstallment.Id}/payment", payment, _serializer, TestContext.Current.CancellationToken);
+        var paymentContent = await paymentResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the installment was paid with the payment date */
+        Assert.Equal(HttpStatusCode.OK, paymentResponse.StatusCode);
+
+        var paid = JsonSerializer.Deserialize<InstallmentScheme>(paymentContent, _serializer);
+
+        Assert.NotNull(paid);
+        Assert.Equal(InstallmentStatus.Paid, paid.Status);
+        Assert.Equal(payment.PaidAt, paid.PaidAt);
+
+        /* act: list the due installments again after paying */
+        var dueAgainResponse = await httpClient.GetAsync("/api/v1/quotas/installments/due?days=7&page=1&pageSize=100", TestContext.Current.CancellationToken);
+        var dueAgainContent = await dueAgainResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        /* assert: verify the paid installment left the due list */
+        Assert.Equal(HttpStatusCode.OK, dueAgainResponse.StatusCode);
+
+        var dueAgain = JsonSerializer.Deserialize<Pagination<InstallmentScheme>>(dueAgainContent, _serializer);
+
+        Assert.NotNull(dueAgain);
+        Assert.DoesNotContain(dueAgain.Items, installment => installment.Id == firstInstallment.Id);
+
         /* act: update the quota status to contemplated */
         var statusUpdate = _fixture.Build<QuotaStatusUpdateScheme>()
             .With(scheme => scheme.Id, quota.Id)
@@ -194,6 +261,7 @@ public sealed class QuotasControllerTests(ApplicationFixture factory) :
             .With(scheme => scheme.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(scheme => scheme.Group, string.Empty)
             .With(scheme => scheme.Number, string.Empty)
+            .With(scheme => scheme.FirstDueDate, new DateOnly(2027, 1, 10))
             .Create();
 
         /* act: send POST request to the quotas endpoint */

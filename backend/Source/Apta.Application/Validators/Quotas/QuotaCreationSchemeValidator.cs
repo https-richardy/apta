@@ -23,5 +23,9 @@ public sealed class QuotaCreationSchemeValidator : AbstractValidator<QuotaCreati
             .WithMessage("quota number is required.")
             .MaximumLength(50)
             .WithMessage("quota number must be at most 50 characters long.");
+
+        RuleFor(quota => quota.FirstDueDate)
+            .NotEqual(default(DateOnly))
+            .WithMessage("first due date is required.");
     }
 }

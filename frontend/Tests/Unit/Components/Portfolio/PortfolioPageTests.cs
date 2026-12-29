@@ -42,6 +42,13 @@ public sealed class PortfolioPageTests : BunitContext
         _client.Setup(client => client.GetQuotasAsync(It.IsAny<QuotaFiltersParameters>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<Pagination<QuotaScheme>>.Success(page));
 
+        var duePage = _fixture.Build<Pagination<InstallmentScheme>>()
+            .With(pagination => pagination.Items, [])
+            .Create();
+
+        _client.Setup(client => client.GetDueInstallmentsAsync(It.IsAny<DueInstallmentsParameters>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<Pagination<InstallmentScheme>>.Success(duePage));
+
         /* act: render the page */
         var component = Render<Pages.Portfolio.Portfolio>();
 
@@ -50,5 +57,6 @@ public sealed class PortfolioPageTests : BunitContext
 
         Assert.Contains("Carteira", component.Markup);
         Assert.Contains("1234", component.Markup);
+        Assert.Contains("Vencimentos", component.Markup);
     }
 }

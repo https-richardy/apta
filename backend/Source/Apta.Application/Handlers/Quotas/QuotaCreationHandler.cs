@@ -1,6 +1,6 @@
 namespace Apta.Application.Handlers.Quotas;
 
-public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalRepository proposalRepository, IUnitOfWork unitOfWork, IMapper mapper) :
+public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalRepository proposalRepository, IInstallmentRepository installmentRepository, IUnitOfWork unitOfWork, IMapper mapper) :
     IDispatchHandler<QuotaCreationScheme, Result<QuotaScheme>>
 {
     public async Task<Result<QuotaScheme>> HandleAsync(QuotaCreationScheme parameters, CancellationToken cancellation = default)
@@ -26,6 +26,13 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
         var quotas = await repository.FilterQuotasAsync(quotaFilters, cancellation);
         var existingQuota = quotas.FirstOrDefault();
 
+        var installmentFilters = InstallmentFilters.AsBuilder()
+            .WithPagination(PaginationFilters.From(1, 1))
+            .WithQuotaId(existingQuota?.Id)
+            .WithIsDeleted(false)
+            .Build();
+
+        var existingInstallments = existingQuota is null ? [] : await installmentRepository.FilterInstallmentsAsync(installmentFilters, cancellation);
         var details = await unitOfWork.TransactionAsync(cancellation, async cancellationToken =>
         {
             if (existingQuota is null)
@@ -38,6 +45,15 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
 
                 var persistedQuota = await repository.InsertAsync(quota, cancellation: cancellationToken);
 
+                foreach (var installment in Enumerable.Range(1, proposal.TermInMonths).Select(number => new Installment()
+                    .SetQuotaId(persistedQuota.Id)
+                    .SetNumber(number)
+                    .SetAmount(proposal.Installment)
+                    .SetDueDate(parameters.FirstDueDate.AddMonths(number - 1))))
+                {
+                    await installmentRepository.InsertAsync(installment, cancellation: cancellationToken);
+                }
+
                 return mapper.Map<QuotaScheme>((persistedQuota, proposal));
             }
 
@@ -45,6 +61,17 @@ public sealed class QuotaCreationHandler(IQuotaRepository repository, IProposalR
             existingQuota.Number = parameters.Number.Trim();
 
             var updatedQuota = await repository.UpdateAsync(existingQuota, cancellationToken);
+            if (existingInstallments.Count == 0)
+            {
+                foreach (var installment in Enumerable.Range(1, proposal.TermInMonths).Select(number => new Installment()
+                    .SetQuotaId(updatedQuota.Id)
+                    .SetNumber(number)
+                    .SetAmount(proposal.Installment)
+                    .SetDueDate(parameters.FirstDueDate.AddMonths(number - 1))))
+                {
+                    await installmentRepository.InsertAsync(installment, cancellation: cancellationToken);
+                }
+            }
 
             return mapper.Map<QuotaScheme>(updatedQuota);
         });

@@ -35,6 +35,49 @@ public sealed class QuotasController(IDispatcher dispatcher) : ControllerBase
         };
     }
 
+    [HttpGet("{id}/installments")]
+    [Authorize]
+    [EndpointDescription("searches for the installment schedule of a quota identified by its unique identifier")]
+    public async Task<IActionResult> FilterInstallmentsAsync([FromRoute] string id, [FromQuery] InstallmentFiltersParameters request, CancellationToken cancellation)
+    {
+        var result = await dispatcher.DispatchAsync(request with { QuotaId = id }, cancellation);
+
+        return result switch
+        {
+            { IsSuccess: true } => StatusCode(StatusCodes.Status200OK, result.Data),
+        };
+    }
+
+    [HttpGet("installments/due")]
+    [Authorize]
+    [EndpointDescription("searches for the installments due in the next days and the overdue ones in the office portfolio")]
+    public async Task<IActionResult> FilterDueInstallmentsAsync([FromQuery] DueInstallmentsParameters request, CancellationToken cancellation)
+    {
+        var result = await dispatcher.DispatchAsync(request, cancellation);
+
+        return result switch
+        {
+            { IsSuccess: true } => StatusCode(StatusCodes.Status200OK, result.Data),
+        };
+    }
+
+    [HttpPatch("installments/{id}/payment")]
+    [Authorize]
+    [EndpointDescription("marks an installment identified by its unique identifier as paid on the provided date")]
+    public async Task<IActionResult> PayInstallmentAsync([FromRoute] string id, [FromBody] InstallmentPaymentScheme request, CancellationToken cancellation)
+    {
+        var result = await dispatcher.DispatchAsync(request with { Id = id }, cancellation);
+
+        return result switch
+        {
+            { IsSuccess: true } when result.Data is not null =>
+                StatusCode(StatusCodes.Status200OK, result.Data),
+
+            { IsFailure: true } when result.Error == InstallmentErrors.DoesNotExist =>
+                StatusCode(StatusCodes.Status404NotFound, result.Error),
+        };
+    }
+
     [HttpPatch("{id}/status")]
     [Authorize]
     [EndpointDescription("updates the status of a quota identified by its unique identifier to the provided status")]

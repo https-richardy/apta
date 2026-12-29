@@ -11,7 +11,7 @@ public sealed class ProposalFormalizationFormTests : BunitContext
         Services.AddScoped<IValidator<QuotaCreationScheme>, QuotaCreationValidator>();
     }
 
-    [Fact(DisplayName = "[component] - when rendered, group and quota fields with help text are shown")]
+    [Fact(DisplayName = "[component] - when rendered, group, quota and first due date fields with help text are shown")]
     public void When_Rendered_Then_GroupAndQuotaFieldsAreShown()
     {
         /* arrange: create the formalization model */
@@ -19,6 +19,7 @@ public sealed class ProposalFormalizationFormTests : BunitContext
             .With(quota => quota.ProposalId, "proposal_d3TjZUiCvu32Uq2LiapbNWjKa")
             .With(quota => quota.Group, "1234")
             .With(quota => quota.Number, "087")
+            .With(quota => quota.FirstDueDate, new DateOnly(2027, 1, 10))
             .Create();
 
         /* act: render the form */
@@ -28,6 +29,7 @@ public sealed class ProposalFormalizationFormTests : BunitContext
         /* assert: verify group and quota fields are displayed */
         Assert.Contains("Grupo", component.Markup);
         Assert.Contains("Cota", component.Markup);
+        Assert.Contains("Primeiro vencimento", component.Markup);
 
         /* assert: verify the help text and submit action are displayed */
         Assert.Contains("Grupo atribuído pela administradora na formalização.", component.Markup);
