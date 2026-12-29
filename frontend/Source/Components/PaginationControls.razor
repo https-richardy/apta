@@ -3,8 +3,8 @@
     <FluentSpacer />
     <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Por página</FluentLabel>
     <FluentSelect TOption="int" TValue="int" Items="@(new[] { 10, 25, 50, 100 })" OptionText="@(size => size.ToString())" OptionValue="@(size => size)" Value="@PageSize" ValueChanged="@(size => OnPageSizeChanged.InvokeAsync(size))" Style="width: 84px;" />
-    <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Size20.ChevronLeft())" Title="Página anterior" Disabled="@(!HasPreviousPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber - 1))" />
-    <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@(new Size20.ChevronRight())" Title="Próxima página" Disabled="@(!HasNextPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber + 1))" />
+    <FluentButton Appearance="ButtonAppearance.Outline" IconStart="@(new Size20.ChevronLeft())" Title="Página anterior" Disabled="@(!HasPreviousPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber - 1))" Style="flex: 0 0 auto;">Anterior</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Outline" IconEnd="@(new Size20.ChevronRight())" Title="Próxima página" Disabled="@(!HasNextPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber + 1))" Style="flex: 0 0 auto;">Próxima</FluentButton>
 </FluentStack>
 
 @code {

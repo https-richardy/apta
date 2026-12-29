@@ -23,6 +23,8 @@ public sealed class PaginationControlsTests : BunitContext
         /* assert: the operator sees where he is and how much there is */
         Assert.Contains("Página 2 de 3", content.Markup);
         Assert.Contains("25 registros", content.Markup);
+        Assert.Contains("Anterior", content.Markup);
+        Assert.Contains("Próxima", content.Markup);
     }
 
     [Fact(DisplayName = "[component] - when the next and previous actions are clicked, the adjacent pages are requested")]
