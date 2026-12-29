@@ -14,7 +14,7 @@ O que você precisa ter instalado para começar:
 
 | Ferramenta | Para quê | Download |
 |------------|----------|----------|
-| **Docker Desktop** | rodar a infra local (MongoDB, Keycloak, Seq) | https://www.docker.com/products/docker-desktop/ |
+| **Docker Desktop** | rodar a infra local (PostgreSQL, Keycloak, Seq) | https://www.docker.com/products/docker-desktop/ |
 | **.NET 10 SDK** | compilar e rodar o backend | https://dotnet.microsoft.com/download/dotnet/10.0 |
 | **DBeaver Community** *(opcional)* | GUI de banco de dados para navegar e gerenciar o PostgreSQL | https://dbeaver.io/ |
 | **IDE** | escrever, depurar e executar a codebase | VS Code · https://code.visualstudio.com/ ou Visual Studio · https://visualstudio.microsoft.com/ |
@@ -26,7 +26,7 @@ O que você precisa ter instalado para começar:
 
 ## RODANDO A INFRAESTRUTURA
 
-A infra local (MongoDB, Keycloak e Seq) sobe via Docker Compose. Ela lê um
+A infra local (PostgreSQL, Keycloak e Seq) sobe via Docker Compose. Ela lê um
 arquivo `.env`; então, a partir da raiz do repositório, suba tudo:
 
 ```bash
@@ -37,7 +37,7 @@ Serviços disponíveis:
 
 | Serviço | Endereço | Credenciais padrão (`.env`) | Documentação |
 |---------|----------|------------------------------|--------------|
-| **MongoDB** | `localhost:27017` | `admin` / `admin` | https://www.mongodb.com/docs/manual/ |
+| **PostgreSQL 17** | `localhost:5432` | `POSTGRES_USER` / `POSTGRES_PASSWORD` | https://www.postgresql.org/docs/ |
 | **Keycloak** | http://localhost:8080 | `admin` / `admin` | https://www.keycloak.org/documentation |
 | **Seq** (logs) | http://localhost:5341 | `admin` / `admin` | https://docs.datalust.co/docs |
 
