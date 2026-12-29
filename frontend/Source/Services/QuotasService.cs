@@ -5,6 +5,9 @@ public sealed class QuotasService
     public IQuery<QuotaFiltersParameters, Pagination<QuotaScheme>> Query { get; private set; }
     public IMutation<QuotaCreationScheme, QuotaScheme> CreateMutation { get; private set; }
     public IMutation<QuotaStatusUpdateScheme, QuotaScheme> StatusUpdateMutation { get; private set; }
+    public IQuery<InstallmentFiltersParameters, Pagination<InstallmentScheme>> InstallmentsQuery { get; private set; }
+    public IQuery<DueInstallmentsParameters, Pagination<InstallmentScheme>> DueInstallmentsQuery { get; private set; }
+    public IMutation<InstallmentPaymentScheme, InstallmentScheme> PaymentMutation { get; private set; }
 
     public QuotasService(IQueryClient queryClient, IQuotasClient quotasClient)
     {
@@ -64,6 +67,55 @@ public sealed class QuotasService
                 if (result.IsFailure || result.Data is null)
                 {
                     throw new InvalidOperationException("não foi possível atualizar o status da cota");
+                }
+
+                return result.Data;
+            }
+        });
+
+        InstallmentsQuery = queryClient.CreateQuery(new QueryOptions<InstallmentFiltersParameters, Pagination<InstallmentScheme>>
+        {
+            KeyFactory = filters => QueryKey.From("installments", filters),
+            Fetcher = async (filters, cancellation) =>
+            {
+                var result = await quotasClient.GetInstallmentsAsync(filters, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível carregar as parcelas da cota");
+                }
+
+                return result.Data;
+            }
+        });
+
+        DueInstallmentsQuery = queryClient.CreateQuery(new QueryOptions<DueInstallmentsParameters, Pagination<InstallmentScheme>>
+        {
+            KeyFactory = parameters => QueryKey.From("due-installments", parameters),
+            Fetcher = async (parameters, cancellation) =>
+            {
+                var result = await quotasClient.GetDueInstallmentsAsync(parameters, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível carregar os vencimentos da carteira");
+                }
+
+                return result.Data;
+            }
+        });
+
+        PaymentMutation = queryClient.CreateMutation(new MutationOptions<InstallmentPaymentScheme, InstallmentScheme>
+        {
+            OnSettled = () =>
+            {
+                InstallmentsQuery.Refetch();
+                DueInstallmentsQuery.Refetch();
+            },
+            Mutator = async (scheme, cancellation) =>
+            {
+                var result = await quotasClient.PayInstallmentAsync(scheme, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível marcar a parcela como paga");
                 }
 
                 return result.Data;

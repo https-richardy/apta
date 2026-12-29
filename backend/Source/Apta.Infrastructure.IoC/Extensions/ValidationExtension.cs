@@ -28,5 +28,8 @@ internal static class ValidationExtension
         services.AddScoped<IValidator<QuotaCreationScheme>, QuotaCreationSchemeValidator>();
         services.AddScoped<IValidator<QuotaFiltersParameters>, QuotaFiltersParametersValidator>();
         services.AddScoped<IValidator<QuotaStatusUpdateScheme>, QuotaStatusUpdateSchemeValidator>();
+        services.AddScoped<IValidator<InstallmentFiltersParameters>, InstallmentFiltersParametersValidator>();
+        services.AddScoped<IValidator<DueInstallmentsParameters>, DueInstallmentsParametersValidator>();
+        services.AddScoped<IValidator<InstallmentPaymentScheme>, InstallmentPaymentSchemeValidator>();
     }
 }

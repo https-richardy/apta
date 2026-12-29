@@ -1,0 +1,65 @@
+@inject QuotasService QuotasService
+@implements IDisposable
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Style="padding: 24px; width: 100%;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+        <FluentLabel Style="font-size: 1.1rem; font-weight: 700;">Parcelas da cota</FluentLabel>
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">@_quota.CustomerName · @_quota.AdministratorName · Grupo @_quota.Group · Cota @_quota.Number</FluentLabel>
+    </FluentStack>
+
+    @if (_installments is { } installments && installments.Items.Count > 0)
+    {
+        <InstallmentsTable Installments="installments.Items" OnPay="PayAsync" />
+    }
+    else if (_installments is not null)
+    {
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Esta cota ainda não tem cronograma de parcelas.</FluentLabel>
+    }
+    else
+    {
+        <QuotasSkeleton />
+    }
+</FluentStack>
+
+@code {
+    private QuotaScheme _quota = new();
+    private Pagination<InstallmentScheme>? _installments;
+    private IDisposable? _subscription;
+
+    [CascadingParameter]
+    public IDialogInstance Instance { get; set; } = default!;
+
+    public void Dispose() => _subscription?.Dispose();
+
+    protected override void OnInitialized()
+    {
+        if (Instance.Options.Data is QuotaScheme quota)
+        {
+            _quota = quota;
+        }
+
+        _subscription = QuotasService.InstallmentsQuery.State
+            .Subscribe(state =>
+            {
+                if (state.CurrentData is not null)
+                {
+                    _installments = state.CurrentData;
+                }
+
+                _ = InvokeAsync(StateHasChanged);
+            });
+
+        QuotasService.InstallmentsQuery.SetArgs(new InstallmentFiltersParameters { QuotaId = _quota.Id, Page = 1, PageSize = 100 });
+    }
+
+    private Task PayAsync(InstallmentScheme installment)
+    {
+        QuotasService.PaymentMutation.Execute(new InstallmentPaymentScheme
+        {
+            Id = installment.Id,
+            PaidAt = DateOnly.FromDateTime(DateTime.Now)
+        });
+
+        return Task.CompletedTask;
+    }
+}

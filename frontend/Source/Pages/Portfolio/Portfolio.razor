@@ -3,6 +3,7 @@
 
 @implements IDisposable
 @inject QuotasService QuotasService
+@inject IDialogService DialogService
 
 <PageTitle>Carteira | Apta™</PageTitle>
 
@@ -10,24 +11,47 @@
     <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <Presentation Title="Carteira" Description="Acompanhe as cotas formalizadas do escritório, do grupo e número da cota ao status de contemplação." />
-            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" />
+            <DueInstallmentsContent State="QuotasService.DueInstallmentsQuery.CurrentState" />
+            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" OnOpenInstallments="OpenInstallmentsAsync" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
 
 @code {
     private QuotaFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
+    private DueInstallmentsParameters _dueParameters = new() { Days = 7, Page = 1, PageSize = 100 };
     private IDisposable? _subscription;
+    private IDisposable? _dueSubscription;
 
-    public void Dispose() => _subscription?.Dispose();
+    public void Dispose()
+    {
+        _subscription?.Dispose();
+        _dueSubscription?.Dispose();
+    }
 
     protected override void OnInitialized()
     {
         _subscription = QuotasService.Query.State
             .Subscribe(_ => InvokeAsync(StateHasChanged));
 
+        _dueSubscription = QuotasService.DueInstallmentsQuery.State
+            .Subscribe(_ => InvokeAsync(StateHasChanged));
+
         QuotasService.Query
             .SetArgs(_filters);
+
+        QuotasService.DueInstallmentsQuery
+            .SetArgs(_dueParameters);
+    }
+
+    private async Task OpenInstallmentsAsync(QuotaScheme quota)
+    {
+        await DialogService.ShowDrawerAsync<QuotaInstallmentsSheet>(options =>
+        {
+            options.Data = quota;
+            options.Alignment = DialogAlignment.End;
+            options.Width = "640px";
+        });
     }
 
     private Task UpdateStatusAsync((QuotaScheme Quota, QuotaStatus Status) update)

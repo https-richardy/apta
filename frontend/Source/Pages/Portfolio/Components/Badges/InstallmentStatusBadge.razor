@@ -1,0 +1,9 @@
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" VerticalAlignment="VerticalAlignment.Center">
+    <FluentIcon Value="@Status.ToIcon()" Color="Color.Custom" CustomColor="@Status.ToAccentColor()" />
+    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@Status.ToDisplayName()</FluentBadge>
+</FluentStack>
+
+@code {
+    [Parameter]
+    public InstallmentStatus Status { get; set; }
+}

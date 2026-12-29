@@ -105,6 +105,51 @@ namespace Apta.Infrastructure.Persistence.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("Apta.Domain.Aggregates.Installment", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("PaidAt")
+                        .HasColumnType("date");
+
+                    b.Property<string>("QuotaId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DueDate");
+
+                    b.HasIndex("QuotaId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("Installments");
+                });
+
             modelBuilder.Entity("Apta.Domain.Aggregates.Offer", b =>
                 {
                     b.Property<string>("Id")
@@ -380,6 +425,17 @@ namespace Apta.Infrastructure.Persistence.Migrations
                     b.ToTable("Quotas");
                 });
 
+            modelBuilder.Entity("Apta.Domain.Aggregates.Installment", b =>
+                {
+                    b.HasOne("Apta.Domain.Aggregates.Quota", "Quota")
+                        .WithMany()
+                        .HasForeignKey("QuotaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Quota");
+                });
+
             modelBuilder.Entity("Apta.Domain.Aggregates.Offer", b =>
                 {
                     b.HasOne("Apta.Domain.Aggregates.Administrator", null)
@@ -412,11 +468,13 @@ namespace Apta.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Apta.Domain.Aggregates.Quota", b =>
                 {
-                    b.HasOne("Apta.Domain.Aggregates.Proposal", null)
+                    b.HasOne("Apta.Domain.Aggregates.Proposal", "Proposal")
                         .WithMany()
                         .HasForeignKey("ProposalId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Proposal");
                 });
 #pragma warning restore 612, 618
         }

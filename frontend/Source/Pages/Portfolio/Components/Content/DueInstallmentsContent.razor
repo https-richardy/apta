@@ -1,0 +1,34 @@
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="12" Style="width: 100%;">
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Size20.CalendarClock())" Color="Color.Default" />
+        <FluentLabel Style="font-weight: 700;">Vencimentos</FluentLabel>
+        <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Atrasadas e as que vencem nos próximos 7 dias, da mais urgente pra menos urgente.</FluentLabel>
+    </FluentStack>
+
+    @if (_installments is { } installments && installments.Items.Count > 0)
+    {
+        <DueInstallmentsTable Installments="installments.Items" />
+    }
+    else if (_installments is not null)
+    {
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" Style="padding: 24px 12px;">
+            <FluentIcon Value="@(new Size20.CheckmarkCircle())" Color="Color.Default" />
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Nenhuma parcela atrasada ou vencendo nos próximos 7 dias. Carteira em dia.</FluentLabel>
+        </FluentStack>
+    }
+</FluentStack>
+
+@code {
+    private Pagination<InstallmentScheme>? _installments;
+
+    [Parameter]
+    public QueryState<Pagination<InstallmentScheme>> State { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        if (State.CurrentData is not null)
+        {
+            _installments = State.CurrentData;
+        }
+    }
+}

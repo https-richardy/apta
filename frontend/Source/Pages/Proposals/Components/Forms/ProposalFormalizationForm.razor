@@ -17,6 +17,17 @@
             </FluentStack>
         </FluentStack>
 
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Width="100%">
+            <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;">
+                <FluentLabel Style="font-size: 0.85rem; font-weight: 600;">Primeiro vencimento</FluentLabel>
+                <FluentDatePicker TValue="DateOnly?" Value="@Model.FirstDueDate" ValueChanged="@((DateOnly? value) => Model.FirstDueDate = value)" Style="width: 100%;" />
+                <FluentLabel Size="LabelSize.Small" Style="display: block; margin-top: 4px; opacity: 0.6;">Vencimento da primeira parcela; as demais vencem mensalmente a partir dele.</FluentLabel>
+                <FluentValidationMessage For="@(() => Model.FirstDueDate)" />
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical" Style="flex: 1; min-width: 0;" />
+        </FluentStack>
+
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
             <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Primary">Formalizar e criar cota</FluentButton>
             <FluentButton Appearance="ButtonAppearance.Default" OnClick="OnCancel">Cancelar</FluentButton>

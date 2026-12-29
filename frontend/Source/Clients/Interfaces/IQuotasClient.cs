@@ -16,4 +16,19 @@ public interface IQuotasClient
         QuotaStatusUpdateScheme parameters,
         CancellationToken cancellation = default
     );
+
+    public Task<Result<Pagination<InstallmentScheme>>> GetInstallmentsAsync(
+        InstallmentFiltersParameters parameters,
+        CancellationToken cancellation = default
+    );
+
+    public Task<Result<Pagination<InstallmentScheme>>> GetDueInstallmentsAsync(
+        DueInstallmentsParameters parameters,
+        CancellationToken cancellation = default
+    );
+
+    public Task<Result<InstallmentScheme>> PayInstallmentAsync(
+        InstallmentPaymentScheme parameters,
+        CancellationToken cancellation = default
+    );
 }
