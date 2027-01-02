@@ -115,7 +115,7 @@ public sealed class OfferPageTests : BunitContext
         /* act: click the next page action in the pagination controls */
         var controls = component.FindComponent<PaginationControls>();
 
-        controls.FindAll("fluent-button")[5].Click();
+        controls.FindAll("fluent-button")[1].Click();
 
         /* assert: the client was called again asking for the second page */
         component.WaitForAssertion(() => _client.Verify(client => client.GetOffersAsync(It.Is<OfferFiltersParameters>(parameters => parameters.Page == 2), It.IsAny<CancellationToken>()), Times.Once));

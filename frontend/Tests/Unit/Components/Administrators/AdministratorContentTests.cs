@@ -124,7 +124,7 @@ public sealed class AdministratorContentTests : BunitContext
 
         var controls = content.FindComponent<PaginationControls>();
 
-        controls.FindAll("fluent-button")[5].Click();
+        controls.FindAll("fluent-button")[1].Click();
 
         /* assert: the second page was requested through the content */
         Assert.Equal(2, requested);

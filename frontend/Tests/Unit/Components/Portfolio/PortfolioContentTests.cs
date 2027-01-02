@@ -74,8 +74,13 @@ public sealed class PortfolioContentTests : BunitContext
     public void When_PaginationRequestsNextPage_Then_PageChangeIsForwarded()
     {
         /* arrange: a successful query state on the first of three pages */
+        var quotas = _fixture.Build<QuotaScheme>()
+            .With(quota => quota.Status, QuotaStatus.AwaitingContemplation)
+            .CreateMany(2)
+            .ToList();
+
         var page = _fixture.Build<Pagination<QuotaScheme>>()
-            .With(pagination => pagination.Items, _fixture.Build<QuotaScheme>().With(quota => quota.Status, QuotaStatus.AwaitingContemplation).CreateMany(2).ToList())
+            .With(pagination => pagination.Items, quotas)
             .With(pagination => pagination.Total, 25)
             .With(pagination => pagination.PageNumber, 1)
             .With(pagination => pagination.PageSize, 10)
@@ -91,7 +96,7 @@ public sealed class PortfolioContentTests : BunitContext
 
         var controls = content.FindComponent<PaginationControls>();
 
-        controls.FindAll("fluent-button")[5].Click();
+        controls.FindAll("fluent-button")[1].Click();
 
         /* assert: the second page was requested through the content */
         Assert.Equal(2, requested);
