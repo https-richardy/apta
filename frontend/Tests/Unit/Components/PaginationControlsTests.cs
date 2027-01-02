@@ -45,8 +45,8 @@ public sealed class PaginationControlsTests : BunitContext
         /* act: click previous and then next */
         var buttons = content.FindAll("fluent-button");
 
-        buttons[0].Click();
-        buttons[1].Click();
+        buttons[4].Click();
+        buttons[5].Click();
 
         /* assert: the adjacent pages were requested in order */
         Assert.Equal([1, 3], requested);
@@ -71,18 +71,18 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.HasPreviousPage, true));
 
         /* assert: only the unavailable direction is disabled on each edge */
-        Assert.NotNull(first.FindAll("fluent-button")[0].GetAttribute("disabled"));
-        Assert.Null(first.FindAll("fluent-button")[1].GetAttribute("disabled"));
+        Assert.NotNull(first.FindAll("fluent-button")[4].GetAttribute("disabled"));
+        Assert.Null(first.FindAll("fluent-button")[5].GetAttribute("disabled"));
 
-        Assert.Null(last.FindAll("fluent-button")[0].GetAttribute("disabled"));
-        Assert.NotNull(last.FindAll("fluent-button")[1].GetAttribute("disabled"));
+        Assert.Null(last.FindAll("fluent-button")[4].GetAttribute("disabled"));
+        Assert.NotNull(last.FindAll("fluent-button")[5].GetAttribute("disabled"));
     }
 
-    [Fact(DisplayName = "[component] - when the page size is changed, the new size is requested")]
-    public async Task When_PageSizeChanged_Then_NewSizeIsRequested()
+    [Fact(DisplayName = "[component] - when the page size is changed, each new size is requested exactly once and the current size is ignored")]
+    public void When_PageSizeChanged_Then_EachNewSizeIsRequestedExactlyOnce()
     {
-        /* arrange: capture the requested size */
-        var requested = 0;
+        /* arrange: capture every requested size */
+        var requested = new List<int>();
 
         var content = Render<PaginationControls>(parameters => parameters
             .Add(component => component.PageNumber, 1)
@@ -90,15 +90,18 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.Total, 25)
             .Add(component => component.TotalPages, 3)
             .Add(component => component.HasNextPage, true)
-            .Add(component => component.OnPageSizeChanged, size => requested = size));
+            .Add(component => component.OnPageSizeChanged, size => requested.Add(size)));
 
-        /* act: choose a bigger page size in the menu */
-        var item = content.FindComponents<FluentMenuItem>()[2];
+        /* act: choose every size in sequence, including the current one */
+        var buttons = content.FindAll("fluent-button");
 
-        await content.InvokeAsync(() => item.Instance.OnClick.InvokeAsync(new MenuItemEventArgs()));
+        buttons[1].Click();
+        buttons[2].Click();
+        buttons[3].Click();
+        buttons[0].Click();
 
-        /* assert: the new size was requested */
-        Assert.Equal(50, requested);
+        /* assert: each change fired a single request, with no repeated invocation looping back */
+        Assert.Equal([25, 50, 100], requested);
     }
 
     [Fact(DisplayName = "[component] - when there are no records, a single empty page is shown with both actions disabled")]
@@ -115,12 +118,12 @@ public sealed class PaginationControlsTests : BunitContext
         Assert.Contains("Página 1 de 1", content.Markup);
         Assert.Contains("0 registros", content.Markup);
 
-        Assert.NotNull(content.FindAll("fluent-button")[0].GetAttribute("disabled"));
-        Assert.NotNull(content.FindAll("fluent-button")[1].GetAttribute("disabled"));
+        Assert.NotNull(content.FindAll("fluent-button")[4].GetAttribute("disabled"));
+        Assert.NotNull(content.FindAll("fluent-button")[5].GetAttribute("disabled"));
     }
 
-    [Fact(DisplayName = "[component] - when rendered, the page size menu is compact so the controls fit on a single line inside a sheet without overlapping or wrapping")]
-    public void When_Rendered_Then_PageSizeMenuIsCompact()
+    [Fact(DisplayName = "[component] - when rendered, the page size buttons are compact so the controls fit on a single line inside a sheet without overlapping or wrapping")]
+    public void When_Rendered_Then_PageSizeButtonsAreCompact()
     {
         /* act: render the controls */
         var content = Render<PaginationControls>(parameters => parameters
@@ -130,8 +133,9 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.TotalPages, 2)
             .Add(component => component.HasNextPage, true));
 
-        /* assert: no wide fixed select width is reserved, and every control stays visible on the same line */
+        /* assert: no wide fixed select or menu overlay is used, and every control stays visible on the same line */
         Assert.DoesNotContain("180px", content.Markup);
+        Assert.DoesNotContain("fluent-menu", content.Markup);
         Assert.Contains("Por página", content.Markup);
         Assert.Contains("Anterior", content.Markup);
         Assert.Contains("Próxima", content.Markup);

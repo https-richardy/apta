@@ -56,7 +56,7 @@ public sealed class ProposalPageTests : BunitContext
     }
 
     [Fact(DisplayName = "[component] - when thirteen proposals are paged by ten, navigating forth and back shows each page in the list")]
-    public async Task When_ThirteenProposalsPagedByTen_Then_NavigatingForthAndBackShowsEachPage()
+    public void When_ThirteenProposalsPagedByTen_Then_NavigatingForthAndBackShowsEachPage()
     {
         /* arrange: thirteen proposals served page by page by the client */
         var proposals = Enumerable.Range(1, 13)
@@ -83,9 +83,7 @@ public sealed class ProposalPageTests : BunitContext
 
         component.WaitForAssertion(() => Assert.Contains("Cliente 13", component.Markup));
 
-        var item = component.FindComponents<FluentMenuItem>()[0];
-
-        await component.InvokeAsync(() => item.Instance.OnClick.InvokeAsync(new MenuItemEventArgs()));
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[0].Click();
 
         /* assert: the first page shows the first ten proposals */
         component.WaitForAssertion(() =>
@@ -97,7 +95,7 @@ public sealed class ProposalPageTests : BunitContext
         });
 
         /* act: navigate to the second page */
-        component.FindComponent<PaginationControls>().FindAll("fluent-button")[1].Click();
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[5].Click();
 
         /* assert: the list shows only the last three proposals */
         component.WaitForAssertion(() =>
@@ -110,7 +108,7 @@ public sealed class ProposalPageTests : BunitContext
         });
 
         /* act: navigate back to the first page */
-        component.FindComponent<PaginationControls>().FindAll("fluent-button")[0].Click();
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[4].Click();
 
         /* assert: the list shows the first ten proposals again */
         component.WaitForAssertion(() =>

@@ -2,15 +2,12 @@
     <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7; flex: 0 0 auto;">Página @PageNumber de @TotalPages · @Total @(Total == 1 ? "registro" : "registros")</FluentLabel>
     <FluentSpacer />
     <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7; flex: 0 0 auto;">Por página</FluentLabel>
-    <FluentMenu Style="flex: 0 0 auto;">
-        <FluentMenuButton Appearance="ButtonAppearance.Outline" IconEnd="@(new Size20.ChevronDown())" Title="Registros por página">@PageSize</FluentMenuButton>
-        <FluentMenuList>
-            @foreach (var size in new[] { 10, 25, 50, 100 })
-            {
-                <FluentMenuItem Checked="@(size == PageSize)" OnClick="@(() => OnPageSizeChanged.InvokeAsync(size))">@size</FluentMenuItem>
-            }
-        </FluentMenuList>
-    </FluentMenu>
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" VerticalAlignment="VerticalAlignment.Center" Style="flex: 0 0 auto;">
+        @foreach (var size in new[] { 10, 25, 50, 100 })
+        {
+            <FluentButton Appearance="@(size == PageSize ? ButtonAppearance.Primary : ButtonAppearance.Outline)" Title="@($"{size} registros por página")" OnClick="@(() => ChangePageSizeAsync(size))" Style="min-width: 38px; padding: 0 6px;">@size</FluentButton>
+        }
+    </FluentStack>
     <FluentButton Appearance="ButtonAppearance.Outline" IconStart="@(new Size20.ChevronLeft())" Title="Página anterior" Disabled="@(!HasPreviousPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber - 1))" Style="flex: 0 0 auto;">Anterior</FluentButton>
     <FluentButton Appearance="ButtonAppearance.Outline" IconEnd="@(new Size20.ChevronRight())" Title="Próxima página" Disabled="@(!HasNextPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber + 1))" Style="flex: 0 0 auto;">Próxima</FluentButton>
 </FluentStack>
@@ -39,4 +36,9 @@
 
     [Parameter]
     public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    private Task ChangePageSizeAsync(int size)
+    {
+        return size == PageSize ? Task.CompletedTask : OnPageSizeChanged.InvokeAsync(size);
+    }
 }

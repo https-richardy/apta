@@ -54,7 +54,7 @@ public sealed class PortfolioSheetsTests : BunitContext
 
         component.WaitForAssertion(() => Assert.Contains("Página 1 de 2", component.Markup));
 
-        component.FindComponent<PaginationControls>().FindAll("fluent-button")[1].Click();
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[5].Click();
 
         /* assert: the second page was loaded through the query */
         component.WaitForAssertion(() => Assert.Contains("Página 2 de 2", component.Markup));
@@ -103,7 +103,7 @@ public sealed class PortfolioSheetsTests : BunitContext
 
         component.WaitForAssertion(() => Assert.Contains("Página 1 de 2", component.Markup));
 
-        component.FindComponent<PaginationControls>().FindAll("fluent-button")[1].Click();
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[5].Click();
 
         /* assert: the second page was loaded through the query */
         component.WaitForAssertion(() => Assert.Contains("Página 2 de 2", component.Markup));
@@ -151,7 +151,7 @@ public sealed class PortfolioSheetsTests : BunitContext
 
         component.WaitForAssertion(() => Assert.Contains("Página 1 de 2", component.Markup));
 
-        component.FindComponent<PaginationControls>().FindAll("fluent-button")[1].Click();
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[5].Click();
 
         /* assert: the second page was loaded through the query */
         component.WaitForAssertion(() => Assert.Contains("Página 2 de 2", component.Markup));
