@@ -83,9 +83,9 @@ public sealed class ProposalPageTests : BunitContext
 
         component.WaitForAssertion(() => Assert.Contains("Cliente 13", component.Markup));
 
-        var select = component.FindComponent<FluentSelect<int, int>>();
+        var item = component.FindComponents<FluentMenuItem>()[0];
 
-        await component.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync(10));
+        await component.InvokeAsync(() => item.Instance.OnClick.InvokeAsync(new MenuItemEventArgs()));
 
         /* assert: the first page shows the first ten proposals */
         component.WaitForAssertion(() =>

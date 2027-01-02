@@ -92,10 +92,10 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.HasNextPage, true)
             .Add(component => component.OnPageSizeChanged, size => requested = size));
 
-        /* act: choose a bigger page size in the select */
-        var select = content.FindComponent<FluentSelect<int, int>>();
+        /* act: choose a bigger page size in the menu */
+        var item = content.FindComponents<FluentMenuItem>()[2];
 
-        await content.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync(50));
+        await content.InvokeAsync(() => item.Instance.OnClick.InvokeAsync(new MenuItemEventArgs()));
 
         /* assert: the new size was requested */
         Assert.Equal(50, requested);
@@ -119,8 +119,8 @@ public sealed class PaginationControlsTests : BunitContext
         Assert.NotNull(content.FindAll("fluent-button")[1].GetAttribute("disabled"));
     }
 
-    [Fact(DisplayName = "[component] - when rendered, the page size select keeps its fixed width so it never overlaps the navigation buttons")]
-    public void When_Rendered_Then_PageSizeSelectKeepsFixedWidth()
+    [Fact(DisplayName = "[component] - when rendered, the page size menu is compact so the controls fit on a single line inside a sheet without overlapping or wrapping")]
+    public void When_Rendered_Then_PageSizeMenuIsCompact()
     {
         /* act: render the controls */
         var content = Render<PaginationControls>(parameters => parameters
@@ -130,8 +130,9 @@ public sealed class PaginationControlsTests : BunitContext
             .Add(component => component.TotalPages, 2)
             .Add(component => component.HasNextPage, true));
 
-        /* assert: the select wrapper and its inner control share the same fixed width, leaving the buttons fully visible */
-        Assert.Contains("flex: 0 0 180px; width: 180px", content.Markup);
+        /* assert: no wide fixed select width is reserved, and every control stays visible on the same line */
+        Assert.DoesNotContain("180px", content.Markup);
+        Assert.Contains("Por página", content.Markup);
         Assert.Contains("Anterior", content.Markup);
         Assert.Contains("Próxima", content.Markup);
     }

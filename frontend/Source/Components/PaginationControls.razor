@@ -1,8 +1,16 @@
-<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center" Wrap="true" Style="width: 100%;">
-    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Página @PageNumber de @TotalPages · @Total @(Total == 1 ? "registro" : "registros")</FluentLabel>
+<FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center" Wrap="true" Style="width: 100%;">
+    <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7; flex: 0 0 auto;">Página @PageNumber de @TotalPages · @Total @(Total == 1 ? "registro" : "registros")</FluentLabel>
     <FluentSpacer />
     <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7; flex: 0 0 auto;">Por página</FluentLabel>
-    <FluentSelect TOption="int" TValue="int" Items="@(new[] { 10, 25, 50, 100 })" OptionText="@(size => size.ToString())" OptionValue="@(size => size)" Value="@PageSize" ValueChanged="@(size => OnPageSizeChanged.InvokeAsync(size))" Style="flex: 0 0 180px; width: 180px;" />
+    <FluentMenu Style="flex: 0 0 auto;">
+        <FluentMenuButton Appearance="ButtonAppearance.Outline" IconEnd="@(new Size20.ChevronDown())" Title="Registros por página">@PageSize</FluentMenuButton>
+        <FluentMenuList>
+            @foreach (var size in new[] { 10, 25, 50, 100 })
+            {
+                <FluentMenuItem Checked="@(size == PageSize)" OnClick="@(() => OnPageSizeChanged.InvokeAsync(size))">@size</FluentMenuItem>
+            }
+        </FluentMenuList>
+    </FluentMenu>
     <FluentButton Appearance="ButtonAppearance.Outline" IconStart="@(new Size20.ChevronLeft())" Title="Página anterior" Disabled="@(!HasPreviousPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber - 1))" Style="flex: 0 0 auto;">Anterior</FluentButton>
     <FluentButton Appearance="ButtonAppearance.Outline" IconEnd="@(new Size20.ChevronRight())" Title="Próxima página" Disabled="@(!HasNextPage)" OnClick="@(() => OnPageChanged.InvokeAsync(PageNumber + 1))" Style="flex: 0 0 auto;">Próxima</FluentButton>
 </FluentStack>
