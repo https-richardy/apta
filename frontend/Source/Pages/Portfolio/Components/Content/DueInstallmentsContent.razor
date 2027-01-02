@@ -7,7 +7,7 @@
         .Where(installment => installment.Status != InstallmentStatus.Overdue)
         .ToArray() ?? Array.Empty<InstallmentScheme>();
 
-    var hasDue = overdue.Length > 0 || upcoming.Length > 0;
+    var hasDue = (_installments?.Total ?? 0) > 0;
     var accent = overdue.Length > 0 ? "#d13438" : upcoming.Length > 0
         ? "#ca8a00"
         : "#107c10";
@@ -46,7 +46,7 @@ else
                 </FluentStack>
 
                 <FluentSpacer />
-                <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Size20.Open())" OnClick="@(() => OnOpen.InvokeAsync(_installments?.Items ?? []))" Style="flex: 0 0 auto;">Ver vencimentos</FluentButton>
+                <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@(new Size20.Open())" OnClick="@(() => OnOpen.InvokeAsync())" Style="flex: 0 0 auto;">Ver vencimentos</FluentButton>
             }
             else
             {
@@ -57,6 +57,11 @@ else
                 <FluentSpacer />
             }
         </FluentStack>
+
+        @if (_installments is { } installments && installments.Total > installments.Items.Count)
+        {
+            <FluentLabel Size="LabelSize.Small" Style="opacity: 0.7;">Resumo com os @installments.Items.Count vencimentos mais urgentes de @installments.Total. Abra a lista para navegar por todos.</FluentLabel>
+        }
     </FluentCard>
 }
 
@@ -67,7 +72,7 @@ else
     public QueryState<Pagination<InstallmentScheme>> State { get; set; } = default!;
 
     [Parameter]
-    public EventCallback<IReadOnlyCollection<InstallmentScheme>> OnOpen { get; set; }
+    public EventCallback OnOpen { get; set; }
 
     protected override void OnParametersSet()
     {

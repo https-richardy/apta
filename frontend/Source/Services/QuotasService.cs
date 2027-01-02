@@ -7,6 +7,7 @@ public sealed class QuotasService
     public IMutation<QuotaStatusUpdateScheme, QuotaScheme> StatusUpdateMutation { get; private set; }
     public IQuery<InstallmentFiltersParameters, Pagination<InstallmentScheme>> InstallmentsQuery { get; private set; }
     public IQuery<DueInstallmentsParameters, Pagination<InstallmentScheme>> DueInstallmentsQuery { get; private set; }
+    public IQuery<DueInstallmentsParameters, Pagination<InstallmentScheme>> DueInstallmentsListQuery { get; private set; }
     public IMutation<InstallmentPaymentScheme, InstallmentScheme> PaymentMutation { get; private set; }
     public IQuery<AssemblyFiltersParameters, Pagination<AssemblyScheme>> AssembliesQuery { get; private set; }
     public IMutation<AssemblyCreationScheme, AssemblyScheme> AssemblyCreationMutation { get; private set; }
@@ -105,12 +106,28 @@ public sealed class QuotasService
             }
         });
 
+        DueInstallmentsListQuery = queryClient.CreateQuery(new QueryOptions<DueInstallmentsParameters, Pagination<InstallmentScheme>>
+        {
+            KeyFactory = parameters => QueryKey.From("due-installments-list", parameters),
+            Fetcher = async (parameters, cancellation) =>
+            {
+                var result = await quotasClient.GetDueInstallmentsAsync(parameters, cancellation);
+                if (result.IsFailure || result.Data is null)
+                {
+                    throw new InvalidOperationException("não foi possível carregar os vencimentos da carteira");
+                }
+
+                return result.Data;
+            }
+        });
+
         PaymentMutation = queryClient.CreateMutation(new MutationOptions<InstallmentPaymentScheme, InstallmentScheme>
         {
             OnSettled = () =>
             {
                 InstallmentsQuery.Refetch();
                 DueInstallmentsQuery.Refetch();
+                DueInstallmentsListQuery.Refetch();
             },
             Mutator = async (scheme, cancellation) =>
             {

@@ -31,27 +31,27 @@ public sealed class DueInstallmentsContentTests : BunitContext
 
         var page = _fixture.Build<Pagination<InstallmentScheme>>()
             .With(pagination => pagination.Items, [.. overdue, upcoming])
+            .With(pagination => pagination.Total, 3)
             .Create();
 
         var state = QueryState<Pagination<InstallmentScheme>>.CreateSuccess(page, page);
 
         /* act: render the content with the successful state, capturing the open callback */
-        IReadOnlyCollection<InstallmentScheme>? opened = null;
+        var opened = false;
 
         var content = Render<DueInstallmentsContent>(parameters => parameters
             .Add(component => component.State, state)
-            .Add(component => component.OnOpen, installments => opened = installments));
+            .Add(component => component.OnOpen, () => opened = true));
 
         /* assert: the compact summary is shown and the full table is deferred out of the strip */
         Assert.Contains("atrasadas", content.Markup);
         Assert.Contains("vencem em 7 dias", content.Markup);
         Assert.Empty(content.FindComponents<DueInstallmentsTable>());
 
-        /* assert: the action hands the due installments off to be opened on demand */
+        /* assert: the action opens the due installments list on demand */
         content.Find("fluent-button").Click();
 
-        Assert.NotNull(opened);
-        Assert.Equal(3, opened!.Count);
+        Assert.True(opened);
     }
 
     [Fact(DisplayName = "[component] - when nothing is due, the portfolio in good standing message is rendered")]
@@ -60,6 +60,7 @@ public sealed class DueInstallmentsContentTests : BunitContext
         /* arrange: a successful query state carrying an empty page */
         var page = _fixture.Build<Pagination<InstallmentScheme>>()
             .With(pagination => pagination.Items, [])
+            .With(pagination => pagination.Total, 0)
             .Create();
 
         var state = QueryState<Pagination<InstallmentScheme>>.CreateSuccess(page, page);

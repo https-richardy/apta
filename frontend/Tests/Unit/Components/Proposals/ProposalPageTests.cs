@@ -20,6 +20,7 @@ public sealed class ProposalPageTests : BunitContext
 
         Services.AddSingleton(_client.Object);
         Services.AddSingleton(_quotasClient.Object);
+
         Services.AddScoped<ProposalsService>();
         Services.AddScoped<QuotasService>();
     }
@@ -52,5 +53,70 @@ public sealed class ProposalPageTests : BunitContext
 
         Assert.Contains("Lista", component.Markup);
         Assert.Contains("Kanban", component.Markup);
+    }
+
+    [Fact(DisplayName = "[component] - when thirteen proposals are paged by ten, navigating forth and back shows each page in the list")]
+    public async Task When_ThirteenProposalsPagedByTen_Then_NavigatingForthAndBackShowsEachPage()
+    {
+        /* arrange: thirteen proposals served page by page by the client */
+        var proposals = Enumerable.Range(1, 13)
+            .Select(number => _fixture.Build<ProposalScheme>()
+            .With(proposal => proposal.CustomerName, $"Cliente {number:00}")
+            .With(proposal => proposal.AdministratorName, "Embracon")
+            .With(proposal => proposal.Asset, Assets.RealEstate)
+            .With(proposal => proposal.Bids, Bids.Free)
+            .With(proposal => proposal.Stage, Stage.Negotiation)
+            .Create())
+            .ToList();
+
+        _client.Setup(client => client.GetProposalsAsync(It.IsAny<ProposalFiltersParameters>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ProposalFiltersParameters parameters, CancellationToken _) => Result<Pagination<ProposalScheme>>.Success(new Pagination<ProposalScheme>
+            {
+                Items = [.. proposals.Skip((parameters.Page - 1) * parameters.PageSize).Take(parameters.PageSize)],
+                Total = proposals.Count,
+                PageNumber = parameters.Page,
+                PageSize = parameters.PageSize
+            }));
+
+        /* act: render the page and choose ten records per page */
+        var component = Render<Pages.Proposals.Proposals>();
+
+        component.WaitForAssertion(() => Assert.Contains("Cliente 13", component.Markup));
+
+        await component.InvokeAsync(() => component.FindComponent<FluentSelect<int, int>>().Instance.ValueChanged.InvokeAsync(10));
+
+        /* assert: the first page shows the first ten proposals */
+        component.WaitForAssertion(() =>
+        {
+            Assert.Contains("Página 1 de 2", component.Markup);
+            Assert.Contains("Cliente 01", component.Markup);
+            Assert.Contains("Cliente 10", component.Markup);
+            Assert.DoesNotContain("Cliente 11", component.Markup);
+        });
+
+        /* act: navigate to the second page */
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[1].Click();
+
+        /* assert: the list shows only the last three proposals */
+        component.WaitForAssertion(() =>
+        {
+            Assert.Contains("Página 2 de 2", component.Markup);
+            Assert.Contains("Cliente 11", component.Markup);
+            Assert.Contains("Cliente 13", component.Markup);
+            Assert.DoesNotContain("Cliente 01", component.Markup);
+            Assert.DoesNotContain("Cliente 10", component.Markup);
+        });
+
+        /* act: navigate back to the first page */
+        component.FindComponent<PaginationControls>().FindAll("fluent-button")[0].Click();
+
+        /* assert: the list shows the first ten proposals again */
+        component.WaitForAssertion(() =>
+        {
+            Assert.Contains("Página 1 de 2", component.Markup);
+            Assert.Contains("Cliente 01", component.Markup);
+            Assert.Contains("Cliente 10", component.Markup);
+            Assert.DoesNotContain("Cliente 11", component.Markup);
+        });
     }
 }
