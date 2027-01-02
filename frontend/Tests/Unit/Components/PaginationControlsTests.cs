@@ -119,6 +119,23 @@ public sealed class PaginationControlsTests : BunitContext
         Assert.NotNull(content.FindAll("fluent-button")[1].GetAttribute("disabled"));
     }
 
+    [Fact(DisplayName = "[component] - when rendered, the page size select keeps its fixed width so it never overlaps the navigation buttons")]
+    public void When_Rendered_Then_PageSizeSelectKeepsFixedWidth()
+    {
+        /* act: render the controls */
+        var content = Render<PaginationControls>(parameters => parameters
+            .Add(component => component.PageNumber, 1)
+            .Add(component => component.PageSize, 10)
+            .Add(component => component.Total, 12)
+            .Add(component => component.TotalPages, 2)
+            .Add(component => component.HasNextPage, true));
+
+        /* assert: the select wrapper and its inner control share the same fixed width, leaving the buttons fully visible */
+        Assert.Contains("flex: 0 0 180px; width: 180px", content.Markup);
+        Assert.Contains("Anterior", content.Markup);
+        Assert.Contains("Próxima", content.Markup);
+    }
+
     [Fact(DisplayName = "[component] - when there is a single record, the record count is written in the singular")]
     public void When_ThereIsASingleRecord_Then_CountIsSingular()
     {
