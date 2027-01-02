@@ -12,13 +12,13 @@
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
             <Presentation Title="Carteira" Description="Acompanhe as cotas formalizadas do escritório, do grupo e número da cota ao status de contemplação." />
             <DueInstallmentsContent State="QuotasService.DueInstallmentsQuery.CurrentState" OnOpen="OpenDueInstallmentsAsync" />
-            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" OnOpenInstallments="OpenInstallmentsAsync" OnOpenAssemblies="OpenAssembliesAsync" />
+            <PortfolioContent State="QuotasService.Query.CurrentState" OnStatusUpdate="UpdateStatusAsync" OnOpenInstallments="OpenInstallmentsAsync" OnOpenAssemblies="OpenAssembliesAsync" OnPageChanged="ChangePage" OnPageSizeChanged="ChangePageSize" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
 
 @code {
-    private QuotaFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
+    private QuotaFiltersParameters _filters = new() { Page = 1, PageSize = 25 };
     private DueInstallmentsParameters _dueParameters = new() { Days = 7, Page = 1, PageSize = 100 };
     private IDisposable? _subscription;
     private IDisposable? _dueSubscription;
@@ -44,11 +44,22 @@
             .SetArgs(_dueParameters);
     }
 
-    private async Task OpenDueInstallmentsAsync(IReadOnlyCollection<InstallmentScheme> installments)
+    private void ChangePage(int page)
+    {
+        _filters = _filters with { Page = page };
+        QuotasService.Query.SetArgs(_filters);
+    }
+
+    private void ChangePageSize(int pageSize)
+    {
+        _filters = _filters with { Page = 1, PageSize = pageSize };
+        QuotasService.Query.SetArgs(_filters);
+    }
+
+    private async Task OpenDueInstallmentsAsync()
     {
         await DialogService.ShowDrawerAsync<DueInstallmentsSheet>(options =>
         {
-            options.Data = installments;
             options.Alignment = DialogAlignment.End;
             options.Width = "760px";
         });

@@ -1,7 +1,7 @@
 @page "/proposals"
 @attribute [Authorize]
-
 @implements IDisposable
+
 @inject ProposalsService ProposalsService
 @inject QuotasService QuotasService
 @inject IDialogService DialogService
@@ -11,14 +11,16 @@
 <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center" Style="width: 100%;">
     <FluentStack Orientation="Orientation.Vertical" Style="width: 100%;">
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
-            <Presentation Title="Propostas" Description="Acompanhe as propostas pela esteira de estágios, em lista ou kanban, com os termos cotados congelados no ato da proposta." />
-            <ProposalContent State="ProposalsService.Query.CurrentState" OnStageUpdate="UpdateStageAsync" OnOpen="OpenProposalAsync" />
+            <Presentation Title="Propostas"
+                          Description="Acompanhe as propostas pela esteira de estágios, em lista ou kanban, com os termos cotados congelados no ato da proposta." />
+            <ProposalContent State="ProposalsService.Query.CurrentState" OnStageUpdate="UpdateStageAsync"
+                             OnOpen="OpenProposalAsync" OnPageChanged="ChangePage" OnPageSizeChanged="ChangePageSize" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
 
 @code {
-    private ProposalFiltersParameters _filters = new() { Page = 1, PageSize = 100 };
+    private ProposalFiltersParameters _filters = new() { Page = 1, PageSize = 25 };
     private IDisposable? _subscription;
     private IDisposable? _quotaSubscription;
 
@@ -35,6 +37,18 @@
 
         ProposalsService.Query
             .SetArgs(_filters);
+    }
+
+    private void ChangePage(int page)
+    {
+        _filters = _filters with { Page = page };
+        ProposalsService.Query.SetArgs(_filters);
+    }
+
+    private void ChangePageSize(int pageSize)
+    {
+        _filters = _filters with { Page = 1, PageSize = pageSize };
+        ProposalsService.Query.SetArgs(_filters);
     }
 
     private async Task UpdateStageAsync((ProposalScheme Proposal, Stage Stage) update)

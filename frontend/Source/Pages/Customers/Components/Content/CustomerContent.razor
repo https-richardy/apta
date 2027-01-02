@@ -1,21 +1,24 @@
-@switch (State)
-{
-    case { HasError: true }:
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+    @if (State is { HasError: true } && _customers is null)
+    {
         <FluentMessageBar Intent="MessageBarIntent.Error">
             Não foi possível carregar os clientes, se o problema persistir, contate o suporte técnico.
         </FluentMessageBar>
-        break;
-
-    case { CurrentData: { } customers }:
+    }
+    else if (_customers is { } customers)
+    {
         <CustomersTable Customers="customers.Items" OnUpdate="OnUpdate" OnDelete="OnDelete" />
-        break;
-
-    default:
+        <PaginationControls PageNumber="customers.PageNumber" PageSize="customers.PageSize" Total="customers.Total" TotalPages="customers.TotalPages" HasPreviousPage="customers.HasPreviousPage" HasNextPage="customers.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+    }
+    else
+    {
         <CustomersSkeleton />
-        break;
-}
+    }
+</FluentStack>
 
 @code {
+    private Pagination<CustomerScheme>? _customers;
+
     [Parameter]
     public QueryState<Pagination<CustomerScheme>> State { get; set; } = default!;
 
@@ -24,4 +27,18 @@
 
     [Parameter]
     public EventCallback<CustomerScheme> OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (State.CurrentData is not null)
+        {
+            _customers = State.CurrentData;
+        }
+    }
 }

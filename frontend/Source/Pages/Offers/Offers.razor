@@ -23,7 +23,7 @@
                 </FluentButton>
                 <FluentButton Appearance="ButtonAppearance.Primary" IconStart="@AddIcon" OnClick="OpenSheetAsync" Style="white-space: nowrap;">Adicionar</FluentButton>
             </FluentStack>
-            <OfferContent State="OffersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnToggleActivation="ToggleActivationAsync" OnDelete="DeleteAsync" />
+            <OfferContent State="OffersService.Query.CurrentState" OnUpdate="OpenUpdateSheetAsync" OnToggleActivation="ToggleActivationAsync" OnDelete="DeleteAsync" OnPageChanged="ChangePage" OnPageSizeChanged="ChangePageSize" />
         </FluentStack>
     </FluentStack>
 </FluentStack>
@@ -43,6 +43,18 @@
 
         OffersService.Query
             .SetArgs(_filters);
+    }
+
+    private void ChangePage(int page)
+    {
+        _filters = _filters with { Page = page };
+        OffersService.Query.SetArgs(_filters);
+    }
+
+    private void ChangePageSize(int pageSize)
+    {
+        _filters = _filters with { Page = 1, PageSize = pageSize };
+        OffersService.Query.SetArgs(_filters);
     }
 
     private async Task OpenSheetAsync()

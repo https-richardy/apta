@@ -5,15 +5,16 @@
             Não foi possível carregar as cotas da carteira, se o problema persistir, contate o suporte técnico.
         </FluentMessageBar>
     }
-    else if (_quotas is { } quotas && quotas.Items.Count > 0)
+    else if (_quotas is { } quotas && quotas.Total > 0)
     {
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center">
             <FluentIcon Value="@(new Size20.Wallet())" Color="Color.Default" />
             <FluentLabel Style="font-weight: 700;">Cotas</FluentLabel>
-            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@quotas.Items.Count</FluentBadge>
+            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Subtle">@quotas.Total</FluentBadge>
             <FluentLabel Size="LabelSize.Small" Style="opacity: 0.6;">Lista completa das cotas formalizadas.</FluentLabel>
         </FluentStack>
         <QuotasTable Quotas="quotas.Items" OnStatusUpdate="OnStatusUpdate" OnOpenInstallments="OnOpenInstallments" OnOpenAssemblies="OnOpenAssemblies" />
+        <PaginationControls PageNumber="quotas.PageNumber" PageSize="quotas.PageSize" Total="quotas.Total" TotalPages="quotas.TotalPages" HasPreviousPage="quotas.HasPreviousPage" HasNextPage="quotas.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     }
     else if (_quotas is not null)
     {
@@ -42,6 +43,12 @@
 
     [Parameter]
     public EventCallback<QuotaScheme> OnOpenAssemblies { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
 
     protected override void OnParametersSet()
     {

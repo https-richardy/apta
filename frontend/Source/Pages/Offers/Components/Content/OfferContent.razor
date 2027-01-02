@@ -1,21 +1,24 @@
-@switch (State)
-{
-    case { HasError: true }:
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="width: 100%;">
+    @if (State is { HasError: true } && _offers is null)
+    {
         <FluentMessageBar Intent="MessageBarIntent.Error">
             Não foi possível carregar as ofertas, se o problema persistir, contate o suporte técnico.
         </FluentMessageBar>
-        break;
-
-    case { CurrentData: { } offers }:
+    }
+    else if (_offers is { } offers)
+    {
         <OffersTable Offers="offers.Items" OnUpdate="OnUpdate" OnToggleActivation="OnToggleActivation" OnDelete="OnDelete" />
-        break;
-
-    default:
+        <PaginationControls PageNumber="offers.PageNumber" PageSize="offers.PageSize" Total="offers.Total" TotalPages="offers.TotalPages" HasPreviousPage="offers.HasPreviousPage" HasNextPage="offers.HasNextPage" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
+    }
+    else
+    {
         <OffersSkeleton />
-        break;
-}
+    }
+</FluentStack>
 
 @code {
+    private Pagination<OfferScheme>? _offers;
+
     [Parameter]
     public QueryState<Pagination<OfferScheme>> State { get; set; } = default!;
 
@@ -27,4 +30,18 @@
 
     [Parameter]
     public EventCallback<OfferScheme> OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (State.CurrentData is not null)
+        {
+            _offers = State.CurrentData;
+        }
+    }
 }

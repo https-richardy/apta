@@ -12,9 +12,10 @@
         <AssemblyCreationForm Model="_model" OnValidSubmit="RegisterAsync" />
     }
 
-    @if (_assemblies is { } assemblies && assemblies.Items.Count > 0)
+    @if (_assemblies is { } assemblies && assemblies.Total > 0)
     {
         <AssembliesTable Assemblies="assemblies.Items" />
+        <PaginationControls PageNumber="assemblies.PageNumber" PageSize="assemblies.PageSize" Total="assemblies.Total" TotalPages="assemblies.TotalPages" HasPreviousPage="assemblies.HasPreviousPage" HasNextPage="assemblies.HasNextPage" OnPageChanged="ChangePage" OnPageSizeChanged="ChangePageSize" />
     }
     else if (_assemblies is not null)
     {
@@ -29,6 +30,7 @@
 @code {
     private QuotaScheme _quota = new();
     private AssemblyCreationScheme _model = new();
+    private AssemblyFiltersParameters _filters = new() { Page = 1, PageSize = 10 };
     private Pagination<AssemblyScheme>? _assemblies;
     private IDisposable? _subscription;
 
@@ -55,7 +57,20 @@
                 _ = InvokeAsync(StateHasChanged);
             });
 
-        QuotasService.AssembliesQuery.SetArgs(new AssemblyFiltersParameters { QuotaId = _quota.Id, Page = 1, PageSize = 100 });
+        _filters = _filters with { QuotaId = _quota.Id };
+        QuotasService.AssembliesQuery.SetArgs(_filters);
+    }
+
+    private void ChangePage(int page)
+    {
+        _filters = _filters with { Page = page };
+        QuotasService.AssembliesQuery.SetArgs(_filters);
+    }
+
+    private void ChangePageSize(int pageSize)
+    {
+        _filters = _filters with { Page = 1, PageSize = pageSize };
+        QuotasService.AssembliesQuery.SetArgs(_filters);
     }
 
     private Task RegisterAsync()
